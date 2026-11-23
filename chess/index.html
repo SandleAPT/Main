@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>JIHO CHESS LAB ♟️</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',system-ui,sans-serif;color:#f4f7fc;background:#0d131e}*{box-sizing:border-box}body{margin:0}.wrap{max-width:1100px;margin:auto;padding:17px 13px 50px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:20px}h1{font-size:23px;letter-spacing:1px;margin:0}header p{font-size:12px;color:#9caabd;margin:5px 0}.status{background:#243348;border:1px solid #35516a;border-radius:40px;padding:8px 12px;font-size:11px;color:#bde8d5}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:23px}.line{display:flex;justify-content:space-between;color:#dce4eb;font-size:14px;margin:9px 0}.muted{color:#9baabe}
+.chess-outer{display:flex;gap:8px;align-items:stretch}.bar{width:12px;overflow:hidden;border-radius:6px;display:flex;flex-direction:column;background:#eee}.bar>div:first-child{background:#27313e}.bar>div:last-child{background:#f1f5f3}
+.board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:2px solid #53606c;border-radius:7px;overflow:hidden}.square{position:relative;border:0;border-radius:0;margin:0;padding:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;min-width:0}.light{background:#eee3c9}.dark{background:#85a394}.selected{box-shadow:inset 0 0 0 100px #f6e75c67}.piece{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(29px,5vw,61px);line-height:1;pointer-events:none;z-index:1}.pw{color:#fffefa;text-shadow:0 1px 2px #202b36,1px 0 #202b36,-1px 0 #202b36}.pb{color:#202733;text-shadow:0 1px 1px #e7e7de}.target{position:absolute;width:22%;height:22%;border-radius:50%;background:#30564e8f}.target.capture{width:87%;height:87%;background:none;border:5px solid #30564e99}.coord{font-size:10px;position:absolute;z-index:2;font-weight:700;color:#435146}.rank{left:3px;top:2px}.file{right:3px;bottom:1px}.dark .coord{color:#f5f6ec}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}button.control,.promote button{background:#243144;color:#f1f6fb;border:1px solid #3a4a60;border-radius:9px;padding:10px 11px;font-weight:650;font-size:12px;cursor:pointer}button:disabled{opacity:.3}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.promote button{font-size:24px}select{background:#253347;border:1px solid #42536a;color:#fff;border-radius:7px;padding:7px}footer{color:#8f9caf;font-size:11px;margin-top:15px;line-height:1.7}.error{color:#ffa69f}
+@media(max-width:760px){main{grid-template-columns:1fr}.piece{font-size:clamp(28px,9vw,53px)}.wrap{padding:12px 9px 40px}h1{font-size:18px}.panel{padding:14px}.status{font-size:10px}}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span></header>
+<main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
+<div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button></div>
+<div id="promotion" class="promote" hidden></div><p id="message" class="error"></p></section>
+<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8" selected>8 · 기본</option><option value="10">10 · 정밀</option></select></label><p class="tip">수의 전후 Stockfish 점수로 자동 분류해. !와 !!는 간이 전술 기준으로 추정한 등급이고, Chess.com 공식 분석과는 달라.</p></div>
+<div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>🟢 좋은 수</span><span>! 멋진 수</span><span>!! 탁월 후보</span><span>?! 부정확</span><span>? 실수</span><span>?? 블런더</span></div></div></aside></main>
+<footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
+<script type="module">
+import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+const $=id=>document.getElementById(id),files='abcdefgh';
+const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
+const openingLines=[
+['지우코 피아노',['e4','e5','Nf3','Nc6','Bc4','Bc5']],['이탈리안 게임',['e4','e5','Nf3','Nc6','Bc4']],['루이 로페즈',['e4','e5','Nf3','Nc6','Bb5']],['스칸디나비안 디펜스',['e4','d5']],['프렌치 디펜스',['e4','e6']],['시실리안 디펜스',['e4','c5']],['카로칸 디펜스',['e4','c6']],['퀸즈 갬빗',['d4','d5','c4']],['런던 시스템',['d4','d5','Bf4']],['킹즈 인디언 디펜스',['d4','Nf6','c4','g6']],['테니슨 갬빗',['d4','d5','Nf3','dxe4','Ng5']],['이탈리안 게임',['e4','e5','Nf3','Nc6']],['킹즈 폰 게임',['e4','e5']],['퀸즈 폰 게임',['d4','d5']]
+];
+let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=8,scores={};
+const cache=new Map();
+const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess();
+const fenAt=i=>i?moves[i-1].fen:new Chess().fen();
+function openingAt(n){
+const sans=moves.slice(0,n).map(m=>m.san);
+const full=openingLines.filter(o=>o[1].length<=n&&o[1].every((s,i)=>sans[i]===s)).sort((a,b)=>b[1].length-a[1].length);
+const prefix=openingLines.filter(o=>o[1].length>=n&&sans.every((s,i)=>o[1][i]===s)).sort((a,b)=>b[1].length-a[1].length);
+return (full[0]||prefix[0]||['미분류 오프닝'])[0];
+}
+function isBook(n){const sans=moves.slice(0,n).map(m=>m.san);return openingLines.some(o=>o[1].length>=n&&sans.every((s,i)=>o[1][i]===s));}
+function material(g,color){const values={p:1,n:3,b:3,r:5,q:9,k:0};return g.board().flat().reduce((s,p)=>s+(p&&p.color===color?values[p.type]:0),0);}
+function grade(i){
+ if(isBook(i+1))return ['🔖','오프닝'];
+ const a=scores[i],b=scores[i+1];if(!a||!b)return ['…','분석 중'];
+ const m=moves[i],loss=Math.max(0,m.color==='w'?a.cp-b.cp:b.cp-a.cp);
+ if(loss>=260)return ['??','블런더'];if(loss>=130)return ['?','실수'];if(loss>=65)return ['?!','부정확'];
+ if(a.best?.slice(0,4)===m.uci.slice(0,4)&&loss<=12&&a.depth>=8&&b.depth>=8){
+   const before=new Chess(fenAt(i)),after=new Chess(fenAt(i+1)),other=m.color==='w'?'b':'w';
+   if(material(before,m.color)-material(after,m.color)>=3&&material(before,other)-material(after,other)<material(before,m.color)-material(after,m.color))return ['!!','탁월 후보'];
+   if(m.san.includes('+')||m.san.includes('#'))return ['!','멋진 수'];
+ }
+ return ['🟢','좋은 수'];
+}
+function evalString(s){return !s?'—':s.mate!==undefined?'M'+(s.mate>0?'+':'')+s.mate:(s.cp>=0?'+':'')+(s.cp/100).toFixed(2);}
+function draw(){
+ const g=current(), squares=[];
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
+ const last=cursor?moves[cursor-1]:null,choices=selected?g.moves({square:selected,verbose:true}):[],targets=new Set(choices.map(m=>m.to));
+ const board=$('board');board.replaceChildren();
+ squares.forEach((sq,i)=>{
+ const p=g.get(sq),b=document.createElement('button');
+ b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
+ b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
+ if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
+ if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
+ if(p){const x=document.createElement('span');x.className='piece p'+p.color;x.textContent=glyph[p.color+p.type];b.append(x);}
+ if(targets.has(sq)){const x=document.createElement('span');x.className='target'+(p?' capture':'');b.append(x);}
+ b.onclick=()=>tap(sq);board.append(b);
+ });
+ $('turn').textContent=g.isCheckmate()?'체크메이트! '+(g.turn()==='w'?'흑':'백')+' 승리':g.isDraw()?'무승부':(g.turn()==='w'?'백':'흑')+' 차례'+(g.isCheck()?' · 체크!':'');
+ $('back').disabled=cursor===0;$('next').disabled=cursor===moves.length;
+ $('opening').textContent=cursor?openingAt(cursor):'시작 포지션';
+ const s=scores[cursor],white=s?Math.max(5,Math.min(95,50+45*Math.tanh(s.cp/450))):50;
+ $('whiteBar').style.height=white+'%';$('blackBar').style.height=(100-white)+'%';
+ $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
+ $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
+ const list=$('moves');list.replaceChildren();
+ if(!moves.length){list.innerHTML='<p class="muted">첫 수를 두면 기보가 기록돼! ♟️</p>';return;}
+ for(let i=0;i<moves.length;i+=2){
+   const row=document.createElement('div');row.className='move-row';
+   const no=document.createElement('span');no.className='num';no.textContent=(i/2+1)+'.';row.append(no);
+   for(let j=i;j<i+2;j++){
+     const m=moves[j];if(!m){row.append(document.createElement('span'));continue;}
+     const b=document.createElement('button');b.className='move'+(cursor===j+1?' active':'');
+     const title=document.createElement('b');title.textContent=m.san;
+     const tag=document.createElement('small'),[symbol,description]=grade(j);tag.textContent=symbol+' '+description;
+     if(['??','?','?!'].includes(symbol))tag.className='bad';
+     b.append(title,tag);b.onclick=()=>{cursor=j+1;selected=null;draw();};row.append(b);
+   }list.append(row);
+ }
+}
+function tap(sq){
+ const g=current();if(g.isGameOver())return;
+ const p=g.get(sq),options=selected?g.moves({square:selected,verbose:true}).filter(m=>m.to===sq):[];
+ if(options.length){
+   if(options.some(m=>m.promotion)){
+     const el=$('promotion');el.hidden=false;el.replaceChildren();
+     for(const prom of ['q','r','b','n']){const b=document.createElement('button');b.textContent=glyph[g.turn()+prom];b.onclick=()=>move(selected,sq,prom);el.append(b);}
+   }else move(selected,sq);
+   return;
+ }
+ selected=p&&p.color===g.turn()?sq:null;draw();
+}
+function move(from,to,promotion='q'){
+ const g=current();let m;
+ try{m=g.move({from,to,promotion});}catch{$('message').textContent='둘 수 없는 수야';return;}
+ moves=moves.slice(0,cursor);
+ moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
+ cursor=moves.length;selected=null;$('promotion').hidden=true;$('message').textContent='';schedule();draw();
+}
+function schedule(){
+ pending=[];
+ for(let i=0;i<=moves.length;i++){const fen=fenAt(i),cached=cache.get(fen+'#'+depth);if(cached)scores[i]=cached;else pending.push({fen,i});}
+ pending.sort((a,b)=>Math.abs(a.i-cursor)-Math.abs(b.i-cursor));
+ if(ready&&!busy)pump();
+}
+function pump(){
+ if(!engine||!ready||busy||!pending.length)return;
+ const job=pending.shift(),stored=cache.get(job.fen+'#'+depth);
+ if(stored){scores[job.i]=stored;pump();return;}
+ busy={...job,last:null};
+ engine.postMessage('position fen '+job.fen);engine.postMessage('go depth '+depth);
+ $('status').textContent='● Stockfish 분석 중';
+}
+function startEngine(){
+ if(engine)engine.terminate();engine=null;ready=false;busy=null;pending=[];
+ $('status').textContent='Stockfish 19 엔진 로딩 중…';
+ try{
+   engine=new Worker('./engine.js');
+   engine.onerror=()=>{$('status').textContent='엔진 로드 실패 · 네트워크 확인';ready=false;};
+   engine.onmessage=e=>{
+     const lines=String(e.data).split('\n');
+     for(const line of lines){
+       if(line.includes('readyok')){ready=true;$('status').textContent='● Stockfish 19 연결됨';schedule();}
+       if(line.startsWith('info ')&&busy){
+         const d=line.match(/\bdepth (\d+)/),cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/),pv=line.match(/\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/);
+         if(d&&(cp||mate)){
+           const sign=busy.fen.split(' ')[1]==='w'?1:-1,mateNum=mate?Number(mate[1])*sign:undefined;
+           const centipawns=mateNum===undefined?Number(cp[1])*sign:mateNum>0?10000-Math.abs(mateNum)*10:-10000+Math.abs(mateNum)*10;
+           busy.last={cp:centipawns,depth:Number(d[1]),best:pv?.[1]||'',mate:mateNum};
+         }
+       }
+       if(line.startsWith('bestmove ')&&busy){
+         const finished=busy;busy=null;
+         if(finished.last){
+           finished.last.best=finished.last.best||line.split(' ')[1];
+           cache.set(finished.fen+'#'+depth,finished.last);
+           for(let i=0;i<=moves.length;i++)if(fenAt(i)===finished.fen)scores[i]=finished.last;
+         }
+         $('status').textContent='● Stockfish 19 연결됨';draw();pump();
+       }
+     }
+   };
+   engine.postMessage('uci');engine.postMessage('isready');
+ }catch(err){$('status').textContent='엔진 연결 실패';$('message').textContent=String(err);}
+}
+$('back').onclick=()=>{cursor=Math.max(0,cursor-1);selected=null;draw();};
+$('next').onclick=()=>{cursor=Math.min(moves.length,cursor+1);selected=null;draw();};
+$('reset').onclick=()=>{moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
+$('flip').onclick=()=>{flipped=!flipped;draw();};
+$('depth').onchange=e=>{depth=Number(e.target.value);scores={};cache.clear();startEngine();draw();};
+$('pgn').onclick=()=>{
+ const game=new Chess();for(const m of moves)game.move(m.uci);
+ const blob=new Blob([game.pgn()],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
+};
+draw();startEngine();
+</script>
+</body></html>
