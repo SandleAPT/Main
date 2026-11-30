@@ -27,20 +27,50 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
-const openingLines=[
-['지우코 피아노',['e4','e5','Nf3','Nc6','Bc4','Bc5']],['이탈리안 게임',['e4','e5','Nf3','Nc6','Bc4']],['루이 로페즈',['e4','e5','Nf3','Nc6','Bb5']],['스칸디나비안 디펜스',['e4','d5']],['프렌치 디펜스',['e4','e6']],['시실리안 디펜스',['e4','c5']],['카로칸 디펜스',['e4','c6']],['퀸즈 갬빗',['d4','d5','c4']],['런던 시스템',['d4','d5','Bf4']],['킹즈 인디언 디펜스',['d4','Nf6','c4','g6']],['테니슨 갬빗',['d4','d5','Nf3','dxe4','Ng5']],['이탈리안 게임',['e4','e5','Nf3','Nc6']],['킹즈 폰 게임',['e4','e5']],['퀸즈 폰 게임',['d4','d5']]
+// Only identify a named variation after its defining moves have actually been played.
+// '*' accepts any legal White reply between 3...Nbd7 and 4...e5 in the Risky Lion.
+const openingLines = [
+  ['Risky Lion (위험한 사자)', ['e4', 'd6', 'd4', 'Nf6', 'Nc3', 'Nbd7', '*', 'e5']],
+  ['얌전한 사자 (Quiet Lion)', ['e4', 'd6', 'd4', 'Nf6', 'Nc3', 'e5']],
+  ['Black Lion (블랙 라이언)', ['e4', 'd6', 'd4', 'Nf6', 'Nc3']],
+  ['지우코 피아노', ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Bc5']],
+  ['이탈리안 게임', ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4']],
+  ['루이 로페즈', ['e4', 'e5', 'Nf3', 'Nc6', 'Bb5']],
+  ['스칸디나비안 디펜스', ['e4', 'd5']],
+  ['프렌치 디펜스', ['e4', 'e6']],
+  ['시실리안 디펜스', ['e4', 'c5']],
+  ['카로칸 디펜스', ['e4', 'c6']],
+  ['퀸즈 갬빗', ['d4', 'd5', 'c4']],
+  ['런던 시스템', ['d4', 'd5', 'Bf4']],
+  ['킹즈 인디언 디펜스', ['d4', 'Nf6', 'c4', 'g6']],
+  ['테니슨 갬빗', ['Nf3', 'd5', 'e4', 'dxe4', 'Ng5']],
+  ['테니슨 갬빗', ['e4', 'd5', 'Nf3', 'dxe4', 'Ng5']],
+  ['이탈리안 게임 준비', ['e4', 'e5', 'Nf3', 'Nc6']],
+  ['킹즈 폰 게임', ['e4', 'e5']],
+  ['퀸즈 폰 게임', ['d4', 'd5']],
+  ["Bird’s Opening (버드 오프닝)", ['f4']],
+  ['퀸즈 폰 오프닝', ['d4']],
+  ['킹즈 폰 오프닝', ['e4']],
+  ['레티 오프닝', ['Nf3']],
 ];
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=8,scores={};
 const cache=new Map();
 const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess();
 const fenAt=i=>i?moves[i-1].fen:new Chess().fen();
+const openingMatches = (pattern, sans) =>
+  pattern.length <= sans.length && pattern.every((move, i) => move === '*' || sans[i] === move);
 function openingAt(n){
-const sans=moves.slice(0,n).map(m=>m.san);
-const full=openingLines.filter(o=>o[1].length<=n&&o[1].every((s,i)=>sans[i]===s)).sort((a,b)=>b[1].length-a[1].length);
-const prefix=openingLines.filter(o=>o[1].length>=n&&sans.every((s,i)=>o[1][i]===s)).sort((a,b)=>b[1].length-a[1].length);
-return (full[0]||prefix[0]||['미분류 오프닝'])[0];
+  const sans = moves.slice(0, n).map(m => m.san);
+  const confirmed = openingLines
+    .filter(([, pattern]) => openingMatches(pattern, sans))
+    .sort((a, b) => b[1].length - a[1].length);
+  return confirmed.length ? confirmed[0][0] : '미분류 오프닝';
 }
-function isBook(n){const sans=moves.slice(0,n).map(m=>m.san);return openingLines.some(o=>o[1].length>=n&&sans.every((s,i)=>o[1][i]===s));}
+function isBook(n) {
+  const sans = moves.slice(0, n).map(m => m.san);
+  return openingLines.some(([, pattern]) =>
+    sans.length <= pattern.length && sans.every((move, i) => pattern[i] === '*' || pattern[i] === move));
+}
 function material(g,color){const values={p:1,n:3,b:3,r:5,q:9,k:0};return g.board().flat().reduce((s,p)=>s+(p&&p.color===color?values[p.type]:0),0);}
 function grade(i){
  if(isBook(i+1))return ['🔖','오프닝'];
