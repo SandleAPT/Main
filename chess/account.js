@@ -7,8 +7,8 @@ let state=read();
 const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));return true;}catch{return false;}};
 let overlay=null,changeHandler=null;
 export const member=()=>state.users.find(u=>u.id===state.current)||null;
-export const isAdmin=()=>!!member()&&sessionStorage.getItem(ADMIN)==='yes';
-export function setAdmin(flag){if(flag&&!member())return false;if(flag)sessionStorage.setItem(ADMIN,'yes');else sessionStorage.removeItem(ADMIN);changed();return true;}
+export const isAdmin=()=>!!member()&&localStorage.getItem(ADMIN)==='yes';
+export function setAdmin(flag){if(flag&&!member())return false;if(flag)localStorage.setItem(ADMIN,'yes');else localStorage.removeItem(ADMIN);changed();return true;}
 const changed=()=>{changeHandler?.(member());window.dispatchEvent(new Event('jiho-account-change'));};
 export const hasTrial=()=>!!member()&&!member().trialUsed;
 export const hasScenario=()=>!!member()&&(isAdmin()||!!member().scenarioPurchased||!member().trialUsed);
@@ -37,7 +37,7 @@ export function rename(next){
  const prev=u.name;u.name=name;if(!persist()){u.name=prev;return '저장 공간이 부족해.';}changed();return '';
 }
 export function logout(){
- state.current=null;sessionStorage.removeItem(ADMIN);persist();changed();openAccount('login');
+ state.current=null;localStorage.removeItem(ADMIN);persist();changed();openAccount('login');
 }
 function say(txt){const x=document.getElementById('accountMessage');if(x)x.textContent=txt;}
 function render(mode='signup'){
@@ -97,7 +97,7 @@ function render(mode='signup'){
    const u=state.users.find(u=>u.name===name);
    if(!u){say('등록된 이름이 없어. 회원가입부터 해 줘.');return;}state.current=u.id;
   }
-  sessionStorage.removeItem(ADMIN);
+  localStorage.removeItem(ADMIN);
   if(!persist()){say('계정을 저장하지 못했어.');return;}
   changed();close();
  };
