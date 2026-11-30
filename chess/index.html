@@ -99,7 +99,31 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>🟢 좋은 수</span><span>! 멋진 수</span><span>!! 탁월 후보</span><span>?! 부정확</span><span>? 실수</span><span>?? 블런더</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script type="module">
-import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+// Load chess rules from our own site first, then try a CDN as backup.
+let Chess;
+try {
+  ({Chess}=await import('./chess-lib.js'));
+} catch (localError) {
+  try {
+    ({Chess}=await import('https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm'));
+  } catch (networkError) {
+    const board=document.getElementById('board');
+    const message=document.getElementById('message');
+    if(board){
+      board.replaceChildren();
+      const chars=['♜','♞','♝','♛','♚','♝','♞','♜','♟','♟','♟','♟','♟','♟','♟','♟'];
+      for(let i=0;i<64;i++){
+        const button=document.createElement('div');
+        button.className='square '+((Math.floor(i/8)+i%8)%2===0?'light':'dark');
+        button.textContent=i<16?chars[i]:i>=48?chars[63-i].replace('♜','♖').replace('♞','♘').replace('♝','♗').replace('♛','♕').replace('♚','♔').replace('♟','♙'):'';
+        button.style.fontSize='clamp(25px,6vw,45px)';
+        board.append(button);
+      }
+    }
+    if(message)message.textContent='체스 규칙 파일을 불러오지 못했어. 인터넷 연결을 확인하고 다시 열어 줘.';
+    throw new Error('chess.js failed to load: '+networkError);
+  }
+}
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
