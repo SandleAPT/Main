@@ -1,6 +1,6 @@
 // JIHO CHESS LAB achievements v1. Public, local-only progress.
 // Achievements are not authoritative server-side rewards or payment verification.
-import {member,isAdmin} from './account.js';
+import {member,isAdmin,hasPremium} from './account.js';
 import {getPlayerElo,GRANDMASTER_ELO} from './elo-rating.js';
 import {grantAchievementToken,syncAchievementTokens,tokenWallet} from './purchase-tokens.js';
 const KEY='jiho-chess-achievements-v1:';
@@ -53,7 +53,7 @@ export function evaluateGrandmaster(){
 }
 export function evaluatePremium(){
  const u=member();
- if(!u||isAdmin()||!u.premium)return false;
+ if(!u||isAdmin()||!hasPremium())return false;
  const state=read();
  if(!unlock(state,'diamond'))return false;
  if(!write(state))return false;
