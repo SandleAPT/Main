@@ -36,6 +36,27 @@ export function rename(next){
  if(state.users.some(x=>x.id!==u.id&&x.name===name))return '이미 등록된 이름이야.';
  const prev=u.name;u.name=name;if(!persist()){u.name=prev;return '저장 공간이 부족해.';}changed();return '';
 }
+export function switchToAdminProfile() {
+ const currentUser=member();
+ if(!currentUser)return false;
+ const backupKey='jiho-chess-before-admin-profile';
+ if(currentUser.id!=='jiho-premium-admin-local')sessionStorage.setItem(backupKey,currentUser.id);
+ let profile=state.users.find(u=>u.id==='jiho-premium-admin-local');
+ if(!profile){
+  profile={id:'jiho-premium-admin-local',name:'지호-프리미엄 관리자',trialUsed:false,scenarioPurchased:true,premium:true,avatar:''};
+  state.users.push(profile);
+ }
+ state.current=profile.id;
+ if(!persist())return false;
+ changed();
+ return true;
+}
+export function leaveAdminProfile(){
+ if(member()?.id!=='jiho-premium-admin-local')return;
+ const old=sessionStorage.getItem('jiho-chess-before-admin-profile');
+ if(old&&state.users.some(u=>u.id===old)){state.current=old;persist();changed();}
+ sessionStorage.removeItem('jiho-chess-before-admin-profile');
+}
 export function logout(){
  state.current=null;localStorage.removeItem(ADMIN);persist();changed();openAccount('login');
 }
