@@ -249,7 +249,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     const actions=document.createElement('div');
     actions.className='settings-row';
     const open=document.createElement('button');
-    open.textContent='↗ GitHub에서 확인 / 답장';
+    open.textContent='↗ GitHub 로그인 후 답장 작성';
     open.onclick=()=>window.open(issue.html_url,'_blank','noopener,noreferrer');
     actions.append(open);
     if(showReplies){
