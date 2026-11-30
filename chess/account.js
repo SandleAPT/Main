@@ -28,7 +28,7 @@ export function redeemItemWithToken(kind){
 }
 export function consumeTrial(){
  const u=member();if(!u)return {ok:false,message:'회원 가입이나 로그인이 필요해.'};
- if(isAdmin()||u.scenarioPurchased)return {ok:true};
+ if(isAdmin()||u.scenarioPurchased||tokenOwns(u.id,'scenario'))return {ok:true};
  if(u.trialUsed)return {ok:false,message:'무료 다운로드 1회를 사용했어. 설정 → 구매목록에서 시나리오 에디터를 모의 구매해 줘.'};
  u.trialUsed=true;if(!persist()){u.trialUsed=false;return {ok:false,message:'체험 기록 저장 실패'};}changed();return {ok:true};
 }
