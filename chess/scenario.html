@@ -206,4 +206,42 @@ $('load').onchange=async e=>{
 };
 render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 만들어 봐.');
 </script>
+<script type="module">
+import { initAccount, member, hasScenario, consumeTrial, openAccount } from './account.js';
+let wall = null;
+function updateAccess() {
+  if (!wall) return;
+  wall.hidden = !member() || hasScenario();
+}
+function showWall() {
+  if (!wall) {
+    wall = document.createElement('div');
+    wall.id = 'scenarioPurchaseWall';
+    wall.innerHTML = '<section class="scenario-paybox" role="dialog" aria-modal="true" aria-label="시나리오 이용권"><h2>🧩 시나리오 무료 체험 완료!</h2><p>시나리오를 한 번 다운로드했어. 이제 설정 → 구매목록에서 시나리오 에디터를 구매하면 무제한 사용 가능해.</p><p>🤑 실제 돈은 들지 않는 무료 모의 구매야.</p><button id="scenarioBuy">🛒 구매목록 열기</button><a href="./">← 체스 게임으로 돌아가기</a></section>';
+    const style=document.createElement('style');
+    style.textContent='#scenarioPurchaseWall{position:fixed;inset:0;z-index:90000;background:#08111df5;display:flex;align-items:center;justify-content:center;padding:15px}#scenarioPurchaseWall[hidden]{display:none}.scenario-paybox{background:#1b2d42;border:1px solid #62c09a;border-radius:17px;padding:25px;width:min(100%,420px);text-align:center}.scenario-paybox h2{margin:5px 0 12px}.scenario-paybox p{color:#b8d0dc;font-size:13px;line-height:1.75}.scenario-paybox button{display:block;width:100%;padding:14px;border-radius:10px;border:1px solid #63d2a0;background:#29775a;color:white;font-weight:750;margin:15px 0}.scenario-paybox a{color:#b9d8ec;font-size:13px}';
+    document.head.append(style);document.body.append(wall);
+    document.getElementById('scenarioBuy').onclick=()=>openAccount('purchases');
+  }
+  updateAccess();
+}
+initAccount(()=>{updateAccess();});
+showWall();
+window.addEventListener('jiho-account-change', updateAccess);
+for (const id of ['save','fenDownload']) {
+ document.getElementById(id)?.addEventListener('click', event=>{
+   if (!member()) {event.preventDefault();event.stopImmediatePropagation();openAccount('signup');return;}
+   const result=consumeTrial();
+   if (!result.ok) {
+     event.preventDefault();event.stopImmediatePropagation();
+     updateAccess();
+     document.getElementById('status').textContent=result.message;
+     return;
+   }
+   if (member().trialUsed && !member().scenarioPurchased) {
+     document.getElementById('status').textContent='첫 무료 시나리오 다운로드를 사용했어. 다음부터는 무료 모의 구매가 필요해.';
+   }
+ },true);
+}
+</script>
 </body></html>
