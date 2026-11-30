@@ -1,6 +1,7 @@
 // JIHO CHESS LAB settings & original procedural soundtrack.
 // Static GitHub Pages implementation: saved games and feedback are device-local.
 // External GitHub issue submission is separate and requires a GitHub account.
+import { member, openAccount, isAdmin as accountIsAdmin, setAdmin as accountSetAdmin } from './account.js';
 const STORAGE = 'jiho-chess-settings-v1';
 const GAME = 'jiho-chess-saved-game-v1';
 const FEEDBACK = 'jiho-chess-feedback-local-v1';
@@ -19,7 +20,7 @@ const clampSound = n => Math.min(100, Math.max(1, Number(n) || 1));
 
 export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView, onAdmin }) {
   const settings = {...{ bgm: false, trackDownload: false, sound: 1 }, ...read(STORAGE, {})};
-  let isAdmin = false;
+  let isAdmin = accountIsAdmin();
   let backCount = 0;
   let audioContext = null;
   let currentNodes = [];
@@ -184,12 +185,13 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     setTimeout(()=>URL.revokeObjectURL(url),3000);
     say('Sound '+sound+' 원본 생성 멜로디를 WAV 파일로 내려받았어.');
   }
-  function open() { overlay.classList.add('open');view='settings';message.textContent='';render(); }
+  function open() { isAdmin=accountIsAdmin();adminFlag.hidden=!isAdmin;overlay.classList.add('open');view='settings';message.textContent='';render(); }
   function close() { overlay.classList.remove('open'); }
   function nav(viewName) { view=viewName;message.textContent='';render(); }
   function resetBack() { backCount=0; }
   function setAdmin(value) {
-    isAdmin=value;
+    accountSetAdmin(value);
+    isAdmin=accountIsAdmin();
     adminFlag.hidden=!isAdmin;
     backCount=0;
     onAdmin?.(isAdmin);
@@ -206,8 +208,8 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     }
     return true;
   }
-  function issueList() { return read(FEEDBACK,[]).filter(x=>x&&typeof x.text==='string'); }
-  function saveIssues(items) {return put(FEEDBACK,items);}
+  function issueList() { return read(FEEDBACK+'-'+(member()?.id||'guest'),[]).filter(x=>x&&typeof x.text==='string'); }
+  function saveIssues(items) {return put(FEEDBACK+'-'+(member()?.id||'guest'),items);}
   function submitIssue() {
     const type=$('issueType')?.value || '버그 제보';
     const text=String($('issueText')?.value || '').trim();
@@ -270,7 +272,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
       return;
     }
     if(view==='saved'){
-      const saved=read(GAME,null);
+      const saved=read(GAME+'-'+(member()?.id||'guest'),null);
       body.innerHTML='<div class="settings-section"><h3>저장된 기보</h3><p>'+
         (saved&&Array.isArray(saved.moves)?'저장된 수: '+saved.moves.length+'개 · '+safe(saved.date||''):'저장된 기보가 없어.')+
         '</p><div class="settings-row"><button id="loadGame">기보 불러오기</button><button id="removeGame">저장 삭제</button></div></div><button id="returnSettings">← 설정으로 돌아가기</button>';
@@ -279,7 +281,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
         const ok=restoreMoves(saved.moves);
         if(ok){say('기보를 불러왔어!');close();}else say('저장된 기보가 올바르지 않아.',false);
       };
-      $('removeGame').onclick=()=>{if(confirm('저장된 기보를 삭제할까?')){localStorage.removeItem(GAME);render();}};
+      $('removeGame').onclick=()=>{if(confirm('저장된 기보를 삭제할까?')){localStorage.removeItem(GAME+'-'+(member()?.id||'guest'));render();}};
       $('returnSettings').onclick=()=>nav('settings');
       return;
     }
@@ -293,12 +295,13 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
       ${settings.trackDownload?'<button class="primary" id="trackDownload">⬇ Sound Track Download (WAV)</button><p>현재 Sound '+clampSound(settings.sound)+'의 생성 멜로디를 다운로드해.</p>':''}
     </div>
     <div class="settings-section"><h3>👤 계정</h3>
+      <p>접속 중: ${safe(member()?.name||"로그인 필요")}</p><div class="settings-row"><button id="openProfile">👤 내 계정 / 로그아웃</button><button id="openPurchases">🛒 구매목록</button></div>
       <div class="settings-row"><button id="saveGame">💾 기보 저장</button><button id="savedGame">📁 기보 불러오기</button></div>
       <p>저장 기능은 이 기기의 Safari에만 적용돼. 다른 기기로 자동 동기화되지는 않아.</p>
       <label for="adminPassword">관리자 모드</label><input id="adminPassword" type="password" placeholder="관리자 코드" autocomplete="off">
       <button id="adminLogin">👑 관리자 모드로 전환</button>
       ${isAdmin?'<div class="settings-row" style="margin-top:8px"><button class="primary" id="adminInbox">✉️ 관리자 제보함</button><button id="adminLogout">일반 모드로 전환</button></div>':''}
-      <p class="settings-note">관리자 코드는 공개 웹페이지에 포함되는 체험용 코드야. 실제 권한 보호용 비밀번호가 아니야.</p>
+      <p class="settings-note">JT13은 이 기기에서만 작동하는 관리자 코드야. 공개 정적 웹사이트라 실제 접근 보안을 보장하지 않아.</p>
     </div>
     <button id="feedbackOpen" class="primary" style="width:100%">💌 버그 제보 / 아이디어</button>
     `;
@@ -311,24 +314,29 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     };
     $('trackToggle').onchange=e=>{settings.trackDownload=e.target.checked;put(STORAGE,settings);render();};
     if($('trackDownload'))$('trackDownload').onclick=downloadSound;
+    $('openProfile').onclick=()=>{close();openAccount('profile');};
+    $('openPurchases').onclick=()=>{close();openAccount('purchases');};
     $('saveGame').onclick=()=>{
       const current=getMoves();
-      if(!put(GAME,{moves:current,date:new Date().toLocaleString('ko-KR')})){say('기보 저장에 실패했어.',false);return;}
+      if(!put(GAME+'-'+(member()?.id||'guest'),{moves:current,date:new Date().toLocaleString('ko-KR')})){say('기보 저장에 실패했어.',false);return;}
       say('기보 '+current.length+'수를 이 기기에 저장했어!');
     };
     $('savedGame').onclick=()=>nav('saved');
     $('adminLogin').onclick=()=>{
       const password=$('adminPassword').value;
-      if(password==='JT13'){setAdmin(true);nav('admin');say('체험용 관리자 모드에 들어왔어.');}
+      if(password==='JT13'){setAdmin(true);nav('admin');say('관리자 모드로 전환했어. (이 기기에서만 적용)');}
       else say('관리자 코드가 일치하지 않아.',false);
     };
     if($('adminInbox'))$('adminInbox').onclick=()=>nav('admin');
     if($('adminLogout'))$('adminLogout').onclick=()=>{setAdmin(false);render();say('일반 모드로 전환했어.');};
     $('feedbackOpen').onclick=()=>nav('feedback');
   }
+  window.addEventListener('jiho-account-change',()=>{isAdmin=accountIsAdmin();adminFlag.hidden=!isAdmin;if(overlay.classList.contains('open'))render();});
+  window.addEventListener('jiho-open-purchases',()=>{close();openAccount('purchases');});
   btn.onclick=open;
   $('settingsClose').onclick=close;
   overlay.onclick=e=>{if(e.target===overlay)close();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
-  return { atStartBack, resetBack, open };
+  adminFlag.hidden=!isAdmin;
+  return { atStartBack, resetBack, open, openPurchases:()=>{close();openAccount('purchases');} };
 }
