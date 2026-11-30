@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, makeMove, onStart, onStop, onFinished, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, makeMove, onStart, onStop, onFinished, onAssessmentFinished, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -12,6 +12,11 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   const stopButton = document.getElementById('battleStop');
   const openButton = document.getElementById('battleOpen');
   const closeButton = document.getElementById('battleClose');
+  const coachBtn = document.getElementById('battleCoach');
+  const regularBtn = document.getElementById('battleNormal');
+  const modeLabel = document.getElementById('battleModeLabel');
+  const coachNotice = document.getElementById('coachOpponentNotice');
+  const boardCoachLabel = document.getElementById('coachBoardOpponent');
   let worker = null;
   let active = false;
   let ready = false;
@@ -24,6 +29,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let targetRating = 1200;
   let startupTimer = null;
   let practiceFallback = false;
+  let assessmentMode = false;
+  let assessmentOpponent = null;
 
   function label(value) { status.textContent = value; }
   function rating() { return targetRating; }
@@ -35,6 +42,28 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     ratingInput.value = String(Math.round(clamped / 50) * 50);
     ratingNumber.value = String(Math.round(clamped));
     ratingText.textContent = Math.round(clamped) + ' Elo';
+  }
+  function chooseMode(coach){
+    if(active)return;
+    assessmentMode=!!coach;
+    if(assessmentMode){
+      ratingSet(getAssessmentElo());
+      ratingInput.disabled=true;
+      ratingNumber.disabled=true;
+    }else{
+      ratingInput.disabled=false;
+      ratingNumber.disabled=false;
+    }
+    if(coachNotice)coachNotice.hidden=!assessmentMode;
+    if(modeLabel)modeLabel.textContent=assessmentMode?'Coach · Elo 평가':'일반 Stockfish 대국';
+    if(coachBtn)coachBtn.setAttribute('aria-pressed',String(assessmentMode));
+    if(regularBtn)regularBtn.setAttribute('aria-pressed',String(!assessmentMode));
+    updateAssessmentBadge();
+  }
+  function updateAssessmentBadge(){
+    if(!boardCoachLabel)return;
+    boardCoachLabel.hidden=!active||!assessmentMode;
+    if(!boardCoachLabel.hidden)boardCoachLabel.textContent='🎯 평가 상대 예상 Elo '+assessmentOpponent;
   }
   function showDialog(open) {
     dialog.hidden = !open;
@@ -55,7 +84,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     stopButton.disabled = !active;
     colorInput.disabled = active;
     ratingInput.disabled = active;
-    ratingNumber.disabled = active;
+    ratingNumber.disabled = active || assessmentMode;
+    if(!active)ratingInput.disabled=assessmentMode;
+    updateAssessmentBadge();
   }
   function getChosenMove(engineMove) {
     const elo = rating();
@@ -73,7 +104,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     const result=getOutcome();
     if(!['w','b','draw'].includes(result))return false;
     resultRecorded=true;
-    if(!practiceFallback)onFinished?.({gameId,elo:rating(),player,result});
+    if(!practiceFallback){
+      onFinished?.({gameId,elo:rating(),player,result});
+      if(assessmentMode)onAssessmentFinished?.({gameId,elo:assessmentOpponent,player,result});
+    }
     label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
     return true;
   }
@@ -120,9 +154,11 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     gameId = 'battle-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
     resultRecorded = false;
     player = colorInput.value;
+    if(assessmentMode)ratingSet(getAssessmentElo());
     const elo = rating();
+    assessmentOpponent=elo;
     onStart(player);
-    label('🤖 ' + elo + ' Elo 상대 준비 중…');
+    label((assessmentMode?'🎯 Coach 평가 · ':'🤖 ')+elo+' Elo 상대 준비 중…');
     refresh();
     showDialog(false);
     const id = ++generation;
@@ -174,12 +210,17 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     refresh();
     label('자유 대국 · 엔진 대결 종료');
     if(wasActive) onStop?.();
+    assessmentOpponent=null;
+    assessmentMode=false;
+    chooseMode(false);
     showDialog(false);
   }
   function afterMove() {if(active){if(!checkFinish())tryPlay();}}
   function isLocked() {return active && (thinking || !ready || getTurn() !== player);}
   function isActive() {return active;}
   openButton.onclick = () => showDialog(true);
+  if(coachBtn)coachBtn.onclick=()=>chooseMode(true);
+  if(regularBtn)regularBtn.onclick=()=>chooseMode(false);
   closeButton.onclick = () => showDialog(false);
   dialog.addEventListener('click',e => {if(e.target === dialog)showDialog(false);});
   dialog.addEventListener('keydown',e => {if(e.key === 'Escape')showDialog(false);});
@@ -188,6 +229,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   startButton.onclick = start;
   stopButton.onclick = stop;
   ratingSet(1200);
+  chooseMode(false);
   refresh();
   return {start,stop,afterMove,isLocked,isActive,showDialog};
 }
