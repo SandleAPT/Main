@@ -1,6 +1,7 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
 import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
 import {getEloRecord} from './elo-rating.js';
+import {tokenWallet,tokenOwns,redeemPurchaseToken} from './purchase-tokens.js';
 // This is NOT secure authentication, payment processing, or shared server storage.
 const STORE='jiho-chess-local-accounts-v1';
 const ADMIN='jiho-admin-mode-session';
@@ -13,8 +14,18 @@ export const isAdmin=()=>!!member()&&localStorage.getItem(ADMIN)==='yes';
 export function setAdmin(flag){if(flag&&!member())return false;if(flag)localStorage.setItem(ADMIN,'yes');else localStorage.removeItem(ADMIN);changed();return true;}
 const changed=()=>{changeHandler?.(member());window.dispatchEvent(new Event('jiho-account-change'));};
 export const hasTrial=()=>!!member()&&!member().trialUsed;
-export const hasScenario=()=>!!member()&&(isAdmin()||!!member().scenarioPurchased||!member().trialUsed);
-export const hasPremium=()=>!!member()&&(isAdmin()||!!member().premium);
+export const hasScenario=()=>!!member()&&(isAdmin()||!!member().scenarioPurchased||tokenOwns(member().id,'scenario')||!member().trialUsed);
+export const hasPremium=()=>!!member()&&(isAdmin()||!!member().premium||tokenOwns(member().id,'premium'));
+export const hasStockfish=()=>!!member()&&(isAdmin()||!!member().stockfishPurchased||tokenOwns(member().id,'stockfish'));
+export const purchaseTokenBalance=()=>member()?tokenWallet(member().id).balance:0;
+export function redeemItemWithToken(kind){
+ const u=member();if(!u)return {ok:false,error:'로그인 후 구매할 수 있어.'};
+ if(isAdmin())return {ok:false,error:'관리자 모드에선 구매토큰을 사용할 수 없어.'};
+ if(kind==='premium'&&hasPremium()||kind==='scenario'&&(u.scenarioPurchased||tokenOwns(u.id,'scenario'))||kind==='stockfish'&&hasStockfish())return {ok:false,error:'이미 구매한 상품이야.'};
+ const result=redeemPurchaseToken(u.id,kind);
+ if(result.ok)changed();
+ return result;
+}
 export function consumeTrial(){
  const u=member();if(!u)return {ok:false,message:'회원 가입이나 로그인이 필요해.'};
  if(isAdmin()||u.scenarioPurchased)return {ok:true};
@@ -22,9 +33,10 @@ export function consumeTrial(){
  u.trialUsed=true;if(!persist()){u.trialUsed=false;return {ok:false,message:'체험 기록 저장 실패'};}changed();return {ok:true};
 }
 export function mockBuy(kind){
- const u=member();if(!u||!['scenario','premium'].includes(kind))return false;
+ const u=member();if(!u||!['scenario','premium','stockfish'].includes(kind))return false;
  if(kind==='scenario')u.scenarioPurchased=true;
  if(kind==='premium')u.premium=true;
+ if(kind==='stockfish')u.stockfishPurchased=true;
  const ok=persist();if(ok)changed();return ok;
 }
 export function setAvatar(data){
@@ -84,12 +96,13 @@ function say(txt){const x=document.getElementById('accountMessage');if(x)x.textC
 function render(mode='signup'){
  if(!overlay)return;const u=member(),p=document.getElementById('accountPanel');if(!p)return;
  if(mode==='profile'&&u){
-  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><div class="account-lock"><h3>🎓 내 Elo</h3><p><strong id="profileElo">1250</strong> Elo · JIHO CHESS LAB 자체 추정치</p><p id="profileEloGames">Coach 평가 완료 대국: 0판</p><p>내 Elo는 대국 → Coach → Elo 평가에서 측정해. 공식 FIDE 레이팅은 아니야.</p></div><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><div class="account-lock"><h3>🎓 내 Elo</h3><p><strong id="profileElo">1250</strong> Elo · JIHO CHESS LAB 자체 추정치</p><p id="profileEloGames">Coach 평가 완료 대국: 0판</p><p>내 Elo는 대국 → Coach → Elo 평가에서 측정해. 공식 FIDE 레이팅은 아니야.</p></div><p>🪙 구매토큰: <b id="profileTokenBalance">0</b>개</p><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
   document.getElementById('profileName').textContent=u.name;
   document.getElementById('trialCount').textContent=u.trialUsed?'사용 완료':'1회 남음';
   const eloRecord=getEloRecord();
   document.getElementById('profileElo').textContent=String(eloRecord.elo);
   document.getElementById('profileEloGames').textContent='Coach 평가 완료 대국: '+eloRecord.games+'판';
+  document.getElementById('profileTokenBalance').textContent=String(purchaseTokenBalance());
   const avatar=document.getElementById('accountAvatarShow');
   if(u.avatar){const img=document.createElement('img');img.src=u.avatar;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
   const premium=document.getElementById('premiumFields');
@@ -122,13 +135,29 @@ function render(mode='signup'){
   document.getElementById('accountClose').onclick=close;return;
  }
  if(mode==='purchases'&&u){
-  p.innerHTML='<h2>🛒 구매목록</h2><div class="account-lock"><h3>🧩 시나리오 에디터 다운로드</h3><p id="scenarioState"></p><button id="buyScenario"></button></div><div class="account-lock"><h3>✨ In Premium</h3><p>프로필 사진 업로드·이름 변경</p><button id="buyPremium"></button></div><p class="account-warning">실제 구매가 아니야! 가격 0원 · 결제·청구 없음. 이 아이폰에만 모의 구매가 저장돼.</p><button id="purchaseBack">← 계정으로</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  p.innerHTML='<h2>🛒 구매목록</h2><p>🪙 보유 구매토큰: <b id="shopTokenBalance">0</b>개</p><p>업적 하나를 해금하면 토큰 1개! 토큰 1개로 상품 하나를 무료 해금할 수 있어.</p><div class="account-lock"><h3>🤖 Stockfish 대국 + Coach Elo 평가</h3><p>두 모드를 함께 영구 해금해.</p><button id="buyStockfish"></button><button id="tokenStockfish"></button></div><div class="account-lock"><h3>🧩 시나리오 에디터 다운로드</h3><p id="scenarioState"></p><button id="buyScenario"></button><button id="tokenScenario"></button></div><div class="account-lock"><h3>✨ In Premium</h3><p>프로필 사진 업로드·이름 변경</p><button id="buyPremium"></button><button id="tokenPremium"></button></div><p class="account-warning">실제 결제는 없어. 모든 일반 구매 버튼은 0원 모의 구매야. 구매토큰은 이 게임에서만 사용하며 현금 가치가 없어.</p><button id="purchaseBack">← 계정으로</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
   document.getElementById('scenarioState').textContent=u.trialUsed?'무료 다운로드 1회 사용 완료':'무료 다운로드 1회 남음';
+  document.getElementById('shopTokenBalance').textContent=String(purchaseTokenBalance());
+  const z=document.getElementById('buyStockfish');
+  z.textContent=hasStockfish()?'✅ Stockfish 해금 완료':'🛒 Stockfish 모의 구매 · 0원';
+  z.disabled=hasStockfish();
+  z.onclick=()=>{if(mockBuy('stockfish'))render('purchases');else say('저장에 실패했어.');};
+  for(const [kind,label] of [['stockfish','Stockfish'],['scenario','시나리오 에디터'],['premium','In Premium']]){
+   const button=document.getElementById('token'+kind[0].toUpperCase()+kind.slice(1));
+   const owned=kind==='stockfish'?hasStockfish():kind==='scenario'?!!u.scenarioPurchased||tokenOwns(u.id,'scenario'):hasPremium();
+   button.textContent=owned?'✅ 해금 완료':'🪙 토큰 1개로 '+label+' 무료 해금';
+   button.disabled=owned||purchaseTokenBalance()<1||isAdmin();
+   button.onclick=()=>{
+    const result=redeemItemWithToken(kind);
+    if(result.ok)render('purchases');
+    else say(result.error||'구매토큰을 사용할 수 없어.');
+   };
+  }
   const s=document.getElementById('buyScenario'),v=document.getElementById('buyPremium');
-  s.textContent=u.scenarioPurchased?'✅ 시나리오 구매 완료':'🤑 무료 모의 구매하기';
-  s.disabled=!!u.scenarioPurchased;s.onclick=()=>{if(mockBuy('scenario'))render('purchases');else say('저장에 실패했어.');};
-  v.textContent=u.premium?'✅ Premium 구매 완료':'🤑 Premium 무료 모의 구매';
-  v.disabled=!!u.premium;v.onclick=()=>{if(mockBuy('premium'))render('purchases');else say('저장에 실패했어.');};
+  s.textContent=u.scenarioPurchased||tokenOwns(u.id,'scenario')?'✅ 시나리오 구매 완료':'🤑 무료 모의 구매하기';
+  s.disabled=!!u.scenarioPurchased||tokenOwns(u.id,'scenario');s.onclick=()=>{if(mockBuy('scenario'))render('purchases');else say('저장에 실패했어.');};
+  v.textContent=hasPremium()?'✅ Premium 구매 완료':'🤑 Premium 무료 모의 구매';
+  v.disabled=hasPremium();v.onclick=()=>{if(mockBuy('premium'))render('purchases');else say('저장에 실패했어.');};
   document.getElementById('purchaseBack').onclick=()=>render('profile');
   document.getElementById('accountClose').onclick=close;return;
  }
