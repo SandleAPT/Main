@@ -23,6 +23,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let resultRecorded = false;
   let targetRating = 1200;
   let startupTimer = null;
+  let practiceFallback = false;
 
   function label(value) { status.textContent = value; }
   function rating() { return targetRating; }
@@ -45,7 +46,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     startupTimer=null;
     generation++;
     if(worker) { try { worker.postMessage('stop'); } catch {} worker.terminate(); }
-    worker = null; ready = false; thinking = false; requestedFen = null;
+    worker = null; ready = false; thinking = false; requestedFen = null; practiceFallback = false;
   }
   function refresh() {
     panel.dataset.active = active ? 'true' : 'false';
@@ -72,12 +73,36 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     const result=getOutcome();
     if(!['w','b','draw'].includes(result))return false;
     resultRecorded=true;
-    onFinished?.({gameId,elo:rating(),player,result});
+    if(!practiceFallback)onFinished?.({gameId,elo:rating(),player,result});
     label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
     return true;
   }
+  function fallbackToPracticeBot(reason) {
+    if(!active)return;
+    if(startupTimer)clearTimeout(startupTimer);
+    startupTimer=null;
+    if(worker)worker.terminate();
+    worker=null;ready=true;thinking=false;requestedFen=null;practiceFallback=true;
+    label('⚠️ Stockfish 연결 불가 · 연습용 AI 대국');
+    showMessage?.('Stockfish를 불러오지 못해서 연습용 AI로 전환했어. '+reason);
+    tryPlay();
+  }
+  function playPracticeMove() {
+    if(!active || !practiceFallback || thinking || isGameOver() || getTurn()===player)return;
+    const fen=getFen(),id=generation;
+    thinking=true;
+    label('🤖 연습용 AI가 생각 중… (Stockfish 아님)');
+    setTimeout(()=>{
+      if(!active || !practiceFallback || id!==generation || getFen()!==fen){thinking=false;return;}
+      const options=getLegalMoves();thinking=false;
+      if(!options.length)return;
+      makeMove(options[Math.floor(Math.random()*options.length)]);
+    },400);
+  }
   function tryPlay() {
-    if(!active || !ready || thinking || !worker) return;
+    if(!active || !ready || thinking) return;
+    if(practiceFallback){if(checkFinish())return;playPracticeMove();return;}
+    if(!worker)return;
     if(checkFinish())return;
     if(getTurn() === player) {label('지호 차례야!');return;}
     const fen = getFen();
@@ -105,23 +130,17 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       worker = new Worker('./engine.js?v=stockfish19-cdnfix2');
       startupTimer=setTimeout(()=>{
         if(id!==generation || ready || !active)return;
-        label('엔진 준비 시간 초과 · 네트워크 또는 아이폰 메모리를 확인해 줘.');
-        showMessage?.('Stockfish 연결이 오래 걸려 중단했어. 새로고침 후 다시 시도해 줘.');
-        active=false;destroyWorker();refresh();
+        fallbackToPracticeBot('엔진 응답 시간 초과');
       },30000);
       worker.onerror = event => {
         if(id !== generation) return;
-        label('Stockfish 파일을 실행하지 못했어 ('+(event.message||'네트워크/브라우저 오류')+').');
-        showMessage?.('Stockfish 대국 엔진 연결 실패.');
-        active = false;destroyWorker();refresh();
+        fallbackToPracticeBot(event.message||'브라우저 실행 실패');
       };
       worker.onmessage = event => {
         if(id !== generation || !active) return;
         for(const line of String(event.data).split('\n')) {
           if(line.startsWith('jiho-engine-error')){
-            label('Stockfish 다운로드 실패 · 다른 네트워크에서 다시 시도해 줘.');
-            showMessage?.(line.slice(0,280));
-            active=false;destroyWorker();refresh();
+            fallbackToPracticeBot('엔진 파일 다운로드 실패');
             return;
           }
           if(line.startsWith('uciok')) {
