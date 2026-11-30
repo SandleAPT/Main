@@ -19,7 +19,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .scenario-cta-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0;flex:1}
 .scenario-cta-copy strong{font-size:15px;letter-spacing:.1px}
 .scenario-cta-copy small{font-size:11px;font-weight:500;color:#c0f0da}
-.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.promote button{font-size:24px}select{background:#253347;border:1px solid #42536a;color:#fff;border-radius:7px;padding:7px}footer{color:#8f9caf;font-size:11px;margin-top:15px;line-height:1.7}.error{color:#ffa69f}.move-warning{display:none;background:#4b1e29;border:1px solid #ed6571;color:#ffe0df;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.65}.move-warning.visible{display:block}.move-warning small{display:block;color:#ffc2be;font-weight:500;margin-top:3px}
+.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}.analysis-extra{margin-top:12px;padding:12px;background:#102234;border:1px solid #39546b;border-radius:12px}.analysis-extra h3{margin:0 0 6px;font-size:14px}.analysis-extra p{font-size:12px;line-height:1.6;color:#bdcad8;margin:6px 0}.analysis-metadata{color:#90d7b7!important;font-variant-numeric:tabular-nums}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.promote button{font-size:24px}select{background:#253347;border:1px solid #42536a;color:#fff;border-radius:7px;padding:7px}footer{color:#8f9caf;font-size:11px;margin-top:15px;line-height:1.7}.error{color:#ffa69f}.move-warning{display:none;background:#4b1e29;border:1px solid #ed6571;color:#ffe0df;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.65}.move-warning.visible{display:block}.move-warning small{display:block;color:#ffc2be;font-weight:500;margin-top:3px}
 @media(max-width:760px){main{grid-template-columns:1fr}.piece{font-size:clamp(28px,9vw,53px)}.wrap{padding:12px 9px 40px}h1{font-size:18px}.panel{padding:14px}.status{font-size:10px}}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
@@ -29,12 +29,13 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
-<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8" selected>8 · 기본</option><option value="10">10 · 정밀</option></select></label><p class="tip">수의 전후 Stockfish 점수로 자동 분류해. !와 !!는 간이 전술 기준으로 추정한 등급이고, Chess.com 공식 분석과는 달라.</p></div>
+<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra"><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8" selected>8 · 기본</option><option value="10">10 · 정밀</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
 <div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>🟢 좋은 수</span><span>! 멋진 수</span><span>!! 탁월 후보</span><span>?! 부정확</span><span>? 실수</span><span>?? 블런더</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { initSettings } from './settings.js';
+import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, openAccount, isAdmin as accountIsAdmin } from './account.js';
 import { initPresence } from './presence.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
@@ -108,17 +109,35 @@ function isBook(n) {
     sans.length <= pattern.length && sans.every((move, i) => pattern[i] === '*' || pattern[i] === move));
 }
 function material(g,color){const values={p:1,n:3,b:3,r:5,q:9,k:0};return g.board().flat().reduce((s,p)=>s+(p&&p.color===color?values[p.type]:0),0);}
+const boardAt=i=>new Chess(fenAt(i));
 function grade(i){
- if(isBook(i+1))return ['🔖','오프닝'];
- const a=scores[i],b=scores[i+1];if(!a||!b)return ['…','분석 중'];
- const m=moves[i],loss=Math.max(0,m.color==='w'?a.cp-b.cp:b.cp-a.cp);
- if(loss>=260)return ['??','블런더'];if(loss>=130)return ['?','실수'];if(loss>=65)return ['?!','부정확'];
- if(a.best?.slice(0,4)===m.uci.slice(0,4)&&loss<=12&&a.depth>=8&&b.depth>=8){
-   const before=new Chess(fenAt(i)),after=new Chess(fenAt(i+1)),other=m.color==='w'?'b':'w';
-   if(material(before,m.color)-material(after,m.color)>=3&&material(before,other)-material(after,other)<material(before,m.color)-material(after,m.color))return ['!!','탁월 후보'];
-   if(m.san.includes('+')||m.san.includes('#'))return ['!','멋진 수'];
+ const report=moveReport(i,moves,scores,boardAt);
+ return [report.symbol,report.title];
+}
+function updateAnalysisDetails(){
+ const container=$('moveDetails');
+ const summary=$('accuracySummary');
+ if(!container||!summary)return;
+ const white=accuracyFor('w',moves,scores,boardAt),black=accuracyFor('b',moves,scores,boardAt);
+ summary.textContent='자체 정확도 추정 · 백 '+(white?white.percent+'% ('+white.analyzed+'/'+white.total+'수)':'—')+
+  ' · 흑 '+(black?black.percent+'% ('+black.analyzed+'/'+black.total+'수)':'—');
+ if(!cursor){
+  container.textContent='첫 수를 두면 수의 평가와 엔진 추천 수가 여기에 표시돼.';
+  return;
  }
- return ['🟢','좋은 수'];
+ const i=cursor-1,report=moveReport(i,moves,scores,boardAt),m=moves[i];
+ const best=bestMoveSan(boardAt(i),report.best);
+ container.replaceChildren();
+ const heading=document.createElement('h3');
+ heading.textContent=(Math.floor(i/2)+1)+(i%2===0?'. ':'... ')+m.san+' · '+report.symbol+' '+report.title;
+ const summaryText=document.createElement('p');
+ summaryText.textContent=report.description;
+ const line=document.createElement('p');
+ line.className='analysis-metadata';
+ line.textContent='형세 손실: '+(report.loss===null?'분석 대기':(report.loss/100).toFixed(2)+'폰')+
+  ' · 최선 수: '+(best||'분석 대기')+
+  ' · 깊이: '+(report.depth||'—');
+ container.append(heading,summaryText,line);
 }
 function evalString(s){return !s?'—':s.mate!==undefined?'M'+(s.mate>0?'+':'')+s.mate:(s.cp>=0?'+':'')+(s.cp/100).toFixed(2);}
 function challengeWarning(){
@@ -155,6 +174,7 @@ function draw(){
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  const list=$('moves');list.replaceChildren();
+ updateAnalysisDetails();
  if(!moves.length){list.innerHTML='<p class="muted">첫 수를 두면 기보가 기록돼! ♟️</p>';return;}
  for(let i=0;i<moves.length;i+=2){
    const row=document.createElement('div');row.className='move-row';
@@ -164,6 +184,7 @@ function draw(){
      const b=document.createElement('button');b.className='move'+(cursor===j+1?' active':'');
      const title=document.createElement('b');title.textContent=m.san;
      const tag=document.createElement('small'),[symbol,description]=grade(j);tag.textContent=symbol+' '+description;
+     if(isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
      if(['??','?','?!'].includes(symbol))tag.className='bad';
      b.append(title,tag);b.onclick=()=>{cursor=j+1;selected=null;draw();};row.append(b);
    }list.append(row);
