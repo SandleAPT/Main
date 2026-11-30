@@ -342,10 +342,12 @@ function startEngine(){
  $('status').textContent='Stockfish 19 엔진 로딩 중…';
  try{
    engine=new Worker('./engine.js');
-   engine.onerror=()=>{$('status').textContent='엔진 로드 실패 · 네트워크 확인';ready=false;};
+   engine.onerror=()=>{$('status').textContent='분석 엔진 로드 실패 · 네트워크 확인';ready=false;};
+   engine.onmessageerror=()=>{$('status').textContent='분석 엔진 메시지 오류';};
    engine.onmessage=e=>{
      const lines=String(e.data).split('\n');
      for(const line of lines){
+       if(line.startsWith('jiho-engine-error')){$('status').textContent='Stockfish 분석 다운로드 실패';ready=false;continue;}
        if(line.includes('readyok')){ready=true;$('status').textContent='● Stockfish 19 연결됨';schedule();}
        if(line.startsWith('info ')&&busy){
          const d=line.match(/\bdepth (\d+)/),cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/),pv=line.match(/\bpv ([a-h][1-8][a-h][1-8][qrbn]?)/);
@@ -419,11 +421,15 @@ battle=initBattle({
  isGameOver:()=>current().isGameOver(),
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
  onStart:color=>{
+  // iPhone Safari may kill a second large Web Worker. Pause analysis while playing.
+  if(engine){engine.terminate();engine=null;}
+  ready=false;busy=null;pending=[];
+  $('status').textContent='🤖 대국 중 · 분석 일시 정지';
   moves=[];cursor=0;selected=null;scores={};flipped=color==='b';
   $('promotion').hidden=true;$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{selected=null;draw();},
+ onStop:()=>{selected=null;draw();startEngine();},
  onFinished:recordFinishedBattle,
  showMessage:text=>{$('message').textContent=text;}
 });
