@@ -1,11 +1,13 @@
 // JIHO CHESS LAB achievements v1. Public, local-only progress.
 // Achievements are not authoritative server-side rewards or payment verification.
 import {member,isAdmin} from './account.js';
+import {getPlayerElo,GRANDMASTER_ELO} from './elo-rating.js';
 const KEY='jiho-chess-achievements-v1:';
 export const ACHIEVEMENTS=[
  {id:'stockfish2950',icon:'🏆',name:'스톡피쉬를 이기다',description:'목표 레이팅 2950의 Stockfish를 이기기',type:'special'},
  {id:'diamond',icon:'💎',name:'와, 다이아몬드다!',description:'In Premium 가입하기 (현재 게임은 무료 모의 가입)',type:'membership'},
- {id:'chessgod',icon:'👑',name:'체스의 신',description:'Stockfish와 끝까지 진행한 대국을 20번 이상 완료하기',target:20,type:'progress'}
+ {id:'chessgod',icon:'👑',name:'체스의 신',description:'Stockfish와 끝까지 진행한 대국을 20번 이상 완료하기',target:20,type:'progress'},
+ {id:'grandmaster',icon:'🌟',name:'그랜드 마스터',description:'Coach 엘로 평가에서 개인 Elo 3000 도달하기',target:3000,type:'progress'}
 ];
 const defaultProgress=()=>({completedBattles:0,unlocked:{},gameIds:[]});
 const currentId=()=>member()?.id||null;
@@ -33,6 +35,14 @@ function notify(entry){
 function unlock(data,id){
  if(data.unlocked[id])return false;
  data.unlocked[id]=new Date().toISOString();
+ return true;
+}
+export function evaluateGrandmaster(){
+ if(!member()||isAdmin()||getPlayerElo()<GRANDMASTER_ELO)return false;
+ const state=read();
+ if(!unlock(state,'grandmaster'))return false;
+ if(!write(state))return false;
+ notify(ACHIEVEMENTS.find(a=>a.id==='grandmaster'));
  return true;
 }
 export function evaluatePremium(){
@@ -109,8 +119,8 @@ export function initAchievements(){
    row.append(make('span','achievement-icon',item.icon));
    const copy=make('div','achievement-copy');
    copy.append(make('strong',null,item.name),make('p',null,item.description));
-   const progress=item.id==='chessgod'?Math.min(data.completedBattles,20):achieved?1:0;
-   copy.append(make('small',null,achieved?'✅ 달성 완료 · '+new Date(data.unlocked[item.id]).toLocaleDateString('ko-KR'):item.id==='chessgod'?progress+' / 20판':'🔒 미달성'));
+   const progress=item.id==='chessgod'?Math.min(data.completedBattles,20):item.id==='grandmaster'?Math.min(getPlayerElo(),3000):achieved?1:0;
+   copy.append(make('small',null,achieved?'✅ 달성 완료 · '+new Date(data.unlocked[item.id]).toLocaleDateString('ko-KR'):item.id==='chessgod'?progress+' / 20판':item.id==='grandmaster'?getPlayerElo()+' / 3000 Elo':'🔒 미달성'));
    if(item.target){
     const bar=make('div','achievement-progress');const fill=make('i');
     fill.style.width=(100*progress/item.target)+'%';bar.append(fill);copy.append(bar);
@@ -123,6 +133,7 @@ export function initAchievements(){
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close.click();});
  window.addEventListener('jiho-account-change',()=>{evaluatePremium();if(!overlay.hidden)render();});
  window.addEventListener('jiho-achievement-progress',()=>{if(!overlay.hidden)render();});
+ window.addEventListener('jiho-coach-elo-updated',()=>{evaluateGrandmaster();if(!overlay.hidden)render();});
  window.addEventListener('jiho-achievement-unlocked',e=>{
   const toast=make('div','achievement-toast','🏆 업적 달성! '+e.detail.name);
   document.body.append(toast);
@@ -130,5 +141,5 @@ export function initAchievements(){
   setTimeout(()=>toast.remove(),4300);
   if(!overlay.hidden)render();
  });
- evaluatePremium();return {open:()=>trigger.click(),render};
+ evaluatePremium();evaluateGrandmaster();return {open:()=>trigger.click(),render};
 }
