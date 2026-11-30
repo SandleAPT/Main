@@ -1,5 +1,6 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
 import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
+import {getEloRecord} from './elo-rating.js';
 // This is NOT secure authentication, payment processing, or shared server storage.
 const STORE='jiho-chess-local-accounts-v1';
 const ADMIN='jiho-admin-mode-session';
@@ -83,9 +84,12 @@ function say(txt){const x=document.getElementById('accountMessage');if(x)x.textC
 function render(mode='signup'){
  if(!overlay)return;const u=member(),p=document.getElementById('accountPanel');if(!p)return;
  if(mode==='profile'&&u){
-  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><div class="account-lock"><h3>🎓 내 Elo</h3><p><strong id="profileElo">1250</strong> Elo · JIHO CHESS LAB 자체 추정치</p><p id="profileEloGames">Coach 평가 완료 대국: 0판</p><p>내 Elo는 대국 → Coach → Elo 평가에서 측정해. 공식 FIDE 레이팅은 아니야.</p></div><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
   document.getElementById('profileName').textContent=u.name;
   document.getElementById('trialCount').textContent=u.trialUsed?'사용 완료':'1회 남음';
+  const eloRecord=getEloRecord();
+  document.getElementById('profileElo').textContent=String(eloRecord.elo);
+  document.getElementById('profileEloGames').textContent='Coach 평가 완료 대국: '+eloRecord.games+'판';
   const avatar=document.getElementById('accountAvatarShow');
   if(u.avatar){const img=document.createElement('img');img.src=u.avatar;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
   const premium=document.getElementById('premiumFields');
