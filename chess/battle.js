@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, hasPlayerAccount, canUseStockfish, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onFinished, onAssessmentFinished, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -17,6 +17,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   const modeLabel = document.getElementById('battleModeLabel');
   const coachNotice = document.getElementById('coachOpponentNotice');
   const boardCoachLabel = document.getElementById('coachBoardOpponent');
+  const resignButton = document.getElementById('battleResign');
   let worker = null;
   let active = false;
   let ready = false;
@@ -81,6 +82,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     panel.dataset.active = active ? 'true' : 'false';
     openButton.textContent = active ? '🤖 진행 중인 체스 대국' : '♟️ 체스 대국';
     startButton.disabled = active;
+    if(resignButton){resignButton.hidden=!active||resultRecorded;resignButton.disabled=!active||resultRecorded;}
     stopButton.disabled = !active;
     colorInput.disabled = active;
     ratingInput.disabled = active;
@@ -105,9 +107,12 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!['w','b','draw'].includes(result))return false;
     resultRecorded=true;
     if(!practiceFallback){
-      onFinished?.({gameId,elo:rating(),player,result});
-      if(assessmentMode)onAssessmentFinished?.({gameId,elo:assessmentOpponent,player,result});
+      const data={gameId,elo:rating(),player,result};
+      onFinished?.(data);
+      if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
+      else if(result!=='draw'&&result!==player)onRegularDefeat?.(data);
     }
+    refresh();
     label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
     return true;
   }
@@ -215,6 +220,30 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       active = false;destroyWorker();refresh();label('엔진 실행 실패: ' + String(e));
     }
   }
+  function resign(){
+    if(!active||resultRecorded)return;
+    if(!window.confirm('정말 기권할까? 기권하면 패배로 기록되고 Elo가 조금 내려갈 수 있어.'))return;
+    // A never-started match cannot be used to farm completed-game achievements.
+    const played=Number(getPlyCount?.()||0)>0;
+    const official=!practiceFallback&&ready&&played;
+    const result=player==='w'?'b':'w';
+    resultRecorded=true;
+    if(official){
+      const data={gameId,elo:rating(),player,result,resigned:true};
+      onFinished?.(data);
+      if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
+      else onRegularDefeat?.(data);
+    }
+    active=false;
+    destroyWorker();
+    refresh();
+    onStop?.();
+    label(official?'🏳️ 기권 · 패배로 기록됐어.':'🏳️ 기권 · 대국을 종료했어. (평가 기록 없음)');
+    assessmentOpponent=null;
+    assessmentMode=false;
+    chooseMode(false);
+    showDialog(false);
+  }
   function stop() {
     const wasActive = active;
     active = false;
@@ -240,8 +269,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   ratingNumber.onchange = () => ratingSet(ratingNumber.value);
   startButton.onclick = start;
   stopButton.onclick = stop;
+  if(resignButton)resignButton.onclick=resign;
   ratingSet(1200);
   chooseMode(false);
   refresh();
-  return {start,stop,afterMove,isLocked,isActive,showDialog};
+  return {start,stop,resign,afterMove,isLocked,isActive,showDialog};
 }
