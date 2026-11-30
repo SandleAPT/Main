@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101824">
+<title>JIHO CHESS LAB · 시나리오 에디터</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,'Noto Sans KR',system-ui,sans-serif;background:#101722;color:#ecf3f7}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;padding:18px 14px 48px;margin:auto}h1{font-size:23px;margin:4px 0}h2{font-size:17px;margin:0 0 14px}p{line-height:1.65}.muted{color:#a9b7c7;font-size:13px}.header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}.header a{color:#acf3c6;text-decoration:none;font-size:13px}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(300px,.92fr);gap:20px}.board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));border:2px solid #516b77;border-radius:8px;overflow:hidden}.cell{aspect-ratio:1;position:relative;display:grid;place-items:center;border:0;border-radius:0;padding:0;min-width:0}.light{background:#eddfc3}.dark{background:#87a89a}.piece{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(30px,5vw,62px);line-height:1;pointer-events:none}.white{color:#fffefa;text-shadow:0 1px 2px #17202b,1px 0 #17202b,-1px 0 #17202b}.black{color:#1a242a;text-shadow:0 1px 1px #f5f5ea}.cell.selected{outline:4px solid #e8be48;outline-offset:-5px}.coord{position:absolute;font-size:10px;font-weight:750;color:#3c594a}.coord.rank{top:3px;left:4px}.coord.file{bottom:2px;right:4px}.dark .coord{color:#e8f7ea}.panel{background:#182434;border:1px solid #344253;border-radius:15px;padding:17px;margin-bottom:13px}.palette{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.palette button{padding:6px 0;background:#2a3a4d;border:2px solid #405367;border-radius:9px;color:#fff;font-size:29px;min-width:0}.palette button.active{border-color:#ffce65;background:#54613d}.palette .erase{font-size:12px;font-weight:700}.buttons{display:flex;flex-wrap:wrap;gap:8px}.buttons button,.filebtn,select{border:1px solid #45566d;background:#2a394c;border-radius:9px;color:#f4f7fa;padding:10px 12px;font-size:13px;font-weight:700}.buttons button:hover,.palette button:hover{background:#395064}.buttons .accent{background:#246c53;border-color:#45a07c}.filebtn{display:inline-block;cursor:pointer}.filebtn input{display:none}.notice{font-size:12px;color:#f1cf98;background:#382b20;border:1px solid #6f573c;border-radius:10px;padding:12px;line-height:1.7;margin:12px 0}.status{font-size:12px;color:#9fe6bf;min-height:21px;margin:12px 0}.field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.field input{width:100%;padding:10px;border:1px solid #47586d;background:#0f1825;border-radius:8px;color:#e8f0f8}.filecode{word-break:break-all;font-size:11px;background:#0e1724;border:1px solid #344155;padding:12px;border-radius:8px;min-height:40px;color:#b5c7da}.tag{font-size:11px;color:#a9e5c1;border:1px solid #426a58;padding:5px 8px;border-radius:25px}.tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{flex:1;padding:10px;border:1px solid #3d5065;background:#25384b;color:#dcebf1;border-radius:8px;font-weight:750}.tabs button.active{background:#2f765d;border-color:#5ab78f}.counts{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:#c1d0da}.move-state{font-size:13px;color:#a7f4c3}details{font-size:12px;color:#b8c6d2;line-height:1.7}summary{cursor:pointer}.error{color:#ffc0b0}
+@media(max-width:780px){.layout{grid-template-columns:1fr}.wrap{padding:12px 9px 30px}h1{font-size:19px}.piece{font-size:clamp(28px,9vw,55px)}.palette button{font-size:25px}.panel{padding:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="header"><div><div class="tag">CUSTOM POSITION SANDBOX</div><h1>♟️ 시나리오 에디터</h1><p class="muted">킹이 0개여도 OK! 퀸 20개, 호드, 사기 포지션까지 자유롭게 만들어 봐.</p></div><a href="./">← 원래 체스 게임으로 돌아가기</a></div>
+<div class="layout">
+<section>
+<div class="tabs"><button id="editMode" class="active">✏️ 배치 편집</button><button id="playMode">▶️ 자유 플레이</button></div>
+<div id="board" class="board" aria-label="64칸 체스 시나리오 편집판"></div>
+<p id="hint" class="muted">원하는 기물을 고른 뒤 체스판의 칸을 눌러 배치해!</p>
+<div class="buttons"><button id="undo">↶ 되돌리기</button><button id="flip">⇅ 판 뒤집기</button><button id="clear">🗑 모두 지우기</button></div>
+<p id="status" class="status" role="status"></p>
+</section>
+<aside>
+<div class="panel"><h2>🧩 기물 고르기</h2><p class="muted">먼저 기물을 선택하고 원하는 칸을 누르면 돼. 개수 제한도 없어!</p><div id="palette" class="palette"></div><p class="muted">🧽 지우개로 칸을 비울 수 있어. 선택한 기물을 다시 누르면 그대로 유지돼.</p><div id="counts" class="counts"></div></div>
+<div class="panel"><h2>⚡ 시나리오 프리셋</h2><div class="buttons"><button id="standard">기본 배치</button><button id="empty">빈 체스판</button><button id="horde" class="accent">♟️ 호드 모드</button><button id="chaos">👑 사기 포지션</button></div><p class="muted">호드: 백 폰 36개 vs 정상 흑 진영. 사기 포지션: 백 퀸 대량 배치 예시. 모두 수정할 수 있어!</p></div>
+<div class="panel"><h2>💾 시나리오 다운로드</h2>
+<p class="muted">파일을 저장해 두면 아이폰에서도 나중에 다시 불러올 수 있어.</p>
+<div class="field"><label for="title">시나리오 이름</label><input id="title" value="지호의 커스텀 체스" maxlength="80"></div>
+<div class="field" style="margin:12px 0"><label for="turn">다음 차례</label><select id="turn"><option value="w">백</option><option value="b">흑</option></select></div>
+<div class="buttons"><button id="save" class="accent">⬇ 시나리오 JSON 다운로드</button><button id="fenDownload">⬇ FEN 다운로드</button><label class="filebtn">⬆ JSON 불러오기<input type="file" id="load" accept=".json,application/json"></label><button id="copy">📋 FEN 복사</button></div>
+<p class="muted">현재 FEN</p><div class="filecode" id="fen"></div>
+<div class="notice">⚠️ 자유로운 시나리오에서는 킹이 없거나 폰이 비정상적인 곳에 있을 수 있어. 이런 배치는 일반 체스 규칙과 Stockfish 엔진에서 처리하지 못할 수도 있어. 여기서 제공하는 '자유 플레이'는 체스 규칙 검사 없이 기물을 옮기는 샌드박스 모드야.</div>
+</div>
+<details><summary>파일 형식과 자유 플레이 설명</summary><p>JSON은 배치, 이름, 차례를 모두 저장해. FEN은 배치 중심의 표준 텍스트 표현이지만, 왕이 없는 등 비정상 배치는 정식 체스 게임으로 불러올 수 없어. 자유 플레이에서는 첫 칸의 기물을 누르고 다음 칸을 누르면 이동해. 어떤 방향으로든 이동할 수 있고 상대 말을 잡을 수도 있어.</p></details>
+</aside>
+</div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const files='abcdefgh';
+const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};
+const back='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
+const VALID=/^[KQRBNPkqrbnp]$/;
+function parsePlacement(placement){
+ const rows=placement.split('/');
+ if(rows.length!==8)throw Error('배치가 8줄이 아니야.');
+ const result={};
+ rows.forEach((row,r)=>{
+  let f=0;
+  for(const ch of row){
+   if(/[1-8]/.test(ch)){f+=Number(ch);continue;}
+   if(!VALID.test(ch)||f>=8)throw Error('올바르지 않은 FEN 배치야.');
+   result[files[f]+(8-r)]=ch;f++;
+  }
+  if(f!==8)throw Error('FEN 가로 칸 수가 8칸이 아니야.');
+ });
+ return result;
+}
+function placementFen(board){
+ return Array.from({length:8},(_,r)=>{
+  let out='',empty=0;
+  for(let f=0;f<8;f++){
+   const value=board[files[f]+(8-r)];
+   if(value){if(empty)out+=empty;empty=0;out+=value;}else empty++;
+  }
+  if(empty)out+=empty;return out;
+ }).join('/');
+}
+function clone(board){return {...board};}
+let board= parsePlacement(back),tool='P',flipped=false,mode='edit',selection=null,turn='w',history=[],title='지호의 커스텀 체스';
+try{
+ const saved=JSON.parse(localStorage.getItem('jiho-chess-scenario-v1')||'null');
+ if(saved&&saved.board&&typeof saved.board==='object'){
+  const restored={};
+  for(const [sq,p] of Object.entries(saved.board)){
+   if(/^[a-h][1-8]$/.test(sq)&&typeof p==='string'&&VALID.test(p))restored[sq]=p;
+  }
+  board=restored;turn=saved.turn==='b'?'b':'w';title=String(saved.title||title).slice(0,80);
+ }
+}catch{}
+$('title').value=title;$('turn').value=turn;
+function notify(message){$('status').textContent=message;}
+function remember(){
+ history.push({board:clone(board),turn,mode,selection});
+ if(history.length>100)history.shift();
+}
+function persist(){
+ try{localStorage.setItem('jiho-chess-scenario-v1',JSON.stringify({board,turn,title:$('title').value||title}));}catch{}
+}
+function render(){
+ const stage=$('board');stage.replaceChildren();
+ for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+  const f=flipped?7-c:c,rank=flipped?r+1:8-r,sq=files[f]+rank,p=board[sq];
+  const cell=document.createElement('button');
+  cell.className='cell '+((f+rank)%2?'dark':'light')+(selection===sq?' selected':'');
+  cell.setAttribute('aria-label',sq+(p?' '+p:' 빈 칸'));
+  if(c===0){const x=document.createElement('span');x.className='coord rank';x.textContent=rank;cell.append(x);}
+  if(r===7){const x=document.createElement('span');x.className='coord file';x.textContent=files[f];cell.append(x);}
+  if(p){const x=document.createElement('span');x.className='piece '+(p===p.toUpperCase()?'white':'black');x.textContent=glyph[p];cell.append(x);}
+  cell.onclick=()=>tap(sq);stage.append(cell);
+ }
+ const palette=$('palette');palette.replaceChildren();
+ for(const p of ['K','Q','R','B','N','P','k','q','r','b','n','p','.']){
+  const button=document.createElement('button');
+  button.textContent=p==='.'?'지우개':glyph[p];button.className=(tool===p?'active ':'')+(p==='.'?'erase':'');
+  button.title=p==='.'?'지우개':p;button.onclick=()=>{tool=p;render();};palette.append(button);
+ }
+ const cnt=Object.values(board);
+ $('counts').textContent='백 '+cnt.filter(p=>p===p.toUpperCase()).length+'개 · 흑 '+cnt.filter(p=>p===p.toLowerCase()).length+'개 · 총 '+cnt.length+'개';
+ $('fen').textContent=placementFen(board)+' '+turn+' - - 0 1';
+ $('editMode').classList.toggle('active',mode==='edit');$('playMode').classList.toggle('active',mode==='play');
+ $('hint').textContent=mode==='edit'?'편집 모드: 기물을 골라 칸을 누르면 배치할 수 있어.':'자유 플레이: 말을 선택하고 도착 칸을 눌러 이동해. 정상 체스 이동 규칙을 적용하지 않아.';
+ $('turn').value=turn;
+ persist();
+}
+function tap(sq){
+ if(mode==='edit'){
+  if(tool==='.'&&!board[sq])return;
+  if(tool!=='.'&&board[sq]===tool)return;
+  remember();if(tool==='.')delete board[sq];else board[sq]=tool;selection=null;render();return;
+ }
+ if(!selection){if(board[sq])selection=sq;else notify('이동할 기물을 먼저 선택해!');render();return;}
+ if(selection===sq){selection=null;render();return;}
+ remember();board[sq]=board[selection];delete board[selection];selection=null;turn=turn==='w'?'b':'w';render();
+ notify('샌드박스 이동 완료! 여기서는 일반 체스 규칙을 검사하지 않아.');
+}
+function resetTo(b,msg){remember();board=clone(b);selection=null;mode='edit';render();notify(msg);}
+$('standard').onclick=()=>resetTo(parsePlacement(back),'기본 체스 배치로 변경했어.');
+$('empty').onclick=()=>resetTo({},'빈 체스판으로 바꿨어.');
+$('horde').onclick=()=>{
+ const b=parsePlacement('rnbqkbnr/pppppppp/8/8/8/8/8/8');
+ for(let rank=1;rank<=4;rank++)for(const f of files)b[f+rank]='P';
+ for(const f of ['a','b','c','f'])b[f+'5']='P';
+ resetTo(b,'호드 프리셋: 백 폰 36개 vs 흑 기본 진영! 원하는 대로 바꿔 봐.');
+};
+$('chaos').onclick=()=>{
+ const b={};for(let rank=1;rank<=3;rank++)for(const f of files)b[f+rank]='Q';
+ b.e8='k';b.d8='q';b.a8='r';b.h8='r';
+ resetTo(b,'사기 포지션: 백 퀸 24개! 킹이 없어도 괜찮아.');
+};
+$('clear').onclick=()=>resetTo({},'모든 기물을 지웠어.');
+$('undo').onclick=()=>{
+ const old=history.pop();if(!old){notify('되돌릴 내용이 없어.');return;}
+ board=old.board;turn=old.turn;mode=old.mode;selection=old.selection;render();notify('이전 배치로 돌아왔어.');
+};
+$('flip').onclick=()=>{flipped=!flipped;render();};
+$('editMode').onclick=()=>{mode='edit';selection=null;render();};
+$('playMode').onclick=()=>{mode='play';selection=null;render();notify('자유 플레이에서는 말이 어느 칸으로든 이동할 수 있어.');};
+$('turn').onchange=e=>{turn=e.target.value==='b'?'b':'w';render();};
+$('title').oninput=()=>persist();
+function download(content,name,mime){
+ const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function safeName(){return ($('title').value||'jiho-scenario').replace(/[\\/:*?"<>|]+/g,'-').slice(0,60);}
+$('save').onclick=()=>{
+ const payload={format:'jiho-chess-scenario',version:1,title:$('title').value||title,board,turn,fen:placementFen(board)+' '+turn+' - - 0 1'};
+ download(JSON.stringify(payload,null,2),safeName()+'.json','application/json');notify('시나리오 JSON 다운로드를 시작했어.');
+};
+$('fenDownload').onclick=()=>{download(placementFen(board)+' '+turn+' - - 0 1\n',safeName()+'.fen','text/plain');notify('FEN 파일 다운로드를 시작했어.');};
+$('copy').onclick=async()=>{
+ const str=placementFen(board)+' '+turn+' - - 0 1';
+ try{await navigator.clipboard.writeText(str);notify('FEN을 복사했어!');}catch{notify('복사할 수 없어. 아래 FEN 텍스트를 길게 눌러 복사해 줘.');}
+};
+$('load').onchange=async e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ try{
+  if(file.size>200000)throw Error('파일이 너무 커.');
+  const data=JSON.parse(await file.text());
+  if(data.format!=='jiho-chess-scenario'||!data.board||typeof data.board!=='object'||Array.isArray(data.board))throw Error('JIHO CHESS 시나리오 파일이 아니야.');
+  const b={};
+  for(const [sq,p] of Object.entries(data.board)){
+   if(!/^[a-h][1-8]$/.test(sq)||typeof p!=='string'||!VALID.test(p))throw Error('잘못된 기물 데이터가 있어.');
+   b[sq]=p;
+  }
+  remember();board=b;turn=data.turn==='b'?'b':'w';$('title').value=String(data.title||'불러온 시나리오').slice(0,80);selection=null;mode='edit';render();notify('시나리오를 성공적으로 불러왔어!');
+ }catch(err){notify('불러오기 실패: '+err.message);}
+ e.target.value='';
+};
+render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 만들어 봐.');
+</script>
+</body></html>
