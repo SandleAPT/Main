@@ -19,13 +19,15 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, makeMov
   let player = 'w';
   let requestedFen = null;
   let generation = 0;
+  let targetRating = 1200;
 
   function label(value) { status.textContent = value; }
-  function rating() { return Math.max(250, Math.min(2950, Number(ratingInput.value) || 1200)); }
+  function rating() { return targetRating; }
   function ratingSet(value) {
     const number = Number(value);
     const clamped = Math.max(250, Math.min(2950, Number.isFinite(number) ? number : 1200));
     // Slider uses 50-point steps; numeric input may accept any integer rating.
+    targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
     ratingNumber.value = String(Math.round(clamped));
     ratingText.textContent = Math.round(clamped) + ' Elo';
