@@ -33,6 +33,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
+import { initSettings } from './settings.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 // Only identify a named variation after its defining moves have actually been played.
@@ -85,6 +86,7 @@ const openingLines = [
   ['레티 오프닝', ['Nf3']],
 ];
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=8,scores={};
+let settingsController=null;
 const cache=new Map();
 const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess();
 const fenAt=i=>i?moves[i-1].fen:new Chess().fen();
@@ -199,7 +201,7 @@ function move(from,to,promotion='q'){
  try{m=g.move({from,to,promotion});}catch{$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 둘 수 없는 수야.';return;}
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
- cursor=moves.length;selected=null;$('promotion').hidden=true;$('message').textContent='';schedule();draw();
+ cursor=moves.length;selected=null;$('promotion').hidden=true;$('message').textContent='';settingsController?.resetBack();schedule();draw();
 }
 function schedule(){
  pending=[];
@@ -247,8 +249,11 @@ function startEngine(){
    engine.postMessage('uci');engine.postMessage('isready');
  }catch(err){$('status').textContent='엔진 연결 실패';$('message').textContent=String(err);}
 }
-$('back').onclick=()=>{cursor=Math.max(0,cursor-1);selected=null;draw();};
-$('next').onclick=()=>{cursor=Math.min(moves.length,cursor+1);selected=null;draw();};
+$('back').onclick=()=>{
+ if(cursor===0){settingsController?.atStartBack();return;}
+ cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();
+};
+$('next').onclick=()=>{cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();};
 $('reset').onclick=()=>{moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('depth').onchange=e=>{depth=Number(e.target.value);scores={};cache.clear();startEngine();draw();};
@@ -257,6 +262,31 @@ $('pgn').onclick=()=>{
  const blob=new Blob([game.pgn()],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 };
+function restoreGame(uciMoves){
+ if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
+ const game=new Chess(),restored=[];
+ try{
+  for(const uci of uciMoves){
+   if(typeof uci!=='string'||!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci))return false;
+   const m=game.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||'q'});
+   if(!m)return false;
+   restored.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:game.fen(),color:m.color,from:m.from,to:m.to});
+  }
+ }catch{return false;}
+ moves=restored;cursor=moves.length;selected=null;scores={};
+ $('promotion').hidden=true;$('message').textContent='';
+ settingsController?.resetBack();draw();schedule();return true;
+}
+settingsController=initSettings({
+ getMoves:()=>moves.map(m=>m.uci),
+ restoreMoves:restoreGame,
+ cursorAtStart:()=>cursor===0,
+ resetView:()=>{
+  moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;
+  draw();schedule();
+ },
+ onAdmin:()=>{draw();}
+});
 draw();startEngine();
 </script>
 </body></html>
