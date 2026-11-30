@@ -105,6 +105,12 @@ function render(mode='signup'){
  }
  p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>처음 방문했어? 이름을 등록해야 게임을 시작할 수 있어!</p><nav class="account-tabs"><button id="tabSignup">회원 가입</button><button id="tabLogin">로그인</button></nav><label for="accountName">이름</label><input id="accountName" maxlength="24" autocomplete="nickname" placeholder="이름을 입력해 줘"><button id="accountSubmit"></button><p class="account-warning">이름만 입력하는 로컬 계정이야. 비밀번호가 없으므로 다른 사람이 같은 기기에서 같은 이름으로 로그인할 수 있어. 개인정보를 입력하지 마.</p><p id="accountMessage" role="alert"></p>';
  const b=document.getElementById('accountSubmit');b.textContent=mode==='login'?'로그인':'회원 가입';
+ const githubPanel=document.createElement('div');
+ githubPanel.className='account-lock';
+ githubPanel.innerHTML='<h3>🐙 GitHub 계정</h3><p>GitHub 계정이 있으면 로그인해 줘. 없다면 GitHub 회원가입이 필요해.</p><button id="githubLoginButton">GitHub 로그인 페이지 열기</button><button id="githubSignupButton">GitHub 계정 없음 · 회원가입 필요</button><p class="account-warning">GitHub에서 로그인해도 이 게임의 실제 로그인으로 연결되려면 OAuth 서버 설정이 필요해. 그 전까지 기존 기기 내 계정 기능은 유지돼.</p>';
+ p.insertBefore(githubPanel,p.querySelector('nav'));
+ document.getElementById('githubLoginButton').onclick=()=>window.open('https://github.com/login','_blank','noopener,noreferrer');
+ document.getElementById('githubSignupButton').onclick=()=>window.open('https://github.com/signup','_blank','noopener,noreferrer');
  document.getElementById('tabSignup').onclick=()=>render('signup');
  document.getElementById('tabLogin').onclick=()=>render('login');
  const submit=()=>{
