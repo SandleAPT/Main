@@ -1,122 +1,126 @@
-// JIHO CHESS LAB browser-local account prototype.
-// Not an identity provider or paid entitlement service. Do not treat this as secure authentication.
-const KEY = 'jiho-chess-local-accounts-v1';
-const readStore = () => {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (data && Array.isArray(data.users)) return data;
-  } catch {}
-  return {users:[],current:null};
-};
-let state = readStore();
-const save = () => { try { localStorage.setItem(KEY,JSON.stringify(state)); return true; } catch { return false; } };
-const current = () => state.users.find(u => u.id === state.current) || null;
-const safeText = s => String(s ?? '').trim();
-let overlay = null;
-let onChange = null;
-function message(text) {
-  const el=document.getElementById('accountMessage');
-  if(el)el.textContent=text;
-}
-function render(mode='signup') {
-  if(!overlay)return;
-  const user=current();
-  const panel=document.getElementById('accountPanel');
-  if(!panel)return;
-  if(mode==='profile' && user) {
-    panel.innerHTML=`<h2>👤 내 계정</h2><p>이름: <b id="currentName"></b></p>
-      <p>시나리오 무료 다운로드: <b id="trialRemain"></b></p>
-      <p class="account-warning">이름만으로 사용하는 이 브라우저의 로컬 프로필이야. 다른 기기와 동기화되지 않고 비밀번호 인증도 아니야.</p>
-      <button id="accountPurchases">🛒 구매목록</button>
-      <div class="account-lock"><b>In Premium 🔒</b><p>프로필 이미지 업로드 및 이름 변경은 실제 프리미엄 결제 서버가 연결되면 이용할 수 있어.</p>
-      <input type="file" disabled accept="image/*" aria-label="프리미엄 전용 프로필 이미지 업로드">
-      <button disabled>이름 바꾸기</button></div>
-      <button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button>`;
-    document.getElementById('currentName').textContent=user.name;
-    document.getElementById('trialRemain').textContent=user.trialUsed?'사용 완료':'1회 남음';
-    document.getElementById('accountPurchases').onclick=()=>render('purchases');
-    document.getElementById('accountLogout').onclick=()=>{state.current=null;save();onChange?.(null);render('login');};
-    document.getElementById('accountClose').onclick=close;
-    return;
-  }
-  if(mode==='purchases'&&user) {
-    panel.innerHTML=`<h2>🛒 구매목록</h2>
-      <div class="account-lock"><h3>시나리오 에디터 다운로드</h3><p>무료 체험: <b id="purchaseTrial"></b></p>
-      <p>추가 다운로드 구매는 결제 서버와 가격 정보가 등록되지 않아 아직 이용할 수 없어. 결제된 것처럼 처리하지 않아.</p>
-      <button disabled>구매 준비 중 🔒</button></div>
-      <p class="account-warning">관리자 권한과 Premium 등급은 반드시 서버에서 검증해야 하며, 이 페이지에서는 유료 권한을 판매하거나 부여하지 않아.</p>
-      <button id="purchaseBack">← 내 계정</button><button id="accountClose">닫기</button>`;
-    document.getElementById('purchaseTrial').textContent=user.trialUsed?'사용 완료':'1회 이용 가능';
-    document.getElementById('purchaseBack').onclick=()=>render('profile');
-    document.getElementById('accountClose').onclick=close;
-    return;
-  }
-  panel.innerHTML=`<h2>♟️ JIHO CHESS LAB</h2>
-    <p>게임을 이용하려면 이 기기에서 먼저 이름을 등록해 줘.</p>
-    <nav class="account-tabs"><button id="tabSignup">회원 가입</button><button id="tabLogin">로그인</button></nav>
-    <label for="accountName">이름</label>
-    <input id="accountName" maxlength="24" autocomplete="nickname" placeholder="이름을 입력해 줘">
-    <button id="accountSubmit"></button>
-    <p class="account-warning">이름만 사용하는 로컬 프로필이야. 본인 확인이 되지 않으므로 다른 사람도 같은 이름으로 접근할 수 있어. 개인정보나 진짜 비밀번호는 쓰지 마.</p>
-    <p id="accountMessage" role="status"></p>`;
-  const submit=document.getElementById('accountSubmit');
-  submit.textContent=mode==='login'?'로그인':'회원 가입';
-  document.getElementById('tabSignup').onclick=()=>render('signup');
-  document.getElementById('tabLogin').onclick=()=>render('login');
-  submit.onclick=()=>{
-    const name=safeText(document.getElementById('accountName').value);
-    if(name.length<2||name.length>24){message('이름을 2~24자로 입력해 줘.');return;}
-    if(mode==='signup'){
-      if(state.users.some(u=>u.name===name)){message('이미 등록된 이름이야. 로그인을 눌러 줘.');return;}
-      const id='local-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-      state.users.push({id,name,trialUsed:false});state.current=id;
-    }else{
-      const user=state.users.find(u=>u.name===name);
-      if(!user){message('등록된 이름이 없어. 회원 가입부터 해 줘.');return;}
-      state.current=user.id;
-    }
-    if(!save()){message('이 브라우저에 계정을 저장할 수 없어. Safari 저장공간을 확인해 줘.');return;}
-    onChange?.(current());close();
-  };
-}
-function close() {
-  if(!current()){render('signup');return;}
-  overlay.style.display='none';
-}
-export function initAccount(handler) {
-  onChange=handler;
-  const css=document.createElement('style');
-  css.textContent=`.account-overlay{position:fixed;z-index:999999;inset:0;display:flex;align-items:center;justify-content:center;background:#020916e8;padding:14px}
-    .account-panel{background:#182638;color:#f3f9fc;border:1px solid #4a5e77;border-radius:17px;padding:22px;width:min(100%,460px);max-height:88dvh;overflow-y:auto;box-shadow:0 14px 60px #0008}
-    .account-panel h2{margin:0 0 15px;font-size:21px}.account-panel p{font-size:13px;color:#b5c6d7;line-height:1.65}
-    .account-panel label{font-size:13px}.account-panel input:not([type=file]){display:block;width:100%;padding:12px;border:1px solid #54667c;border-radius:9px;background:#0d1a29;color:#f4faff;margin:8px 0 14px}
-    .account-panel button{padding:11px 13px;margin:4px;border:1px solid #58728c;border-radius:10px;color:#eefbf6;background:#285640;cursor:pointer;font-weight:700}
-    .account-panel button:disabled{opacity:.45;cursor:default}.account-tabs{display:flex;gap:8px;margin:10px 0}.account-warning{padding:12px;border:1px solid #83643f;border-radius:10px;background:#433425;color:#f3dbbd!important}
-    .account-lock{padding:13px;margin:13px 0;border:1px solid #43566a;border-radius:10px;background:#223348}
-    #accountMessage{color:#ffd79d}`;
-  document.head.append(css);
-  overlay=document.createElement('div');
-  overlay.className='account-overlay';
-  overlay.innerHTML='<section class="account-panel" id="accountPanel" role="dialog" aria-modal="true" aria-label="계정 등록 및 로그인"></section>';
-  document.body.append(overlay);
-  render(current()?'profile':'signup');
-  if(current())overlay.style.display='none';
-  handler?.(current());
-  return {open:openAccount,current:()=>current(),isRegistered:()=>!!current()};
-}
-export function openAccount(view='profile') {
-  if(!overlay)return;
-  overlay.style.display='flex';
-  render(current()?view:'signup');
-}
-export function hasTrial(){const u=current();return !!u&&!u.trialUsed;}
+// Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
+// This is NOT secure authentication, payment processing, or shared server storage.
+const STORE='jiho-chess-local-accounts-v1';
+const ADMIN='jiho-admin-mode-session';
+const read=()=>{try{const x=JSON.parse(localStorage.getItem(STORE)||'null');return x&&Array.isArray(x.users)?x:{users:[],current:null};}catch{return {users:[],current:null};}};
+let state=read();
+const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state));return true;}catch{return false;}};
+let overlay=null,changeHandler=null;
+export const member=()=>state.users.find(u=>u.id===state.current)||null;
+export const isAdmin=()=>!!member()&&sessionStorage.getItem(ADMIN)==='yes';
+export function setAdmin(flag){if(flag&&!member())return false;if(flag)sessionStorage.setItem(ADMIN,'yes');else sessionStorage.removeItem(ADMIN);changed();return true;}
+const changed=()=>{changeHandler?.(member());window.dispatchEvent(new Event('jiho-account-change'));};
+export const hasTrial=()=>!!member()&&!member().trialUsed;
+export const hasScenario=()=>!!member()&&(isAdmin()||!!member().scenarioPurchased||!member().trialUsed);
+export const hasPremium=()=>!!member()&&(isAdmin()||!!member().premium);
 export function consumeTrial(){
-  const u=current();
-  if(!u)return {ok:false,message:'회원 가입이나 로그인이 필요해.'};
-  if(u.trialUsed)return {ok:false,message:'무료 다운로드 1회를 이미 사용했어. 설정 → 구매목록을 확인해 줘.'};
-  u.trialUsed=true;
-  if(!save()){u.trialUsed=false;return {ok:false,message:'다운로드 사용 기록 저장 실패'};}
-  onChange?.(u);
-  return {ok:true};
+ const u=member();if(!u)return {ok:false,message:'회원 가입이나 로그인이 필요해.'};
+ if(isAdmin()||u.scenarioPurchased)return {ok:true};
+ if(u.trialUsed)return {ok:false,message:'무료 다운로드 1회를 사용했어. 설정 → 구매목록에서 시나리오 에디터를 모의 구매해 줘.'};
+ u.trialUsed=true;if(!persist()){u.trialUsed=false;return {ok:false,message:'체험 기록 저장 실패'};}changed();return {ok:true};
 }
-export function member(){return current();}
+export function mockBuy(kind){
+ const u=member();if(!u||!['scenario','premium'].includes(kind))return false;
+ if(kind==='scenario')u.scenarioPurchased=true;
+ if(kind==='premium')u.premium=true;
+ const ok=persist();if(ok)changed();return ok;
+}
+export function setAvatar(data){
+ const u=member();if(!u||!hasPremium()||typeof data!=='string'||!data.startsWith('data:image/png;base64,')||data.length>300000)return false;
+ const before=u.avatar;u.avatar=data;if(!persist()){u.avatar=before;return false;}changed();return true;
+}
+export function rename(next){
+ const u=member();if(!u||!hasPremium())return 'In Premium 기능이야.';
+ const name=String(next||'').trim();
+ if(name.length<1||name.length>24||/[<>\x00-\x1f]/.test(name))return '이름을 1~24자로 적어 줘.';
+ if(state.users.some(x=>x.id!==u.id&&x.name===name))return '이미 등록된 이름이야.';
+ const prev=u.name;u.name=name;if(!persist()){u.name=prev;return '저장 공간이 부족해.';}changed();return '';
+}
+export function logout(){
+ state.current=null;sessionStorage.removeItem(ADMIN);persist();changed();openAccount('login');
+}
+function say(txt){const x=document.getElementById('accountMessage');if(x)x.textContent=txt;}
+function render(mode='signup'){
+ if(!overlay)return;const u=member(),p=document.getElementById('accountPanel');if(!p)return;
+ if(mode==='profile'&&u){
+  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  document.getElementById('profileName').textContent=u.name;
+  document.getElementById('trialCount').textContent=u.trialUsed?'사용 완료':'1회 남음';
+  const avatar=document.getElementById('accountAvatarShow');
+  if(u.avatar){const img=document.createElement('img');img.src=u.avatar;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
+  const premium=document.getElementById('premiumFields');
+  if(hasPremium()){
+   premium.innerHTML='<h3>✨ In Premium</h3><label for="avatarFile">프로필 이미지 변경</label><input id="avatarFile" type="file" accept="image/*"><label for="newNickname">이름 바꾸기</label><input id="newNickname" maxlength="24" placeholder="새 이름"><button id="renameSubmit">이름 변경</button>';
+   document.getElementById('renameSubmit').onclick=()=>{const e=rename(document.getElementById('newNickname').value);if(e)say(e);else render('profile');};
+   document.getElementById('avatarFile').onchange=e=>{
+    const f=e.target.files?.[0];if(!f)return;
+    if(!f.type.startsWith('image/')||f.size>10000000){say('10MB 이하의 이미지를 선택해 줘.');return;}
+    const img=new Image(),url=URL.createObjectURL(f);
+    img.onload=()=>{
+     const cv=document.createElement('canvas');cv.width=cv.height=128;
+     const ctx=cv.getContext('2d');
+     const size=Math.min(img.naturalWidth,img.naturalHeight);
+     ctx.drawImage(img,(img.naturalWidth-size)/2,(img.naturalHeight-size)/2,size,size,0,0,128,128);
+     URL.revokeObjectURL(url);
+     if(setAvatar(cv.toDataURL('image/png')))render('profile');else say('이미지 저장에 실패했어.');
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);say('이미지를 읽을 수 없어.');};img.src=url;
+   };
+  }else premium.innerHTML='<h3>✨ In Premium 🔒</h3><p>이름 바꾸기와 이미지 업로드는 구매목록에서 Premium을 모의 구매하면 열려.</p>';
+  document.getElementById('accountShop').onclick=()=>render('purchases');
+  document.getElementById('accountLogout').onclick=logout;
+  document.getElementById('accountClose').onclick=close;return;
+ }
+ if(mode==='purchases'&&u){
+  p.innerHTML='<h2>🛒 구매목록</h2><div class="account-lock"><h3>🧩 시나리오 에디터 다운로드</h3><p id="scenarioState"></p><button id="buyScenario"></button></div><div class="account-lock"><h3>✨ In Premium</h3><p>프로필 사진 업로드·이름 변경</p><button id="buyPremium"></button></div><p class="account-warning">실제 구매가 아니야! 가격 0원 · 결제·청구 없음. 이 아이폰에만 모의 구매가 저장돼.</p><button id="purchaseBack">← 계정으로</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  document.getElementById('scenarioState').textContent=u.trialUsed?'무료 다운로드 1회 사용 완료':'무료 다운로드 1회 남음';
+  const s=document.getElementById('buyScenario'),v=document.getElementById('buyPremium');
+  s.textContent=u.scenarioPurchased?'✅ 시나리오 구매 완료':'🤑 무료 모의 구매하기';
+  s.disabled=!!u.scenarioPurchased;s.onclick=()=>{if(mockBuy('scenario'))render('purchases');else say('저장에 실패했어.');};
+  v.textContent=u.premium?'✅ Premium 구매 완료':'🤑 Premium 무료 모의 구매';
+  v.disabled=!!u.premium;v.onclick=()=>{if(mockBuy('premium'))render('purchases');else say('저장에 실패했어.');};
+  document.getElementById('purchaseBack').onclick=()=>render('profile');
+  document.getElementById('accountClose').onclick=close;return;
+ }
+ p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>처음 방문했어? 이름을 등록해야 게임을 시작할 수 있어!</p><nav class="account-tabs"><button id="tabSignup">회원 가입</button><button id="tabLogin">로그인</button></nav><label for="accountName">이름</label><input id="accountName" maxlength="24" autocomplete="nickname" placeholder="이름을 입력해 줘"><button id="accountSubmit"></button><p class="account-warning">이름만 입력하는 로컬 계정이야. 비밀번호가 없으므로 다른 사람이 같은 기기에서 같은 이름으로 로그인할 수 있어. 개인정보를 입력하지 마.</p><p id="accountMessage" role="alert"></p>';
+ const b=document.getElementById('accountSubmit');b.textContent=mode==='login'?'로그인':'회원 가입';
+ document.getElementById('tabSignup').onclick=()=>render('signup');
+ document.getElementById('tabLogin').onclick=()=>render('login');
+ const submit=()=>{
+  const name=String(document.getElementById('accountName').value||'').trim();
+  if(name.length<1||name.length>24||/[<>\x00-\x1f]/.test(name)){say('이름을 1~24자로 입력해 줘.');return;}
+  if(mode==='signup'){
+   if(state.users.some(u=>u.name===name)){say('이미 등록된 이름이야. 로그인해 줘.');return;}
+   const u={id:'local-'+Date.now()+'-'+Math.floor(Math.random()*100000),name,trialUsed:false,scenarioPurchased:false,premium:false,avatar:''};
+   state.users.push(u);state.current=u.id;
+  }else{
+   const u=state.users.find(u=>u.name===name);
+   if(!u){say('등록된 이름이 없어. 회원가입부터 해 줘.');return;}state.current=u.id;
+  }
+  sessionStorage.removeItem(ADMIN);
+  if(!persist()){say('계정을 저장하지 못했어.');return;}
+  changed();close();
+ };
+ b.onclick=submit;document.getElementById('accountName').onkeydown=e=>{if(e.key==='Enter')submit();};
+}
+function close(){if(!member()){render('signup');return;}overlay.style.display='none';}
+export function openAccount(view='profile'){if(!overlay)return;overlay.style.display='flex';render(member()?view:'signup');}
+export function initAccount(handler){
+ changeHandler=handler;
+ const css=document.createElement('style');
+ css.textContent=`.account-overlay{position:fixed;z-index:999999;inset:0;display:flex;align-items:center;justify-content:center;background:#020916e9;padding:14px}
+ .account-panel{background:#182638;color:#f3f9fc;border:1px solid #4a5e77;border-radius:17px;padding:22px;width:min(100%,460px);max-height:88dvh;overflow-y:auto;box-shadow:0 14px 60px #0008}
+ .account-panel h2{margin:0 0 15px;font-size:21px}.account-panel p{font-size:13px;color:#b5c6d7;line-height:1.65}.account-panel label{display:block;font-size:13px;margin:8px 0 3px}
+ .account-panel input:not([type=file]){display:block;width:100%;padding:12px;border:1px solid #54667c;border-radius:9px;background:#0d1a29;color:#f4faff;margin:8px 0 14px}
+ .account-panel input[type=file]{max-width:100%;font-size:12px;margin:8px 0 12px}
+ .account-panel button{padding:11px 13px;margin:4px;border:1px solid #58728c;border-radius:10px;color:#eefbf6;background:#285640;cursor:pointer;font-weight:700}
+ .account-panel button:disabled{opacity:.45;cursor:default}.account-tabs{display:flex;gap:8px;margin:10px 0}
+ .account-warning{padding:12px;border:1px solid #83643f;border-radius:10px;background:#433425;color:#f3dbbd!important}
+ .account-lock{padding:13px;margin:13px 0;border:1px solid #43566a;border-radius:10px;background:#223348}#accountMessage{color:#ffd79d}`;
+ document.head.append(css);
+ overlay=document.createElement('div');overlay.className='account-overlay';
+ overlay.innerHTML='<section class="account-panel" id="accountPanel" role="dialog" aria-modal="true" aria-label="회원 가입 / 로그인"></section>';
+ document.body.append(overlay);render(member()?'profile':'signup');
+ if(member())overlay.style.display='none';handler?.(member());
+ return {open:openAccount,current:member,isRegistered:()=>!!member()};
+}
