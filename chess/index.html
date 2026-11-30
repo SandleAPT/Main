@@ -36,6 +36,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { initSettings } from './settings.js';
 import { initAccount, member, hasScenario, openAccount, isAdmin as accountIsAdmin } from './account.js';
+import { initPresence } from './presence.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 // Only identify a named variation after its defining moves have actually been played.
@@ -280,6 +281,7 @@ function restoreGame(uciMoves){
  settingsController?.resetBack();draw();schedule();return true;
 }
 initAccount(()=>{});
+initPresence(member);
 settingsController=initSettings({
  getMoves:()=>moves.map(m=>m.uci),
  restoreMoves:restoreGame,
