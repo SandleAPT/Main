@@ -27,13 +27,23 @@ jobs:
           test "$(wc -c < chess/stockfish-19-lite-single.wasm)" -eq 1845971
           echo "ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a  chess/stockfish-19-lite-single.js" | sha256sum -c -
           echo "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de  chess/stockfish-19-lite-single.wasm" | sha256sum -c -
+      - name: Install local chess.js 1.4.0 ESM module
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/chessjs_pkg
+          npm pack chess.js@1.4.0 --pack-destination /tmp/chessjs_pkg --silent
+          tar -xzf /tmp/chessjs_pkg/chess.js-1.4.0.tgz -C /tmp/chessjs_pkg
+          cp /tmp/chessjs_pkg/package/dist/esm/chess.js chess/chess-lib.js
+          test "$(wc -c < chess/chess-lib.js)" -gt 30000
+          grep -q "class Chess" chess/chess-lib.js
       - name: Commit verified engine assets
         shell: bash
         run: |
           set -euo pipefail
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add chess/stockfish-19-lite-single.js chess/stockfish-19-lite-single.wasm
+          git add chess/stockfish-19-lite-single.js chess/stockfish-19-lite-single.wasm chess/chess-lib.js
           if ! git diff --cached --quiet; then
             git commit -m "Install verified Stockfish 19 Lite engine files"
             git push
