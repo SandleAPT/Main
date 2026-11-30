@@ -1,0 +1,37 @@
+name: Install Stockfish 19 Lite for JIHO CHESS LAB
+on:
+  push:
+    paths:
+      - '.github/workflows/chess-engine-assets.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Download official Stockfish.js 19.0.1 lite single-thread assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p chess/engine-assets
+          base=https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin
+          curl -fLSs --retry 4 --retry-delay 2 "$base/stockfish-19-lite-single.js" -o chess/engine-assets/stockfish-19-lite-single.js
+          curl -fLSs --retry 4 --retry-delay 2 "$base/stockfish-19-lite-single.wasm" -o chess/engine-assets/stockfish-19-lite-single.wasm
+          test "$(wc -c < chess/engine-assets/stockfish-19-lite-single.js)" -gt 20000
+          test "$(wc -c < chess/engine-assets/stockfish-19-lite-single.wasm)" -gt 1000000
+          file chess/engine-assets/stockfish-19-lite-single.wasm
+      - name: Commit only Stockfish engine assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add chess/engine-assets/stockfish-19-lite-single.js chess/engine-assets/stockfish-19-lite-single.wasm
+          if ! git diff --cached --quiet; then
+            git commit -m "Self-host Stockfish 19 Lite browser engine"
+            git push
+          fi
