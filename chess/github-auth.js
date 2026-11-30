@@ -1,7 +1,7 @@
 // GitHub OAuth client for JIHO CHESS LAB.
 // This module never receives a GitHub password or GitHub access token.
 // The short-lived opaque session is kept in sessionStorage, not localStorage.
-const API_BASE=''; // Set this to your deployed Cloudflare Worker URL, e.g. https://jiho-auth.example.workers.dev
+import { API_BASE } from './github-auth-config.js';
 const STORAGE_KEY='jiho-chess-github-session';
 const NONCE_KEY='jiho-chess-github-oauth-nonce';
 let identity=null;
