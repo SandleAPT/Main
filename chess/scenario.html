@@ -18,7 +18,7 @@
 <div class="tabs"><button id="editMode" class="active">✏️ 배치 편집</button><button id="playMode">▶️ 자유 플레이</button></div>
 <div id="board" class="board" aria-label="64칸 체스 시나리오 편집판"></div>
 <p id="hint" class="muted">원하는 기물을 고른 뒤 체스판의 칸을 눌러 배치해!</p>
-<div class="buttons"><button id="undo">↶ 되돌리기</button><button id="flip">⇅ 판 뒤집기</button><button id="clear">🗑 모두 지우기</button></div>
+<div class="buttons"><button id="undo">↶ 되돌리기</button><button id="flip">⇅ 판 뒤집기</button><button id="clear">🗑 모두 지우기</button><button id="goGame" class="accent">♟️ 기존 게임에 가</button></div>
 <p id="status" class="status" role="status"></p>
 </section>
 <aside>
@@ -145,6 +145,7 @@ $('undo').onclick=()=>{
  board=old.board;turn=old.turn;mode=old.mode;selection=old.selection;render();notify('이전 배치로 돌아왔어.');
 };
 $('flip').onclick=()=>{flipped=!flipped;render();};
+$('goGame').onclick=()=>{window.location.href='./';};
 $('editMode').onclick=()=>{mode='edit';selection=null;render();};
 $('playMode').onclick=()=>{mode='play';selection=null;render();notify('자유 플레이에서는 말이 어느 칸으로든 이동할 수 있어.');};
 $('turn').onchange=e=>{turn=e.target.value==='b'?'b':'w';render();};
