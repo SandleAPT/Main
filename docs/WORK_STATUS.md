@@ -2247,3 +2247,11 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - 메인 웹앱 버전12 업데이트 완료 UI 확인. 보조 웹앱도 버전12 선택·업데이트 요청; 업데이트 중 확인 창이 닫혀 최종 완료 메시지는 미확인. 무인증 메인 authorTemplates 응답 writer_required 확인. 보조 HTTP 검증은 리디렉션/404로 미확정. writer 저장은 메인 주소를 직접 사용한다.
 - 공간 부족 재발로 이 작업의 임시 npm 의존성/다운로드 캐시, Codex/Steam 웹 Cache 및 Code Cache, 2025년 SiriTTS BNNSModels 캐시를 정리. 사용자 문서·대화·로그인/게임 저장·실행 중 Sparkle 업데이트 파일은 보존. 마지막 df 여유 약560MiB이며 장기 공간 부족은 미해결.
 - 다음 확인: Safari가 안정적인 때 보조 배포가 버전12인지 확인하고 임시회의로 브라우저 등록·저장 round-trip 후 정리. 실제 회의를 검증에 사용하지 않는다. 테스트: minutes tests/publication.test.js 및 tests/agenda-writer.test.js, portal/tests/access.test.js.
+# JIHO CHESS LAB GitHub OAuth 인계 — 2026-11-30 16:17:25 KST
+
+- 담당: Codex. 상태: `blocked` (Cloudflare 계정 로그인 및 GitHub OAuth App 등록 필요). 범위: `chess/oauth-worker/`, `chess/github-auth-config.js`; 기존 루트와 게임 기능 파일은 변경하지 않음.
+- 확인: Worker의 `/auth/start` → GitHub 승인 → `/auth/callback` → `/chess/` 복귀 → `/auth/me` 흐름, 브라우저 세션 저장 및 로그아웃 구현을 읽음. 현재 `chess/github-auth-config.js`의 `API_BASE`가 빈 문자열이어서 운영 로그인은 비활성 상태.
+- 검증: `node --test chess/oauth-worker/auth.test.mjs` 2건 통과. 이는 모의 GitHub 응답으로 서버의 콜백, 계정 확인, Origin 거절, 설정 누락, 위조 state를 검증한 것이며 운영 계정의 실제 로그인 테스트는 아님.
+- 수정: `chess/oauth-worker/auth.test.mjs` 추가. 서버 비밀이나 실제 GitHub 토큰은 저장소에 없음.
+- 다음: Cloudflare에 로그인하여 `chess/oauth-worker/src/index.js` Worker 배포 후 실제 `https://<worker>.<account>.workers.dev/auth/callback`을 GitHub OAuth App의 Authorization callback URL로 등록. GitHub Client ID, Client Secret, 무작위 SESSION_SECRET을 Worker의 암호화된 Secrets로 등록. 그 뒤 확인된 Worker 공개 URL만 `chess/github-auth-config.js`의 `API_BASE`에 넣고 게임의 실제 로그인/로그아웃/재방문 검증. 배포 URL과 GitHub 앱 설정값을 추측해 넣지 말 것.
+- 재현: `node --test chess/oauth-worker/auth.test.mjs`; `git diff --check`; 브라우저에서 `/chess/` 접속 후 GitHub 인증 승인과 복귀, 로그아웃, 재로그인 확인.
