@@ -2255,3 +2255,11 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - 수정: `chess/oauth-worker/auth.test.mjs` 추가. 서버 비밀이나 실제 GitHub 토큰은 저장소에 없음.
 - 다음: Cloudflare에 로그인하여 `chess/oauth-worker/src/index.js` Worker 배포 후 실제 `https://<worker>.<account>.workers.dev/auth/callback`을 GitHub OAuth App의 Authorization callback URL로 등록. GitHub Client ID, Client Secret, 무작위 SESSION_SECRET을 Worker의 암호화된 Secrets로 등록. 그 뒤 확인된 Worker 공개 URL만 `chess/github-auth-config.js`의 `API_BASE`에 넣고 게임의 실제 로그인/로그아웃/재방문 검증. 배포 URL과 GitHub 앱 설정값을 추측해 넣지 말 것.
 - 재현: `node --test chess/oauth-worker/auth.test.mjs`; `git diff --check`; 브라우저에서 `/chess/` 접속 후 GitHub 인증 승인과 복귀, 로그아웃, 재로그인 확인.
+
+## JIHO CHESS LAB OAuth 배포 준비 — 2026-11-30 17:11:06 KST
+
+- 담당: Codex. 상태: `blocked` (작업 브라우저의 Cloudflare 로그인 API 403; 사용자의 개인 브라우저 로그인은 성공). 현재 번호: OAuth 배포 준비 / 완료 번호: Worker Git 연결 설정 / 다음 번호: Worker 실배포·OAuth 앱 등록.
+- 변경: `chess/oauth-worker/wrangler.jsonc`에 Worker 이름·진입점·호환성 날짜·workers.dev 라우트를 설정. `chess/oauth-worker/README.md`에 Cloudflare Git 저장소 연결 시 `main`과 Root directory `chess/oauth-worker`, Build command 공란, Deploy command `npx wrangler deploy`를 명시. 루트 홈페이지와 게임 실행 코드는 변경하지 않음.
+- 검증: `node --test chess/oauth-worker/auth.test.mjs` 2건 통과, `git diff --check` 통과. 실제 Cloudflare Worker 주소·GitHub OAuth App·런타임 Secrets·로그인/로그아웃 왕복은 아직 확인하지 못함.
+- 다음 행동: 사용자가 자신의 Cloudflare 대시보드에서 이 저장소를 Workers Builds로 연결해 실배포한 뒤 표시된 실제 `workers.dev` 공개 URL만 전달. GitHub OAuth App callback을 정확히 `<그 URL>/auth/callback`으로 등록하고 Client ID/Secret 및 SESSION_SECRET은 Cloudflare Worker 런타임 Secret 타입으로만 저장. 이후 `chess/github-auth-config.js`에 URL만 연결하고 운영 브라우저로 로그인·로그아웃·계정 복귀 확인. 인증정보를 채팅·저장소·빌드 변수에 기록하지 말 것.
+- 재현: `node --test chess/oauth-worker/auth.test.mjs`; `git diff --check`.

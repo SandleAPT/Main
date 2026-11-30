@@ -14,14 +14,22 @@ GitHub는 이메일·비밀번호를 오직 공식 github.com 화면에서만 �
 
 ## 2. Cloudflare Worker 배포
 
-Cloudflare Workers에서 새 Worker를 만들고 `src/index.js`의 소스를 넣어 배포해.
+권장: Cloudflare Workers & Pages → Create application → 기존 Git 저장소 가져오기에서
+`SandleAPT/sandleapt.github.io`를 선택해. Production branch는 `main`, Root directory는
+`chess/oauth-worker`, Build command는 비우고 Deploy command는 `npx wrangler deploy`로 설정해.
+이 디렉터리의 `wrangler.jsonc`만 배포되므로 홈페이지와 체스 프런트엔드 파일은 배포 대상이 아니야.
+배포 후 대시보드가 표시하는 **실제** `https://jiho-chess-auth.<계정별 서브도메인>.workers.dev`
+주소를 확인해. 계정별 서브도메인을 추측해서 적지 마.
+
+Git 저장소 연결이 어려우면 Worker를 새로 만들고 `src/index.js`의 소스를 넣어 배포할 수도 있어.
 
 Worker → Settings → Variables and Secrets → **Secrets**에 설정:
-- `GITHUB_CLIENT_ID` — OAuth 앱의 Client ID
+- `GITHUB_CLIENT_ID` — OAuth 앱의 Client ID (공개 가능한 값이지만 서버에만 설정)
 - `GITHUB_CLIENT_SECRET` — OAuth 앱의 Client Secret (절대 공개 저장소에 작성 금지)
 - `SESSION_SECRET` — 무작위로 생성한 고엔트로피 비밀 문자열 (절대 공개 저장소에 작성 금지)
 
-Cloudflare Worker의 실제 HTTPS URL을 확인해.
+위 세 값은 모두 Worker의 **runtime Secret** 타입으로 입력해. Build variables나 공개
+`wrangler.jsonc`, GitHub 저장소, 채팅에는 넣지 마. Cloudflare Worker의 실제 HTTPS URL을 확인해.
 
 ## 3. 체스 게임 클라이언트 연결
 
