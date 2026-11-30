@@ -150,18 +150,34 @@ function draw(){
  }
 }
 function tap(sq){
- const g=current();if(g.isGameOver())return;
- const p=g.get(sq),options=selected?g.moves({square:selected,verbose:true}).filter(m=>m.to===sq):[];
+ const g=current();
+ if(g.isGameOver())return;
+ const p=g.get(sq);
+ if(!selected){
+   if(p&&p.color===g.turn()){selected=sq;$('message').textContent='';draw();}
+   return;
+ }
+ if(sq===selected){selected=null;$('message').textContent='';draw();return;}
+ const options=g.moves({square:selected,verbose:true}).filter(m=>m.to===sq);
  if(options.length){
    if(options.some(m=>m.promotion)){
      const el=$('promotion');el.hidden=false;el.replaceChildren();
-     for(const prom of ['q','r','b','n']){const b=document.createElement('button');b.textContent=glyph[g.turn()+prom];b.onclick=()=>move(selected,sq,prom);el.append(b);}
+     for(const prom of ['q','r','b','n']){
+       const b=document.createElement('button');
+       b.textContent=glyph[g.turn()+prom];
+       b.onclick=()=>move(selected,sq,prom);
+       el.append(b);
+     }
    }else move(selected,sq);
    return;
  }
- if(selected&&!p){$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 이동할 수 없는 칸이야.';}
- else $('message').textContent='';
- selected=p&&p.color===g.turn()?sq:null;draw();
+ if(p&&p.color===g.turn()){
+   // Selecting a different friendly piece is allowed and is not a move attempt.
+   selected=sq;$('message').textContent='';draw();return;
+ }
+ // A selected piece cannot reach this target: block it, preserve the board and show a red error.
+ $('message').textContent='⚠️ ILLEGAL MOVE — '+selected+' → '+sq+' 이동 불가! 말을 움직일 수 없는 칸이야.';
+ draw();
 }
 function move(from,to,promotion='q'){
  const g=current();let m;
