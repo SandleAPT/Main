@@ -86,6 +86,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
+import { initAchievements, recordFinishedBattle } from './achievements.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, openAccount, isAdmin as accountIsAdmin } from './account.js';
@@ -413,6 +414,7 @@ settingsController=initSettings({
 battle=initBattle({
  getFen:()=>current().fen(),
  getTurn:()=>current().turn(),
+ getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):current().isDraw()?'draw':null,
  getLegalMoves:()=>current().moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),
  isGameOver:()=>current().isGameOver(),
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
@@ -422,10 +424,12 @@ battle=initBattle({
   settingsController?.resetBack();draw();schedule();
  },
  onStop:()=>{selected=null;draw();},
+ onFinished:recordFinishedBattle,
  showMessage:text=>{$('message').textContent=text;}
 });
 $('battleQuickOpen').onclick=()=>battle.showDialog(true);
 connectAppearanceToSettings();
+initAchievements();
 const scenarioLink=$('scenario');
 scenarioLink.addEventListener('click', e=>{
  if(!member()){e.preventDefault();openAccount('signup');return;}
