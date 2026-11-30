@@ -22,6 +22,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let gameId = null;
   let resultRecorded = false;
   let targetRating = 1200;
+  let startupTimer = null;
 
   function label(value) { status.textContent = value; }
   function rating() { return targetRating; }
@@ -40,6 +41,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     else openButton.focus();
   }
   function destroyWorker() {
+    if(startupTimer)clearTimeout(startupTimer);
+    startupTimer=null;
     generation++;
     if(worker) { try { worker.postMessage('stop'); } catch {} worker.terminate(); }
     worker = null; ready = false; thinking = false; requestedFen = null;
@@ -99,22 +102,34 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     showDialog(false);
     const id = ++generation;
     try {
-      worker = new Worker('./engine.js');
-      worker.onerror = () => {
+      worker = new Worker('./engine.js?v=stockfish19-cdnfix2');
+      startupTimer=setTimeout(()=>{
+        if(id!==generation || ready || !active)return;
+        label('엔진 준비 시간 초과 · 네트워크 또는 아이폰 메모리를 확인해 줘.');
+        showMessage?.('Stockfish 연결이 오래 걸려 중단했어. 새로고침 후 다시 시도해 줘.');
+        active=false;destroyWorker();refresh();
+      },30000);
+      worker.onerror = event => {
         if(id !== generation) return;
-        label('엔진을 불러오지 못했어. 인터넷 연결을 확인해 줘.');
+        label('Stockfish 파일을 실행하지 못했어 ('+(event.message||'네트워크/브라우저 오류')+').');
         showMessage?.('Stockfish 대국 엔진 연결 실패.');
         active = false;destroyWorker();refresh();
       };
       worker.onmessage = event => {
         if(id !== generation || !active) return;
         for(const line of String(event.data).split('\n')) {
+          if(line.startsWith('jiho-engine-error')){
+            label('Stockfish 다운로드 실패 · 다른 네트워크에서 다시 시도해 줘.');
+            showMessage?.(line.slice(0,280));
+            active=false;destroyWorker();refresh();
+            return;
+          }
           if(line.startsWith('uciok')) {
             worker.postMessage('setoption name UCI_LimitStrength value true');
             worker.postMessage('setoption name UCI_Elo value ' + Math.max(1320, elo));
             worker.postMessage('isready');
           }
-          if(line.startsWith('readyok')) {ready = true;tryPlay();}
+          if(line.startsWith('readyok')) {if(startupTimer)clearTimeout(startupTimer);startupTimer=null;ready = true;tryPlay();}
           if(line.startsWith('bestmove ') && thinking) {
             thinking = false;
             const original = requestedFen;
