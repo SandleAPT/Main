@@ -47,12 +47,16 @@ export default {
    if(req.method==='GET'&&path==='/auth/start'){
     const nonce=url.searchParams.get('nonce')||'';
     if(!/^[0-9a-f]{48}$/.test(nonce))return json({error:'invalid_nonce'},400);
-    const state=await seal(env,'oauth-state',{nonce,expires:Date.now()+600000});
+    const verifier=encode(crypto.getRandomValues(new Uint8Array(32)));
+    const challenge=encode(new Uint8Array(await crypto.subtle.digest('SHA-256',encoder.encode(verifier))));
+    const state=await seal(env,'oauth-state',{nonce,verifier,expires:Date.now()+600000});
     const auth=new URL('https://github.com/login/oauth/authorize');
     auth.searchParams.set('client_id',env.GITHUB_CLIENT_ID);
     auth.searchParams.set('redirect_uri',callback);
     auth.searchParams.set('scope','read:user');
     auth.searchParams.set('state',state);
+    auth.searchParams.set('code_challenge',challenge);
+    auth.searchParams.set('code_challenge_method','S256');
     // GitHub OAuth allows signups by default; the UI provides a separate signup link.
     return redirect(auth.toString());
    }
@@ -65,7 +69,7 @@ export default {
     if(!code)return fail('no_code');
     const res=await fetch('https://github.com/login/oauth/access_token',{
       method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','User-Agent':'JIHO-CHESS-LAB'},
-      body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:callback})
+      body:JSON.stringify({client_id:env.GITHUB_CLIENT_ID,client_secret:env.GITHUB_CLIENT_SECRET,code,redirect_uri:callback,code_verifier:state.verifier})
     });
     if(!res.ok)return fail('exchange_failed');
     const tokenData=await res.json();
