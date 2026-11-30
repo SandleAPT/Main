@@ -80,6 +80,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
+import { makePiece, applyAppearance } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, openAccount, isAdmin as accountIsAdmin } from './account.js';
 import { initPresence } from './presence.js';
@@ -248,7 +249,7 @@ function draw(){
  b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
- if(p){const x=document.createElement('span');x.className='piece p'+p.color;x.textContent=glyph[p.color+p.type];b.append(x);}
+ if(p){b.append(makePiece(p,glyph[p.color+p.type]));}
  if(targets.has(sq)){const x=document.createElement('span');x.className='target'+(p?' capture':'');b.append(x);}
  b.onclick=()=>tap(sq);board.append(b);
  });
@@ -422,6 +423,7 @@ scenarioLink.addEventListener('click', e=>{
  if(!member()){e.preventDefault();openAccount('signup');return;}
  if(!hasScenario()){e.preventDefault();openAccount('purchases');}
 });
-draw();startEngine();
+window.addEventListener('jiho-appearance-changed',draw);
+applyAppearance();draw();startEngine();
 </script>
 </body></html>
