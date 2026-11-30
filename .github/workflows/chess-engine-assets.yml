@@ -10,21 +10,24 @@ jobs:
   install:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout current GitHub Pages source
+        uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Download official Stockfish.js 19.0.1 lite single-thread assets
+      - name: Get official npm release of Stockfish 19.0.1
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p chess
-          base=https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin
-          curl -fLSs --retry 4 --retry-delay 2 "$base/stockfish-19-lite-single.js" -o chess/stockfish-19-lite-single.js
-          curl -fLSs --retry 4 --retry-delay 2 "$base/stockfish-19-lite-single.wasm" -o chess/stockfish-19-lite-single.wasm
-          test "$(wc -c < chess/stockfish-19-lite-single.js)" -gt 20000
-          test "$(wc -c < chess/stockfish-19-lite-single.wasm)" -gt 1000000
-          file chess/stockfish-19-lite-single.wasm
-      - name: Commit only Stockfish engine assets
+          npm pack stockfish@19.0.1 --pack-destination /tmp --silent
+          tar -xzf /tmp/stockfish-19.0.1.tgz -C /tmp
+          cp /tmp/package/bin/stockfish-19-lite-single.js chess/stockfish-19-lite-single.js
+          cp /tmp/package/bin/stockfish-19-lite-single.wasm chess/stockfish-19-lite-single.wasm
+          test "$(wc -c < chess/stockfish-19-lite-single.js)" -eq 28230
+          test "$(wc -c < chess/stockfish-19-lite-single.wasm)" -eq 1845971
+          echo "ccb130d7ff29408531c47d859a49f91d59d4f482d05a53eb1a3231a4f624c91a  chess/stockfish-19-lite-single.js" | sha256sum -c -
+          echo "ee4f115bdb2d32cadf96cada104a05b5ec257d7ad6f57582190b49bc71f096de  chess/stockfish-19-lite-single.wasm" | sha256sum -c -
+      - name: Commit verified engine assets
         shell: bash
         run: |
           set -euo pipefail
@@ -32,6 +35,6 @@ jobs:
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add chess/stockfish-19-lite-single.js chess/stockfish-19-lite-single.wasm
           if ! git diff --cached --quiet; then
-            git commit -m "Self-host Stockfish 19 Lite browser engine"
+            git commit -m "Install verified Stockfish 19 Lite engine files"
             git push
           fi
