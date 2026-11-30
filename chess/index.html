@@ -20,6 +20,23 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .battle-buttons{display:flex;gap:8px;flex-wrap:wrap}.battle-buttons button{border:1px solid #67c5a1;border-radius:9px;background:#266e53;color:#f8fffa;padding:11px 13px;font-size:13px;font-weight:750;cursor:pointer;flex:1}
 .battle-buttons button:disabled{opacity:.4;cursor:default}.battle-box small{display:block;color:#9abaaa;font-size:10px;margin-top:10px;line-height:1.6}
 @media(max-width:420px){.battle-settings{grid-template-columns:1fr 1fr}.battle-head span{width:100%}}
+.battle-dialog[hidden]{display:none!important}
+.battle-dialog{position:fixed;inset:0;z-index:9000;background:#050d1bda;display:flex;justify-content:center;align-items:center;padding:15px}
+.battle-dialog-card{width:min(100%,450px);max-height:92dvh;overflow:auto;background:#1a2b3c;border:1px solid #4d8f76;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0009}
+.battle-dialog-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:19px}
+.battle-dialog-title h2{font-size:19px;margin:0}.battle-dialog-title button{border:1px solid #526578;background:#293b51;color:#edf8fb;border-radius:9px;padding:8px 12px;cursor:pointer}
+.battle-dialog-card label{display:block;font-size:13px;font-weight:750;margin:13px 0 6px}
+.battle-dialog-card select,.battle-dialog-card input[type=number]{width:100%;padding:12px;border:1px solid #5b7388;background:#101c2b;border-radius:10px;color:#fff;font-size:16px}
+.battle-dialog-card input[type=range]{width:100%;accent-color:#68d49e;min-height:35px}
+.battle-dialog-card p{color:#a8becb;font-size:12px;line-height:1.6}
+.battle-elo-title{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.battle-elo-title strong{color:#a8f3c7;font-size:22px}
+.battle-elo-labels{display:flex;justify-content:space-between;font-size:11px;color:#a2b6c3}
+.battle-box{display:flex;flex-direction:column;align-items:stretch}
+.battle-box .battle-launch{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(100deg,#176449,#358967);color:white;border:1px solid #81dfb3;border-radius:11px;padding:14px 17px;font-size:17px;font-weight:800;cursor:pointer;width:100%}
+.battle-box .battle-launch span{font-size:25px;line-height:1}
+.battle-message{font-size:12px;color:#afd9c7;margin-top:7px}
+.battle-dialog button:focus-visible,.battle-launch:focus-visible{outline:3px solid #e9ca79;outline-offset:3px}
 .actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}button.control,.promote button{background:#243144;color:#f1f6fb;border:1px solid #3a4a60;border-radius:9px;padding:10px 11px;font-weight:650;font-size:12px;cursor:pointer}button:disabled{opacity:.3}.actions a.control{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
 .actions .scenario-cta{flex:1 1 100%;min-height:70px;display:flex;gap:13px;align-items:center;justify-content:flex-start;padding:12px 15px;border:1px solid #70d5ae;border-radius:13px;background:linear-gradient(115deg,#184637,#28745d 62%,#1d574b);box-shadow:0 5px 20px #06180f66;color:#f5fff8;transition:transform .15s ease,filter .15s ease}
 .actions .scenario-cta:hover{filter:brightness(1.11);transform:translateY(-1px)}
@@ -37,13 +54,22 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span></header>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
 <div class="battle-box" id="battleControls">
-  <div class="battle-head"><strong>🤖 Stockfish와 대결</strong><span id="battleStatus">자유 대국 · 엔진 대결 대기</span></div>
-  <div class="battle-settings">
-    <label for="battleColor">내 기물 색상<select id="battleColor"><option value="w">♔ 백</option><option value="b">♚ 흑</option></select></label>
-    <label for="battleRating">엔진 목표 레이팅 <strong id="battleRatingText">1600 Elo</strong><input id="battleRating" type="range" min="1320" max="3000" step="20" value="1600"></label>
-  </div>
-  <div class="battle-buttons"><button type="button" id="battleStart">▶ 엔진 대국 시작</button><button type="button" id="battleStop">■ 엔진 대국 종료</button></div>
-  <small>Stockfish UCI_Elo 목표값(1320~3000) · 실제 온라인 레이팅을 보장하지 않아. 기보 분석과는 별도 엔진이야.</small>
+  <button type="button" id="battleOpen" class="battle-launch">♟️ 체스 대국 <span aria-hidden="true">›</span></button>
+  <div id="battleStatus" class="battle-message" role="status">자유 대국 · 엔진 대결 대기</div>
+</div>
+<div id="battleDialog" class="battle-dialog" hidden>
+  <section class="battle-dialog-card" role="dialog" aria-modal="true" aria-labelledby="battleDialogTitle">
+    <div class="battle-dialog-title"><h2 id="battleDialogTitle">🤖 Stockfish 대국 설정</h2><button type="button" id="battleClose" aria-label="닫기">✕</button></div>
+    <label for="battleColor">내 기물 색상</label>
+    <select id="battleColor"><option value="w">♔ 백으로 플레이</option><option value="b">♚ 흑으로 플레이</option></select>
+    <div class="battle-elo-title"><label for="battleRating">엔진 목표 레이팅</label><strong id="battleRatingText">1200 Elo</strong></div>
+    <input id="battleRating" type="range" min="250" max="2950" step="50" value="1200">
+    <div class="battle-elo-labels"><span>250</span><span>2950</span></div>
+    <label for="battleRatingNumber">숫자로 직접 입력</label>
+    <input id="battleRatingNumber" type="number" min="250" max="2950" step="1" value="1200" inputmode="numeric">
+    <p>1320 미만은 Stockfish의 최저 강도에 무작위 합법 수를 섞은 초급 모드야. 표시한 레이팅은 목표 난이도이며 실제 FIDE/온라인 점수는 아니야.</p>
+    <div class="battle-buttons"><button type="button" id="battleStart">▶ 대국 시작</button><button type="button" id="battleStop">■ 대국 종료</button></div>
+  </section>
 </div>
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
@@ -206,7 +232,7 @@ function draw(){
      const tag=document.createElement('small'),[symbol,description]=grade(j);tag.textContent=symbol+' '+description;
      if(isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
      if(['??','?','?!'].includes(symbol))tag.className='bad';
-     b.append(title,tag);b.onclick=()=>{cursor=j+1;selected=null;draw();};row.append(b);
+     b.append(title,tag);b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();};row.append(b);
    }list.append(row);
  }
 }
@@ -340,6 +366,7 @@ settingsController=initSettings({
 battle=initBattle({
  getFen:()=>current().fen(),
  getTurn:()=>current().turn(),
+ getLegalMoves:()=>current().moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),
  isGameOver:()=>current().isGameOver(),
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
  onStart:color=>{
