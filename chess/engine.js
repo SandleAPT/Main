@@ -1,21 +1,23 @@
-// Stockfish 19 ASM-JS browser worker, with alternate trusted CDN fallback.
-// The upstream engine is GPL-3.0 (https://github.com/nmrugg/stockfish.js).
-// Loading failures must be reported to the parent instead of silently crashing.
-const sources=[
- 'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-asm.js',
- 'https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-asm.js',
- 'https://cdn.jsdelivr.net/gh/nmrugg/stockfish.js@v19.0.1/bin/stockfish-19-asm.js'
+// JIHO CHESS LAB: Stockfish 19 browser Worker loader.
+// Prefer the self-hosted lite single-threaded JS + WASM pair. No cross-origin
+// isolation is needed; they must be in this worker's folder on GitHub Pages.
+// If CI has not installed those assets yet, retry with ASM-JS mirrors.
+const candidates=[
+  './stockfish-19-lite-single.js',
+  'https://cdn.jsdelivr.net/npm/stockfish@19.0.1/bin/stockfish-19-asm.js',
+  'https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-asm.js'
 ];
-let success=false,errors=[];
-for(const source of sources){
+let started=false;
+const failures=[];
+for(const source of candidates){
  try{
   importScripts(source);
-  success=true;
+  started=true;
   break;
  }catch(error){
-  errors.push((error&&error.message)||String(error));
+  failures.push(source+': '+String(error&&error.message||error));
  }
 }
-if(!success){
- self.postMessage('jiho-engine-error CDN 다운로드 실패: '+errors.join(' | ').slice(0,600));
+if(!started){
+ self.postMessage('jiho-engine-error '+failures.join(' | ').slice(0,900));
 }
