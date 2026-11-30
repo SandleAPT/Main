@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, makeMove, onStart, onStop, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, makeMove, onStart, onStop, onFinished, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -19,6 +19,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, makeMov
   let player = 'w';
   let requestedFen = null;
   let generation = 0;
+  let gameId = null;
+  let resultRecorded = false;
   let targetRating = 1200;
 
   function label(value) { status.textContent = value; }
@@ -62,9 +64,18 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, makeMov
     if(!legal.length) return engineMove;
     return legal[Math.floor(Math.random() * legal.length)];
   }
+  function checkFinish(){
+    if(!active || resultRecorded || !isGameOver())return false;
+    const result=getOutcome();
+    if(!['w','b','draw'].includes(result))return false;
+    resultRecorded=true;
+    onFinished?.({gameId,elo:rating(),player,result});
+    label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
+    return true;
+  }
   function tryPlay() {
     if(!active || !ready || thinking || !worker) return;
-    if(isGameOver()) {label('대국 종료 · 결과를 확인해 줘.');return;}
+    if(checkFinish())return;
     if(getTurn() === player) {label('지호 차례야!');return;}
     const fen = getFen();
     if(!fen) return;
@@ -78,6 +89,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, makeMov
     if(active) return;
     destroyWorker();
     active = true;
+    gameId = 'battle-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
+    resultRecorded = false;
     player = colorInput.value;
     const elo = rating();
     onStart(player);
@@ -129,7 +142,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, makeMov
     if(wasActive) onStop?.();
     showDialog(false);
   }
-  function afterMove() {if(active)tryPlay();}
+  function afterMove() {if(active){if(!checkFinish())tryPlay();}}
   function isLocked() {return active && (thinking || !ready || getTurn() !== player);}
   function isActive() {return active;}
   openButton.onclick = () => showDialog(true);
