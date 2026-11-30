@@ -33,13 +33,38 @@ export function recordEloAssessment({gameId,elo,player,result}){
  const expected=1/(1+Math.pow(10,(opponent-before)/400));
  const actual=result===player?1:result==='draw'?0.5:0;
  const K=Math.max(32,Math.round(160/Math.sqrt(1+state.games/5)));
- const updated=clamp(before+K*(actual-expected));
+ // Losses are deliberately gentle in JIHO CHESS LAB: at most 16 Elo.
+ // Wins and draws use the existing provisional Elo formula.
+ const rawChange=K*(actual-expected);
+ const delta=actual===0?-Math.max(5,Math.min(16,Math.round(-rawChange))):Math.round(rawChange);
+ const updated=clamp(before+delta);
  state.elo=updated;
  state.games++;
- state.lastMatch={before,after:updated,opponent,actual,date:new Date().toISOString()};
+ state.lastMatch={before,after:updated,opponent,actual,date:new Date().toISOString(),mode:'coach'};
  state.recentIds.push(gameId);state.recentIds=state.recentIds.slice(-200);
  try{localStorage.setItem(PREFIX+id,JSON.stringify(state));}
  catch{return null;}
+ window.dispatchEvent(new CustomEvent('jiho-coach-elo-updated',{detail:{...state.lastMatch,games:state.games}}));
+ return {...state.lastMatch,games:state.games};
+}
+
+/**
+ * Losing a regular Stockfish game (including resigning) costs a small fixed
+ * amount. Coach games must use recordEloAssessment instead, never both.
+ * Practice fallback games are excluded by the battle controller.
+ */
+export function recordRegularBotDefeat({gameId,elo,player,result}){
+ const id=identifier();
+ if(!id||!/^battle-[0-9a-f]{32}$/.test(gameId||''))return null;
+ if(!['w','b'].includes(player)||result===player||result==='draw'||!['w','b'].includes(result))return null;
+ const state=getEloRecord();
+ if(state.recentIds.includes(gameId))return null;
+ const before=state.elo,penalty=8;
+ const after=clamp(before-penalty);
+ state.elo=after;
+ state.lastMatch={before,after,opponent:Math.max(250,Math.min(2950,Number(elo)||1250)),actual:0,date:new Date().toISOString(),mode:'regular'};
+ state.recentIds.push(gameId);state.recentIds=state.recentIds.slice(-200);
+ try{localStorage.setItem(PREFIX+id,JSON.stringify(state));}catch{return null;}
  window.dispatchEvent(new CustomEvent('jiho-coach-elo-updated',{detail:{...state.lastMatch,games:state.games}}));
  return {...state.lastMatch,games:state.games};
 }
