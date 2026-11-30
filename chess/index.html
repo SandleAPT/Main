@@ -18,7 +18,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <body><div class="wrap">
 <header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span></header>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
-<div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button></div>
+<div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><button class="control" id="scenario" title="별도 탭에서 시나리오 에디터 열기">🧩 시나리오 다운로드</button></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
 <aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8" selected>8 · 기본</option><option value="10">10 · 정밀</option></select></label><p class="tip">수의 전후 Stockfish 점수로 자동 분류해. !와 !!는 간이 전술 기준으로 추정한 등급이고, Chess.com 공식 분석과는 달라.</p></div>
 <div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>🟢 좋은 수</span><span>! 멋진 수</span><span>!! 탁월 후보</span><span>?! 부정확</span><span>? 실수</span><span>?? 블런더</span></div></div></aside></main>
@@ -232,6 +232,7 @@ function startEngine(){
    engine.postMessage('uci');engine.postMessage('isready');
  }catch(err){$('status').textContent='엔진 연결 실패';$('message').textContent=String(err);}
 }
+$('scenario').onclick=()=>{window.open('./scenario.html','_blank','noopener,noreferrer');};
 $('back').onclick=()=>{cursor=Math.max(0,cursor-1);selected=null;draw();};
 $('next').onclick=()=>{cursor=Math.min(moves.length,cursor+1);selected=null;draw();};
 $('reset').onclick=()=>{moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
