@@ -252,6 +252,18 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     open.textContent='↗ GitHub 로그인 후 답장 작성';
     open.onclick=()=>window.open(issue.html_url,'_blank','noopener,noreferrer');
     actions.append(open);
+    const replyInput=document.createElement('textarea');
+    replyInput.placeholder='답장을 적고 복사한 뒤 GitHub에서 댓글로 등록해 줘.';
+    replyInput.maxLength=3000;
+    card.append(replyInput);
+    const copyReply=document.createElement('button');
+    copyReply.textContent='답장 복사';
+    copyReply.onclick=async()=>{
+      if(!replyInput.value.trim()){say('답장을 먼저 입력해 줘.',false);return;}
+      try{await navigator.clipboard.writeText(replyInput.value.trim());say('답장 복사 완료. GitHub에서 댓글로 게시해 줘.');}
+      catch{say('복사에 실패했어. 답장 글을 길게 눌러 복사해 줘.',false);}
+    };
+    actions.append(copyReply);
     if(showReplies){
       const replies=document.createElement('button');
       replies.textContent='💬 답장 보기 ('+(issue.comments||0)+')';
