@@ -2,6 +2,7 @@
 // Achievements are not authoritative server-side rewards or payment verification.
 import {member,isAdmin} from './account.js';
 import {getPlayerElo,GRANDMASTER_ELO} from './elo-rating.js';
+import {grantAchievementToken,syncAchievementTokens,tokenWallet} from './purchase-tokens.js';
 const KEY='jiho-chess-achievements-v1:';
 export const ACHIEVEMENTS=[
  {id:'stockfish2950',icon:'🏆',name:'스톡피쉬를 이기다',description:'목표 레이팅 2950의 Stockfish를 이기기',type:'special'},
@@ -30,7 +31,12 @@ function write(data,id=currentId()){
 }
 export function achievementProgress(){return read();}
 function notify(entry){
+ grantAchievementToken(currentId(),entry.id);
  window.dispatchEvent(new CustomEvent('jiho-achievement-unlocked',{detail:{...entry}}));
+}
+function syncEarnedTokens(){
+ const id=currentId();if(!id)return;
+ syncAchievementTokens(id,Object.keys(read(id).unlocked).filter(key=>ACHIEVEMENTS.some(item=>item.id===key)));
 }
 function unlock(data,id){
  if(data.unlocked[id])return false;
@@ -104,15 +110,17 @@ export function initAchievements(){
  const top=make('div','achievement-top');const heading=make('h2',null,'🏆 JIHO CHESS LAB 업적');
  const close=make('button',null,'닫기');close.type='button';close.onclick=()=>{overlay.hidden=true;trigger.focus();};
  top.append(heading,close);panel.append(top);
- const subtitle=make('p',null,'업적 기록은 현재 로그인된 계정의 이 기기 브라우저에만 저장돼.');
+ const subtitle=make('p',null,'업적을 하나 해금할 때마다 구매토큰 1개를 받아. 토큰 1개는 구매목록 상품 하나에 쓸 수 있어. 업적 기록은 이 기기에 저장돼.');
  subtitle.style.cssText='font-size:12px;color:#b5c3d1;line-height:1.6';
  panel.append(subtitle);
+ const walletText=make('p',null,'🪙 사용 가능 구매토큰: 0개');walletText.style.cssText='color:#edcf89;font-weight:750;font-size:13px';panel.append(walletText);
  const list=make('div');panel.append(list);overlay.append(panel);document.body.append(overlay);
  function render(){
   list.replaceChildren();
   const u=member();
   if(!u){list.append(make('p',null,'업적을 보려면 먼저 로그인해 줘.'));return;}
-  const data=read();
+  syncEarnedTokens();
+  const data=read();walletText.textContent='🪙 사용 가능 구매토큰: '+tokenWallet(u.id).balance+'개';
   for(const item of ACHIEVEMENTS){
    const achieved=!!data.unlocked[item.id];
    const row=make('article','achievement-entry'+(achieved?' achieved':''));
@@ -131,7 +139,8 @@ export function initAchievements(){
  trigger.onclick=()=>{evaluatePremium();render();overlay.hidden=false;close.focus();};
  overlay.onclick=e=>{if(e.target===overlay)close.click();};
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!overlay.hidden)close.click();});
- window.addEventListener('jiho-account-change',()=>{evaluatePremium();if(!overlay.hidden)render();});
+ window.addEventListener('jiho-account-change',()=>{evaluatePremium();syncEarnedTokens();if(!overlay.hidden)render();});
+ window.addEventListener('jiho-token-balance-changed',()=>{if(!overlay.hidden)render();});
  window.addEventListener('jiho-achievement-progress',()=>{if(!overlay.hidden)render();});
  window.addEventListener('jiho-coach-elo-updated',()=>{evaluateGrandmaster();if(!overlay.hidden)render();});
  window.addEventListener('jiho-achievement-unlocked',e=>{
@@ -141,5 +150,5 @@ export function initAchievements(){
   setTimeout(()=>toast.remove(),4300);
   if(!overlay.hidden)render();
  });
- evaluatePremium();evaluateGrandmaster();return {open:()=>trigger.click(),render};
+ evaluatePremium();evaluateGrandmaster();syncEarnedTokens();return {open:()=>trigger.click(),render};
 }
