@@ -34,6 +34,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <script type="module">
 import { Chess } from 'https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm';
 import { initSettings } from './settings.js';
+import { initAccount, member, hasScenario, openAccount } from './account.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 // Only identify a named variation after its defining moves have actually been played.
@@ -277,6 +278,7 @@ function restoreGame(uciMoves){
  $('promotion').hidden=true;$('message').textContent='';
  settingsController?.resetBack();draw();schedule();return true;
 }
+initAccount(()=>{});
 settingsController=initSettings({
  getMoves:()=>moves.map(m=>m.uci),
  restoreMoves:restoreGame,
@@ -286,6 +288,11 @@ settingsController=initSettings({
   draw();schedule();
  },
  onAdmin:()=>{draw();}
+});
+const scenarioLink=$('scenario');
+scenarioLink.addEventListener('click', e=>{
+ if(!member()){e.preventDefault();openAccount('signup');return;}
+ if(!hasScenario()){e.preventDefault();openAccount('purchases');}
 });
 draw();startEngine();
 </script>
