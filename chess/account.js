@@ -1,4 +1,5 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
+import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
 // This is NOT secure authentication, payment processing, or shared server storage.
 const STORE='jiho-chess-local-accounts-v1';
 const ADMIN='jiho-admin-mode-session';
@@ -58,8 +59,26 @@ export function leaveAdminProfile(){
  sessionStorage.removeItem('jiho-chess-before-admin-profile');
 }
 export function logout(){
+ githubLogout();
  state.current=null;localStorage.removeItem(ADMIN);persist();changed();openAccount('login');
 }
+function connectGithubProfile(profile){
+ const id='github-'+profile.id;
+ let account=state.users.find(u=>u.id===id);
+ if(!account){
+  account={id,name:profile.login,trialUsed:false,scenarioPurchased:false,premium:false,avatar:''};
+  state.users.push(account);
+ }
+ account.githubId=profile.id;
+ account.githubLogin=profile.login;
+ // Display GitHub name by default; preserve a nickname the user changed intentionally.
+ if(!account.premium || !account.name)account.name=profile.login;
+ state.current=id;localStorage.removeItem(ADMIN);
+ if(!persist())throw Error('GitHub 계정의 로컬 데이터를 저장하지 못했어.');
+ changed();
+ if(overlay){overlay.style.display='none';render('profile');}
+}
+
 function say(txt){const x=document.getElementById('accountMessage');if(x)x.textContent=txt;}
 function render(mode='signup'){
  if(!overlay)return;const u=member(),p=document.getElementById('accountPanel');if(!p)return;
@@ -88,6 +107,12 @@ function render(mode='signup'){
     img.onerror=()=>{URL.revokeObjectURL(url);say('이미지를 읽을 수 없어.');};img.src=url;
    };
   }else premium.innerHTML='<h3>✨ In Premium 🔒</h3><p>이름 바꾸기와 이미지 업로드는 구매목록에서 Premium을 모의 구매하면 열려.</p>';
+  if(githubAuthEnabled()){
+   const switchButton=document.createElement('button');
+   switchButton.textContent=u.id.startsWith('github-')?'🐙 GitHub 계정 재인증':'🐙 GitHub 계정으로 전환';
+   switchButton.onclick=()=>{if(!githubStartLogin())say('GitHub 로그인을 시작하지 못했어.');};
+   document.getElementById('accountShop').before(switchButton);
+  }
   document.getElementById('accountShop').onclick=()=>render('purchases');
   document.getElementById('accountLogout').onclick=logout;
   document.getElementById('accountClose').onclick=close;return;
@@ -103,7 +128,13 @@ function render(mode='signup'){
   document.getElementById('purchaseBack').onclick=()=>render('profile');
   document.getElementById('accountClose').onclick=close;return;
  }
- p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>처음 방문했어? 이름을 등록해야 게임을 시작할 수 있어!</p><nav class="account-tabs"><button id="tabSignup">회원 가입</button><button id="tabLogin">로그인</button></nav><label for="accountName">이름</label><input id="accountName" maxlength="24" autocomplete="nickname" placeholder="이름을 입력해 줘"><button id="accountSubmit"></button><p class="account-warning">이름만 입력하는 로컬 계정이야. 비밀번호가 없으므로 다른 사람이 같은 기기에서 같은 이름으로 로그인할 수 있어. 개인정보를 입력하지 마.</p><p id="accountMessage" role="alert"></p>';
+ if(githubAuthEnabled()){
+   p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>GitHub 계정으로 로그인하면 별도의 게임 회원가입이 필요 없어.</p><div class="account-lock"><h3>🐙 GitHub 계정 로그인</h3><button class="primary" id="githubSecureLogin">GitHub 공식 로그인으로 계속</button><button id="githubSecureSignup">GitHub 계정이 없다면 회원가입</button><p class="account-warning">비밀번호는 GitHub 공식 사이트에만 입력해. 게임은 로그인된 계정의 공개 사용자 이름과 ID만 확인해.</p></div><p id="accountMessage" role="alert"></p>';
+   document.getElementById('githubSecureLogin').onclick=()=>{if(!githubStartLogin())say('인증 서버에 연결하지 못했어.');};
+   document.getElementById('githubSecureSignup').onclick=()=>window.open('https://github.com/signup','_blank','noopener,noreferrer');
+   return;
+ }
+  p.innerHTML='<h2>♟️ JIHO CHESS LAB</h2><p>처음 방문했어? 이름을 등록해야 게임을 시작할 수 있어!</p><nav class="account-tabs"><button id="tabSignup">회원 가입</button><button id="tabLogin">로그인</button></nav><label for="accountName">이름</label><input id="accountName" maxlength="24" autocomplete="nickname" placeholder="이름을 입력해 줘"><button id="accountSubmit"></button><p class="account-warning">이름만 입력하는 로컬 계정이야. 비밀번호가 없으므로 다른 사람이 같은 기기에서 같은 이름으로 로그인할 수 있어. 개인정보를 입력하지 마.</p><p id="accountMessage" role="alert"></p>';
  const b=document.getElementById('accountSubmit');b.textContent=mode==='login'?'로그인':'회원 가입';
  const githubPanel=document.createElement('div');
  githubPanel.className='account-lock';
@@ -145,9 +176,22 @@ export function initAccount(handler){
  .account-warning{padding:12px;border:1px solid #83643f;border-radius:10px;background:#433425;color:#f3dbbd!important}
  .account-lock{padding:13px;margin:13px 0;border:1px solid #43566a;border-radius:10px;background:#223348}#accountMessage{color:#ffd79d}`;
  document.head.append(css);
- overlay=document.createElement('div');overlay.className='account-overlay';
+ if(githubAuthEnabled()&&String(state.current||'').startsWith('github-')){
+  // A saved display name alone never constitutes a valid GitHub login.
+  state.current=null;persist();
+ }
+  overlay=document.createElement('div');overlay.className='account-overlay';
  overlay.innerHTML='<section class="account-panel" id="accountPanel" role="dialog" aria-modal="true" aria-label="회원 가입 / 로그인"></section>';
  document.body.append(overlay);render(member()?'profile':'signup');
  if(member())overlay.style.display='none';handler?.(member());
+ if(githubAuthEnabled()){
+  githubRestoreSession().then(profile=>{
+   if(profile)connectGithubProfile(profile);
+   else if(!member())render('signup');
+  }).catch(error=>{
+   if(!member())render('signup');
+   say('GitHub 로그인 확인 실패: '+error.message);
+  });
+ }
  return {open:openAccount,current:member,isRegistered:()=>!!member()};
 }
