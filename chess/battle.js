@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, makeMove, onStart, onStop, onFinished, onAssessmentFinished, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, hasPlayerAccount, onNeedAccount, makeMove, onStart, onStop, onFinished, onAssessmentFinished, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -148,7 +148,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     worker.postMessage('go movetime ' + (rating() < 1320 ? 350 : 650));
   }
   function start() {
-    if(active) return;
+    if(active)return;
+    if(assessmentMode&&!hasPlayerAccount()){
+      label('Coach Elo 평가는 로그인이 필요해.');
+      showDialog(false);
+      onNeedAccount?.();
+      return;
+    }
     destroyWorker();
     active = true;
     gameId = 'battle-'+Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
