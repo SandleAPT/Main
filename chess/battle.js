@@ -127,7 +127,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     showDialog(false);
     const id = ++generation;
     try {
-      worker = new Worker('./engine.js?v=stockfish19-cdnfix2');
+      worker = new Worker('./stockfish-19-lite-single.js?v=installed-19-lite-1');
       startupTimer=setTimeout(()=>{
         if(id!==generation || ready || !active)return;
         fallbackToPracticeBot('엔진 응답 시간 초과');
