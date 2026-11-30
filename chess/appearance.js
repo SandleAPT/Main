@@ -162,4 +162,21 @@ export function mountAppearanceSettings(parent){
  section.append(boardGrid,pieceTitle,pieceGrid,info);
  parent.prepend(section);
 }
+// Observe the existing settings dialog as it swaps views, without changing
+// BGM, account, admin or feedback features.
+export function connectAppearanceToSettings(){
+ const target=document.getElementById('settingsBody');
+ if(!target)return;
+ const attach=()=>{
+  if(!document.getElementById('bgmToggle'))return;
+  if(target.querySelector('#jihoAppearanceSection'))return;
+  mountAppearanceSettings(target);
+  const section=target.querySelector('section.settings-section');
+  if(section)section.id='jihoAppearanceSection';
+ };
+ const observer=new MutationObserver(attach);
+ observer.observe(target,{childList:true});
+ attach();
+ return ()=>observer.disconnect();
+}
 applyAppearance();
