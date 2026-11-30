@@ -2,10 +2,10 @@
 // All controls are cosmetic/local client actions. Admin mode is not server-secure.
 import {isAdmin,hasPremium} from './account.js';
 const KEY='jiho-chess-admin-tools-v1';
-let saved={cheats:false,coach:false,power:'normal',tool:'queen-white'};
+let saved={cheats:false,coach:false,power:'normal'};
 try{const read=JSON.parse(localStorage.getItem(KEY)||'null');if(read&&typeof read==='object')saved={...saved,...read};}catch{}
 function flags(){
- if(!isAdmin())return {cheats:false,coach:false,power:hasPremium()?'premium':'normal',tool:saved.tool};
+ if(!isAdmin())return {cheats:false,coach:false,power:hasPremium()?'premium':'normal'};
  return {...saved,power:saved.power==='admin'?'admin':hasPremium()?'premium':'normal'};
 }
 let handleChange=null,handleAdvice=null;
@@ -36,22 +36,28 @@ export function setupAdminTools({onChange,onAdvice}){
     note.textContent='📧 버그 제보나 아이디어는 이메일로 보내줘! 받는 이메일 주소는 아직 설정되지 않았어. 주소가 준비되면 이곳에서 안내할게. 이름·비밀번호 같은 개인정보는 보내지 마.';
     feedback.replaceWith(note);
    }
+   const legacyForm=document.getElementById('issueSubmit');
+   if(legacyForm){
+     container.replaceChildren();
+     const note=document.createElement('section');note.className='settings-section';
+     note.innerHTML='<h3>📧 버그 제보 안내</h3><p>버그나 아이디어는 이메일로 보내줘. 아직 수신 이메일 주소가 설정되지 않았어. 주소가 정해지면 안내할게. 개인정보와 비밀번호는 절대 보내지 마.</p><button type="button" id="feedbackBackToSettings">← 설정으로</button>';
+     container.append(note);
+     document.getElementById('feedbackBackToSettings').onclick=()=>{document.getElementById('settingsClose')?.click();document.getElementById('settingsButton')?.click();};
+   }
    const adminInbox=document.getElementById('githubAdminIssues');
    if(adminInbox&&isAdmin()&&!document.getElementById('adminToolsPanel')){
     container.replaceChildren();
     const section=document.createElement('section');
     section.id='adminToolsPanel';
     section.className='settings-section';
-    section.innerHTML='<h3>👑 관리자 치트 & 분석</h3><p>이 기기에서만 적용돼. 치트 대국은 Elo와 업적에 포함되지 않아.</p><label class="settings-line" for="adminCheatsToggle">🎮 치트 ON / OFF <input type="checkbox" id="adminCheatsToggle"></label><label for="adminCheatTool">치트 도구</label><select id="adminCheatTool"><option value="queen-white">백 퀸 추가</option><option value="queen-black">흑 퀸 추가</option><option value="remove-piece">기물 제거</option></select><p>치트를 켠 뒤 체스판의 칸을 눌러 적용해. 진행 중인 Stockfish 대국에서는 사용할 수 없어.</p><label class="settings-line" for="adminCoachToggle">🧑‍🏫 코치 ON / OFF <input type="checkbox" id="adminCoachToggle"></label><label class="settings-line" for="adminStrongToggle">🔥 관리자 강화 분석 (깊이 20) <input type="checkbox" id="adminStrongToggle"></label><p>Premium 강화 분석은 깊이 14야. 관리자 강화 분석은 깊이 20으로 같은 Stockfish 19 Lite 엔진을 더 깊게 탐색해. 브라우저가 느려질 수 있어.</p><button type="button" id="adminToolClose">← 설정으로 돌아가기</button>';
+    section.innerHTML='<h3>👑 관리자 치트 & 분석</h3><p>이 기기에서만 적용되는 분석 보조 기능이야. 정식 Elo 대국 중에는 추천 화살표가 나오지 않아.</p><label class="settings-line" for="adminCheatsToggle">🏹 Stockfish 최선 수 화살표 <input type="checkbox" id="adminCheatsToggle"></label><p>켜면 현재 위치에서 Stockfish가 추천하는 수를 출발 칸에서 도착 칸까지 화살표로 알려줘. 말이 추가되거나 제거되지는 않아.</p><label class="settings-line" for="adminCoachToggle">🧑‍🏫 코치 ON / OFF <input type="checkbox" id="adminCoachToggle"></label><label class="settings-line" for="adminStrongToggle">🔥 관리자 강화 분석 (깊이 20) <input type="checkbox" id="adminStrongToggle"></label><p>Premium 강화 분석은 깊이 14야. 관리자 강화 분석은 깊이 20으로 같은 Stockfish 19 Lite 엔진을 더 깊게 탐색해. 별도의 고급 모델은 아니며 아이폰에서는 느려질 수 있어.</p><button type="button" id="adminToolClose">← 설정으로 돌아가기</button>';
     container.append(section);
     const cheats=document.getElementById('adminCheatsToggle');
-    const tool=document.getElementById('adminCheatTool');
     const coach=document.getElementById('adminCoachToggle');
     const stronger=document.getElementById('adminStrongToggle');
-    cheats.checked=!!saved.cheats;tool.value=saved.tool;
+    cheats.checked=!!saved.cheats;
     coach.checked=!!saved.coach;stronger.checked=saved.power==='admin';
     cheats.onchange=()=>{saved.cheats=cheats.checked;fire();};
-    tool.onchange=()=>{saved.tool=tool.value;fire();};
     coach.onchange=()=>{saved.coach=coach.checked;fire();};
     stronger.onchange=()=>{saved.power=stronger.checked?'admin':'normal';fire();};
     document.getElementById('adminToolClose').onclick=()=>{
