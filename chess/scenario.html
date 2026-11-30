@@ -28,7 +28,7 @@
 <p id="status" class="status" role="status"></p>
 </section>
 <aside>
-<div class="panel"><h2>🧩 기물 고르기</h2><p class="muted">먼저 기물을 선택하고 원하는 칸을 누르면 돼. 개수 제한도 없어!</p><div id="palette" class="palette"></div><p class="muted">🧽 지우개로 칸을 비울 수 있어. 선택한 기물을 다시 누르면 그대로 유지돼.</p><div id="counts" class="counts"></div></div>
+<div class="panel"><h2>🧩 기물 고르기</h2><p class="muted">기물을 골라 빈칸에 놓거나, 기존 기물을 터치해 집어 들어 봐. 개수 제한도 없어!</p><div id="palette" class="palette"></div><p class="muted">🧽 지우개로 칸을 비울 수 있어. 선택한 기물을 다시 누르면 그대로 유지돼.</p><div id="counts" class="counts"></div></div>
 <div class="panel"><h2>⚡ 시나리오 프리셋</h2><div class="buttons"><button id="standard">기본 배치</button><button id="empty">빈 체스판</button><button id="horde" class="accent">♟️ 호드 모드</button><button id="chaos">👑 사기 포지션</button></div><p class="muted">호드: 백 폰 36개 vs 정상 흑 진영. 사기 포지션: 백 퀸 대량 배치 예시. 모두 수정할 수 있어!</p></div>
 <div class="panel"><h2>💾 시나리오 다운로드</h2>
 <p class="muted">파일을 저장해 두면 아이폰에서도 나중에 다시 불러올 수 있어.</p>
@@ -74,7 +74,7 @@ function placementFen(board){
  }).join('/');
 }
 function clone(board){return {...board};}
-let board= parsePlacement(back),tool='P',flipped=false,mode='edit',selection=null,turn='w',history=[],title='지호의 커스텀 체스';
+let board= parsePlacement(back),tool='P',heldPiece=null,flipped=false,mode='edit',selection=null,turn='w',history=[],title='지호의 커스텀 체스';
 try{
  const saved=JSON.parse(localStorage.getItem('jiho-chess-scenario-v1')||'null');
  if(saved&&saved.board&&typeof saved.board==='object'){
@@ -88,7 +88,7 @@ try{
 $('title').value=title;$('turn').value=turn;
 function notify(message){$('status').textContent=message;}
 function remember(){
- history.push({board:clone(board),turn,mode,selection});
+ history.push({board:clone(board),turn,mode,selection,tool,heldPiece});
  if(history.length>100)history.shift();
 }
 function persist(){
@@ -110,28 +110,47 @@ function render(){
  for(const p of ['K','Q','R','B','N','P','k','q','r','b','n','p','.']){
   const button=document.createElement('button');
   button.textContent=p==='.'?'지우개':glyph[p];button.className=(tool===p?'active ':'')+(p==='.'?'erase':'');
-  button.title=p==='.'?'지우개':p;button.onclick=()=>{tool=p;render();};palette.append(button);
+  button.title=p==='.'?'지우개':p;button.onclick=()=>{tool=p;heldPiece=null;render();notify(p==='.'?'지우개 선택!':'기물 선택 완료! 빈칸에 배치해 봐.');};palette.append(button);
  }
  const cnt=Object.values(board);
  $('counts').textContent='백 '+cnt.filter(p=>p===p.toUpperCase()).length+'개 · 흑 '+cnt.filter(p=>p===p.toLowerCase()).length+'개 · 총 '+cnt.length+'개';
  $('fen').textContent=placementFen(board)+' '+turn+' - - 0 1';
  $('editMode').classList.toggle('active',mode==='edit');$('playMode').classList.toggle('active',mode==='play');
- $('hint').textContent=mode==='edit'?'편집 모드: 기물을 골라 칸을 누르면 배치할 수 있어.':'자유 플레이: 말을 선택하고 도착 칸을 눌러 이동해. 정상 체스 이동 규칙을 적용하지 않아.';
+ $('hint').textContent=mode==='edit'?(heldPiece?'집어 든 기물: '+glyph[heldPiece]+' · 빈칸을 누르면 기물 하나만 놓아져.':'편집 모드: 놓인 기물을 눌러 집어 들고 빈칸을 눌러 배치해.'):'자유 플레이: 말을 선택하고 도착 칸을 눌러 이동해. 정상 체스 이동 규칙을 적용하지 않아.';
  $('turn').value=turn;
  persist();
 }
 function tap(sq){
  if(mode==='edit'){
-  if(tool==='.'&&!board[sq])return;
-  if(tool!=='.'&&board[sq]===tool)return;
-  remember();if(tool==='.')delete board[sq];else board[sq]=tool;selection=null;render();return;
+  const existing=board[sq];
+  if(existing){
+    remember();
+    delete board[sq];
+    if(tool==='.') {
+      heldPiece=null;
+      notify(sq+' 기물을 지웠어.');
+    }else{
+      heldPiece=existing;
+      tool=existing;
+      notify(sq+'의 '+glyph[existing]+' 기물을 집어 들었어. 빈칸에 놓아 봐!');
+    }
+    selection=null;render();return;
+  }
+  const piece=heldPiece||tool;
+  if(piece==='.') {notify('지우개가 선택돼 있어. 기물을 골라 줘.');return;}
+  remember();
+  board[sq]=piece;
+  if(heldPiece)heldPiece=null;
+  selection=null;render();
+  notify(sq+'에 '+glyph[piece]+' 기물 하나를 놓았어.');
+  return;
  }
  if(!selection){if(board[sq])selection=sq;else notify('이동할 기물을 먼저 선택해!');render();return;}
  if(selection===sq){selection=null;render();return;}
  remember();board[sq]=board[selection];delete board[selection];selection=null;turn=turn==='w'?'b':'w';render();
  notify('샌드박스 이동 완료! 여기서는 일반 체스 규칙을 검사하지 않아.');
 }
-function resetTo(b,msg){remember();board=clone(b);selection=null;mode='edit';render();notify(msg);}
+function resetTo(b,msg){remember();board=clone(b);selection=null;heldPiece=null;mode='edit';render();notify(msg);}
 $('standard').onclick=()=>resetTo(parsePlacement(back),'기본 체스 배치로 변경했어.');
 $('empty').onclick=()=>resetTo({},'빈 체스판으로 바꿨어.');
 $('horde').onclick=()=>{
@@ -148,12 +167,12 @@ $('chaos').onclick=()=>{
 $('clear').onclick=()=>resetTo({},'모든 기물을 지웠어.');
 $('undo').onclick=()=>{
  const old=history.pop();if(!old){notify('되돌릴 내용이 없어.');return;}
- board=old.board;turn=old.turn;mode=old.mode;selection=old.selection;render();notify('이전 배치로 돌아왔어.');
+ board=old.board;turn=old.turn;mode=old.mode;selection=old.selection;tool=old.tool??tool;heldPiece=old.heldPiece??null;render();notify('이전 배치로 돌아왔어.');
 };
 $('flip').onclick=()=>{flipped=!flipped;render();};
 $('goGame').onclick=()=>{window.location.href='./';};
 $('editMode').onclick=()=>{mode='edit';selection=null;render();};
-$('playMode').onclick=()=>{mode='play';selection=null;render();notify('자유 플레이에서는 말이 어느 칸으로든 이동할 수 있어.');};
+$('playMode').onclick=()=>{mode='play';selection=null;heldPiece=null;render();notify('자유 플레이에서는 말이 어느 칸으로든 이동할 수 있어.');};
 $('turn').onchange=e=>{turn=e.target.value==='b'?'b':'w';render();};
 $('title').oninput=()=>persist();
 function download(content,name,mime){
@@ -181,7 +200,7 @@ $('load').onchange=async e=>{
    if(!/^[a-h][1-8]$/.test(sq)||typeof p!=='string'||!VALID.test(p))throw Error('잘못된 기물 데이터가 있어.');
    b[sq]=p;
   }
-  remember();board=b;turn=data.turn==='b'?'b':'w';$('title').value=String(data.title||'불러온 시나리오').slice(0,80);selection=null;mode='edit';render();notify('시나리오를 성공적으로 불러왔어!');
+  remember();board=b;turn=data.turn==='b'?'b':'w';$('title').value=String(data.title||'불러온 시나리오').slice(0,80);selection=null;heldPiece=null;mode='edit';render();notify('시나리오를 성공적으로 불러왔어!');
  }catch(err){notify('불러오기 실패: '+err.message);}
  e.target.value='';
 };
