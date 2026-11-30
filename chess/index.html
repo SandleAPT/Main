@@ -102,7 +102,7 @@ import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './a
 import { getAssessmentOpponentElo, recordEloAssessment } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
-import { initAccount, member, hasScenario, openAccount, isAdmin as accountIsAdmin } from './account.js';
+import { initAccount, member, hasScenario, hasStockfish, openAccount, isAdmin as accountIsAdmin } from './account.js';
 import { initPresence } from './presence.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
@@ -431,6 +431,8 @@ battle=initBattle({
  getTurn:()=>current().turn(),
  getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):current().isDraw()?'draw':null,
  getAssessmentElo:getAssessmentOpponentElo,
+ canUseStockfish:hasStockfish,
+ onNeedPurchase:()=>openAccount(member()?'purchases':'login'),
  hasPlayerAccount:()=>!!member(),
  onNeedAccount:()=>openAccount('login'),
  getLegalMoves:()=>current().moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),
