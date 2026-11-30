@@ -341,7 +341,7 @@ function startEngine(){
  if(engine)engine.terminate();engine=null;ready=false;busy=null;pending=[];
  $('status').textContent='Stockfish 19 엔진 로딩 중…';
  try{
-   engine=new Worker('./engine.js');
+   engine=new Worker('./stockfish-19-lite-single.js?v=installed-19-lite-1');
    engine.onerror=()=>{$('status').textContent='분석 엔진 로드 실패 · 네트워크 확인';ready=false;};
    engine.onmessageerror=()=>{$('status').textContent='분석 엔진 메시지 오류';};
    engine.onmessage=e=>{
