@@ -1,7 +1,7 @@
 // JIHO CHESS LAB settings & original procedural soundtrack.
 // Static GitHub Pages implementation: saved games and feedback are device-local.
 // External GitHub issue submission is separate and requires a GitHub account.
-import { member, openAccount, isAdmin as accountIsAdmin, setAdmin as accountSetAdmin } from './account.js';
+import { member, openAccount, isAdmin as accountIsAdmin, setAdmin as accountSetAdmin, switchToAdminProfile, leaveAdminProfile } from './account.js';
 const STORAGE = 'jiho-chess-settings-v1';
 const GAME = 'jiho-chess-saved-game-v1';
 const FEEDBACK = 'jiho-chess-feedback-local-v1';
@@ -190,6 +190,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
   function nav(viewName) { view=viewName;message.textContent='';render(); }
   function resetBack() { backCount=0; }
   function setAdmin(value) {
+    if(value){if(!switchToAdminProfile())return;}else leaveAdminProfile();
     accountSetAdmin(value);
     isAdmin=accountIsAdmin();
     adminFlag.hidden=!isAdmin;
@@ -324,7 +325,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     $('savedGame').onclick=()=>nav('saved');
     $('adminLogin').onclick=()=>{
       const password=$('adminPassword').value;
-      if(password==='JT13'){setAdmin(true);nav('admin');say('관리자 모드로 전환했어. (이 기기에서만 적용)');}
+      if(password==='JT13'){setAdmin(true);nav('admin');say('지호-프리미엄 관리자 계정으로 전환했어!');}
       else say('관리자 코드가 일치하지 않아.',false);
     };
     if($('adminInbox'))$('adminInbox').onclick=()=>nav('admin');
