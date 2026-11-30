@@ -29,6 +29,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .battle-resign[hidden]{display:none!important}
 .battle-resign{margin-top:10px;align-self:flex-start;border:1px solid #ecaaa9;background:#53303e;color:#ffe7e4;font-size:13px;font-weight:750;padding:10px 15px;border-radius:10px;cursor:pointer}
 .battle-resign:focus-visible{outline:3px solid #f6d98c;outline-offset:2px}
+.square.coach-hint{outline:4px solid #48e0b8;outline-offset:-4px}
+.admin-coach-advice{color:#d4ffdd;background:#18553d;border:1px solid #78dbac;border-radius:11px;padding:11px 13px;margin:10px 0;font-size:13px;font-weight:750}
+.admin-coach-advice[hidden]{display:none!important}
 .battle-dialog[hidden]{display:none!important}
 .battle-dialog{position:fixed;inset:0;z-index:9000;background:#050d1bda;display:flex;justify-content:center;align-items:center;padding:15px}
 .battle-dialog-card{width:min(100%,450px);max-height:92dvh;overflow:auto;background:#1a2b3c;border:1px solid #4d8f76;border-radius:18px;padding:22px;box-shadow:0 24px 70px #0009}
@@ -68,6 +71,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span></header>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
+<div id="adminCoachAdvice" class="admin-coach-advice" hidden></div>
 <div class="battle-box" id="battleControls">
   <button type="button" id="battleOpen" class="battle-launch">♟️ 체스 대국 <span aria-hidden="true">›</span></button>
   <div id="battleStatus" class="battle-message" role="status">자유 대국 · 엔진 대결 대기</div><div id="coachBoardOpponent" class="coach-opponent" hidden></div>
@@ -126,6 +130,7 @@ try {
 }
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
+import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
 import { getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
@@ -231,9 +236,11 @@ const openingLines = [
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=8,scores={};
 let settingsController=null;
 let battle=null;
+let customFen=null;
+let standardDepth=8;
 const cache=new Map();
-const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess();
-const fenAt=i=>i?moves[i-1].fen:new Chess().fen();
+const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess(customFen||undefined);
+const fenAt=i=>i?moves[i-1].fen:new Chess(customFen||undefined).fen();
 const openingMatches = (pattern, sans) =>
   pattern.length <= sans.length && pattern.every((move, i) => move === '*' || sans[i] === move);
 function openingAt(n){
@@ -288,6 +295,17 @@ function challengeWarning(){
   return '';
 }
 function draw(){
+ const tools=getAdminTools();
+ const adviceBox=$('adminCoachAdvice');
+ if(adviceBox){
+  adviceBox.hidden=!(accountIsAdmin()&&tools.coach);
+  if(!adviceBox.hidden){
+   const analysis=scores[cursor];
+   const best=bestMoveSan(current(),analysis?.best);
+   const target=analysis?.best?.slice(2,4);
+   adviceBox.textContent=best&&target?'🧑‍🏫 코치: '+target+' 칸이 좋아 보여! ('+best+' · 깊이 '+analysis.depth+')':'🧑‍🏫 코치: 좋은 수를 찾는 중이야…';
+  }
+ }
  const unusual=challengeWarning(),warning=$('moveWarning');
  warning.classList.toggle('visible',!!unusual);
  if(unusual)warning.innerHTML='⚠️ ILLEGAL MOVE? — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
@@ -300,6 +318,8 @@ function draw(){
  const p=g.get(sq),b=document.createElement('button');
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
  b.setAttribute('aria-label',sq+(p?' '+p.color+p.type:''));
+ if(accountIsAdmin()&&tools.coach&&scores[cursor]?.best?.slice(2,4)===sq)b.classList.add('coach-hint');
+
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
  if(p){b.append(makePiece(p,glyph[p.color+p.type]));}
@@ -331,6 +351,23 @@ function draw(){
  }
 }
 function tap(sq){
+ if(accountIsAdmin()&&getAdminTools().cheats){
+  if(battle?.isActive()){$('message').textContent='치트는 Stockfish 대국 중에는 사용할 수 없어.';return;}
+  const tools=getAdminTools(),custom=new Chess(current().fen());
+  const existing=custom.get(sq);
+  if(tools.tool==='remove-piece'){
+   if(!existing||existing.type==='k'){$('message').textContent='제거할 수 있는 기물을 골라 줘. 킹은 제거할 수 없어.';return;}
+   custom.remove(sq);
+  }else{
+   if(existing){$('message').textContent='퀸을 놓으려면 빈칸을 선택해 줘.';return;}
+   if(!custom.put({type:'q',color:tools.tool==='queen-white'?'w':'b'},sq)){
+    $('message').textContent='이 칸에는 퀸을 배치할 수 없어.';return;
+   }
+  }
+  customFen=custom.fen();moves=[];cursor=0;selected=null;scores={};
+  $('message').textContent='👑 치트 적용 완료 · 관리자 자유 체스판 (Elo/업적 제외)';
+  schedule();draw();return;
+ }
  if(battle?.isLocked())return;
  const g=current();
  if(g.isGameOver())return;
@@ -368,6 +405,14 @@ function move(from,to,promotion='q',byEngine=false){
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
  cursor=moves.length;selected=null;$('promotion').hidden=true;$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();return true;
+}
+function applyAnalysisLevel(){
+ const flags=getAdminTools();
+ const nextDepth=flags.power==='admin'?20:flags.power==='premium'?14:standardDepth;
+ if(nextDepth===depth){draw();return;}
+ depth=nextDepth;scores={};cache.clear();
+ if(!battle?.isActive())startEngine();
+ draw();
 }
 function schedule(){
  pending=[];
@@ -423,16 +468,19 @@ $('back').onclick=()=>{
  cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();
 };
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();};
-$('reset').onclick=()=>{battle?.stop();moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
+$('reset').onclick=()=>{battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
-$('depth').onchange=e=>{depth=Number(e.target.value);scores={};cache.clear();startEngine();draw();};
+$('depth').onchange=e=>{
+ standardDepth=Number(e.target.value);
+ applyAnalysisLevel();
+};
 $('pgn').onclick=()=>{
  const game=new Chess();for(const m of moves)game.move(m.uci);
  const blob=new Blob([game.pgn()],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 };
 function restoreGame(uciMoves){
- battle?.stop();
+ battle?.stop();customFen=null;
  if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
  const game=new Chess(),restored=[];
  try{
@@ -454,10 +502,10 @@ settingsController=initSettings({
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
  resetView:()=>{
-  battle?.stop();moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;
+  battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;
   draw();schedule();
  },
- onAdmin:()=>{draw();}
+ onAdmin:()=>{applyAnalysisLevel();draw();}
 });
 battle=initBattle({
  getFen:()=>current().fen(),
@@ -477,7 +525,7 @@ battle=initBattle({
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
-  moves=[];cursor=0;selected=null;scores={};flipped=color==='b';
+  customFen=null;moves=[];cursor=0;selected=null;scores={};flipped=color==='b';
   $('promotion').hidden=true;$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
@@ -498,6 +546,10 @@ battle=initBattle({
 });
 $('battleQuickOpen').onclick=()=>battle.showDialog(true);
 connectAppearanceToSettings();
+setupAdminTools({
+ onChange:()=>{applyAnalysisLevel();draw();},
+ onAdvice:()=>({fen:current().fen(),best:scores[cursor]?.best||null})
+});
 initAchievements();
 const scenarioLink=$('scenario');
 scenarioLink.addEventListener('click', e=>{
