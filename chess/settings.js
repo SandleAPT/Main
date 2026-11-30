@@ -214,20 +214,92 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
   function submitIssue() {
     const type=$('issueType')?.value || '버그 제보';
     const text=String($('issueText')?.value || '').trim();
-    if(text.length<5) {say('내용을 5글자 이상 적어 줘.',false);return;}
-    const list=issueList();
-    list.unshift({id:Date.now()+'-'+Math.floor(Math.random()*100000),type,text,created:new Date().toLocaleString('ko-KR'),reply:'',read:false});
-    if(!saveIssues(list)){say('이 브라우저에 제보를 저장하지 못했어.',false);return;}
-    $('issueText').value='';
-    say('이 기기 제보함에 저장했어. 다른 기기의 관리자에게 보내려면 아래 GitHub 제보 버튼도 눌러야 해.');
-    render();
+    if(text.length<5){say('내용을 5글자 이상 적어 줘.',false);return;}
+    // A public GitHub Pages site cannot create issues anonymously with a secure credential.
+    // Opening the authenticated GitHub form is the real submission path.
+    const title=encodeURIComponent('[Jiho Chess] '+type+' · '+text.slice(0,55));
+    const body=encodeURIComponent('종류: '+type+'\n\n'+text+'\n\n---\nJIHO CHESS LAB에서 작성됨. 개인정보는 입력하지 마세요.');
+    const url=ISSUE_URL+'?title='+title+'&body='+body;
+    const opened=window.open(url,'_blank','noopener,noreferrer');
+    if(!opened)window.location.href=url;
+    say('GitHub에서 로그인한 뒤 Submit new issue를 눌러야 전송이 완료돼. 작성 내용은 공개돼.');
   }
-  function openGitHubIssue() {
+  function saveLocalIssue() {
     const type=$('issueType')?.value || '버그 제보';
     const text=String($('issueText')?.value || '').trim();
-    const title=encodeURIComponent('[Jiho Chess] '+type);
-    const body=encodeURIComponent(text || '(여기에 내용을 입력하세요)');
-    window.open(ISSUE_URL+'?title='+title+'&body='+body,'_blank','noopener,noreferrer');
+    if(text.length<5){say('내용을 5글자 이상 적어 줘.',false);return;}
+    const list=issueList();
+    list.unshift({id:Date.now()+'-'+Math.floor(Math.random()*100000),type,text,created:new Date().toLocaleString('ko-KR'),reply:'',read:false});
+    if(!saveIssues(list)){say('로컬 임시 보관에 실패했어.',false);return;}
+    say('이 브라우저에 임시 보관했어. 관리자에게 보내려면 GitHub 제보를 눌러 제출해야 해.');
+  }
+  const GH_API='https://api.github.com/repos/SandleAPT/sandleapt.github.io/issues';
+  function issueCard(issue, mount, showReplies=true) {
+    const card=document.createElement('article');
+    card.className='settings-inbox-item';
+    const heading=document.createElement('strong');
+    heading.textContent='#'+issue.number+' · '+issue.title;
+    card.append(heading);
+    const info=document.createElement('p');
+    info.textContent='작성자 '+(issue.user?.login||'GitHub 사용자')+' · '+new Date(issue.created_at).toLocaleString('ko-KR')+' · '+(issue.state==='closed'?'처리 완료':'진행 중');
+    card.append(info);
+    const content=document.createElement('p');
+    content.textContent=issue.body||'(내용 없음)';
+    card.append(content);
+    const actions=document.createElement('div');
+    actions.className='settings-row';
+    const open=document.createElement('button');
+    open.textContent='↗ GitHub에서 확인 / 답장';
+    open.onclick=()=>window.open(issue.html_url,'_blank','noopener,noreferrer');
+    actions.append(open);
+    if(showReplies){
+      const replies=document.createElement('button');
+      replies.textContent='💬 답장 보기 ('+(issue.comments||0)+')';
+      replies.onclick=async()=>{
+        const previous=card.querySelector('.issue-replies');
+        if(previous){previous.remove();return;}
+        const list=document.createElement('div');list.className='issue-replies settings-section';list.textContent='댓글을 불러오는 중…';card.append(list);
+        try{
+          const res=await fetch(GH_API+'/'+issue.number+'/comments?per_page=30',{headers:{Accept:'application/vnd.github+json'}});
+          if(!res.ok)throw Error('HTTP '+res.status);
+          const comments=await res.json();list.replaceChildren();
+          if(!comments.length)list.textContent='아직 답장이 없어.';
+          for(const x of comments){
+            const p=document.createElement('p');
+            p.textContent='💬 '+(x.user?.login||'사용자')+': '+(x.body||'');
+            list.append(p);
+          }
+        }catch(e){list.textContent='댓글을 읽을 수 없어: '+e.message;}
+      };
+      actions.append(replies);
+    }
+    card.append(actions);mount.append(card);
+  }
+  async function loadGitHubIssues(container, reload=false) {
+    if(!container)return;
+    container.replaceChildren();
+    const loading=document.createElement('p');
+    loading.textContent='GitHub Issues와 연결 중…';
+    container.append(loading);
+    try{
+      const res=await fetch(GH_API+'?state=all&per_page=60'+(reload?'&t='+Date.now():''),{headers:{Accept:'application/vnd.github+json'}});
+      if(!res.ok)throw Error('HTTP '+res.status+(res.status===403?' (조회 제한일 수 있어)':''));
+      const all=await res.json();
+      const issues=all.filter(x=>!x.pull_request&&x.title?.startsWith('[Jiho Chess]'));
+      container.replaceChildren();
+      const title=document.createElement('p');
+      title.textContent='GitHub에서 확인된 제보 '+issues.length+'건 · 공개 저장소';
+      container.append(title);
+      if(!issues.length){
+        const empty=document.createElement('p');
+        empty.textContent='아직 공개 GitHub 제보가 없어. GitHub에서 실제로 제출한 제보만 여기에 표시돼.';
+        container.append(empty);
+      }
+      for(const issue of issues)issueCard(issue,container);
+    }catch(e){
+      loading.textContent='GitHub 제보를 가져오지 못했어: '+e.message;
+      const retry=document.createElement('button');retry.textContent='다시 시도';retry.onclick=()=>loadGitHubIssues(container,true);container.append(retry);
+    }
   }
   function render() {
     $('settingsTitle').textContent=view==='settings'?'⚙️ 설정':
@@ -236,40 +308,40 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     if(view==='feedback'){
       body.innerHTML=`<div class="settings-section"><label for="issueType">제보 종류</label>
       <select id="issueType"><option>버그 제보</option><option>아이디어</option></select>
-      <label for="issueText">내용</label><textarea id="issueText" maxlength="3000" placeholder="문제나 아이디어를 적어 줘! (개인정보는 쓰지 말아 줘)"></textarea>
-      <div class="settings-row"><button class="primary" id="issueSubmit">📨 제보</button>
-      <button id="issueGithub">🌐 GitHub에 제보 보내기</button></div>
-      <p class="settings-note">‘제보’는 이 아이폰/브라우저 안에만 저장돼. 다른 기기의 관리자에게 실제로 전달하려면 GitHub에서 로그인하고 이슈 작성을 완료해야 해.</p></div>
+      <label for="issueText">내용</label>
+      <textarea id="issueText" maxlength="3000" placeholder="버그나 아이디어를 적어 줘. 이름, 연락처 등 개인정보는 쓰지 마!"></textarea>
+      <div class="settings-row"><button class="primary" id="issueSubmit">📨 GitHub에 제보</button>
+      <button id="issueSaveLocal">💾 이 기기에 임시 저장</button></div>
+      <p class="settings-note">GitHub에서 로그인한 뒤 'Submit new issue'를 눌러야 실제로 접수돼. 제보와 답장은 공개되므로 개인정보는 입력하지 마.</p></div>
+      <h3>📨 공개 제보 및 답장</h3><div id="publicIssueList"></div>
+      <button id="issueRefresh">↻ 제보 새로고침</button>
       <button id="returnSettings">← 설정으로 돌아가기</button>`;
       $('issueSubmit').onclick=submitIssue;
-      $('issueGithub').onclick=openGitHubIssue;
+      $('issueSaveLocal').onclick=saveLocalIssue;
+      $('issueRefresh').onclick=()=>loadGitHubIssues($('publicIssueList'),true);
       $('returnSettings').onclick=()=>nav('settings');
+      loadGitHubIssues($('publicIssueList'));
       return;
     }
     if(view==='admin'){
       const issues=issueList();
-      body.replaceChildren();
-      const explanation=document.createElement('p');
-      explanation.className='settings-note';
-      explanation.textContent='관리자 체험 모드: 이 브라우저에 저장된 제보만 표시돼. 서버로 전송된 제보는 GitHub Issues에서 확인해야 해.';
-      body.append(explanation);
-      const link=document.createElement('a');link.href='https://github.com/SandleAPT/sandleapt.github.io/issues';link.target='_blank';link.rel='noopener noreferrer';link.textContent='🌐 GitHub의 실제 제보함 열기';link.style.color='#9ee4b9';body.append(link);
-      const label=document.createElement('h3');label.textContent='이 기기의 메시지 '+issues.length+'건';body.append(label);
-      if(!issues.length){const empty=document.createElement('p');empty.textContent='아직 이 기기에서 작성한 제보가 없어.';body.append(empty);}
+      body.innerHTML='<p class="settings-note">GitHub Issues와 연결된 공개 제보함이야. 글을 읽고 답장하려면 GitHub에서 로그인해야 해. 이 화면의 관리자 코드는 GitHub 계정 권한을 주지 않아.</p><h3>🌐 GitHub 제보함</h3><div id="githubAdminIssues"></div><div class="settings-row"><button id="refreshAdminIssues">↻ 최신 제보 확인</button><button id="openGitHubIssues">↗ GitHub 전체 제보함</button></div><h3>📱 이 기기에 임시 저장된 제보</h3><div id="localIssueList"></div><button id="adminReturn">← 설정으로 돌아가기</button>';
+      $('refreshAdminIssues').onclick=()=>loadGitHubIssues($('githubAdminIssues'),true);
+      $('openGitHubIssues').onclick=()=>window.open('https://github.com/SandleAPT/sandleapt.github.io/issues','_blank','noopener,noreferrer');
+      $('adminReturn').onclick=()=>nav('settings');
+      loadGitHubIssues($('githubAdminIssues'));
+      const local=$('localIssueList');
+      if(!issues.length){const empty=document.createElement('p');empty.textContent='이 기기의 임시 보관 제보는 없어.';local.append(empty);}
       issues.forEach(issue=>{
         const card=document.createElement('div');card.className='settings-inbox-item';
-        const title=document.createElement('strong');title.textContent=(issue.read?'📖 ':'✉️ ')+issue.type+' · '+issue.created;card.append(title);
-        const text=document.createElement('p');text.textContent=issue.text;card.append(text);
-        const reply=document.createElement('textarea');reply.placeholder='관리자 답장을 적어 줘';reply.value=issue.reply||'';card.append(reply);
-        if(issue.reply){const old=document.createElement('p');old.textContent='기존 답장: '+issue.reply;card.append(old);}
+        const heading=document.createElement('strong');heading.textContent=(issue.read?'📖 ':'✉️ ')+issue.type+' · '+issue.created;card.append(heading);
+        const p=document.createElement('p');p.textContent=issue.text;card.append(p);
+        const reply=document.createElement('textarea');reply.value=issue.reply||'';reply.placeholder='이 기기에만 남는 메모';card.append(reply);
         const row=document.createElement('div');row.className='settings-row';
-        const mark=document.createElement('button');mark.textContent=issue.read?'읽음 ✓':'읽음 표시';
-        mark.onclick=()=>{saveIssues(issueList().map(x=>x.id===issue.id?{...x,read:true}:x));render();};
-        const send=document.createElement('button');send.textContent='↩ 답장 저장';send.className='primary';
-        send.onclick=()=>{saveIssues(issueList().map(x=>x.id===issue.id?{...x,reply:reply.value.slice(0,3000),read:true}:x));say('이 기기에 답장을 저장했어.');render();};
-        row.append(mark,send);card.append(row);body.append(card);
+        const save=document.createElement('button');save.textContent='로컬 메모 저장';
+        save.onclick=()=>{saveIssues(issueList().map(x=>x.id===issue.id?{...x,reply:reply.value.slice(0,3000),read:true}:x));say('이 기기에만 저장했어.');};
+        row.append(save);card.append(row);local.append(card);
       });
-      const back=document.createElement('button');back.textContent='← 설정으로 돌아가기';back.onclick=()=>nav('settings');body.append(back);
       return;
     }
     if(view==='saved'){
