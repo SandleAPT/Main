@@ -22,6 +22,12 @@ export function setupAdminTools({onChange,onAdvice}){
   if(busy)return;
   busy=true;
   try{
+   const adminLink=document.getElementById('adminInbox');
+   if(adminLink)adminLink.textContent='👑 관리자 도구';
+   if(document.getElementById('githubAdminIssues')){
+     const title=document.getElementById('settingsTitle');
+     if(title)title.textContent='👑 관리자 도구';
+   }
    const feedback=document.getElementById('feedbackOpen');
    if(feedback){
     const note=document.createElement('p');
