@@ -117,6 +117,23 @@ function render(mode='signup'){
   document.getElementById('accountShop').textContent=translate(languageText,'shop');
   document.getElementById('accountLogout').textContent=translate(languageText,'logout');
   document.getElementById('accountClose').textContent=translate(languageText,'close');
+  // Localize the key account headings without altering saved names or ratings.
+  const words={
+   ko:{account:'👤 계정',name:'이름: ',trial:'시나리오 무료 다운로드: ',rating:'🎓 내 Elo',token:'🪙 구매토큰: '},
+   en:{account:'👤 Account',name:'Name: ',trial:'Free scenario download: ',rating:'🎓 My Elo',token:'🪙 Purchase tokens: '},
+   es:{account:'👤 Cuenta',name:'Nombre: ',trial:'Descarga gratis de escenarios: ',rating:'🎓 Mi Elo',token:'🪙 Fichas de compra: '},
+   ja:{account:'👤 アカウント',name:'名前: ',trial:'シナリオ無料ダウンロード: ',rating:'🎓 自分のElo',token:'🪙 購入トークン: '}
+  }[languageText]||{};
+  const headline=p.querySelector('h2');
+  if(headline)headline.textContent=words.account;
+  const nameLabel=document.getElementById('profileName')?.parentElement;
+  if(nameLabel?.firstChild?.nodeType===3)nameLabel.firstChild.textContent=words.name;
+  const trialLabel=document.getElementById('trialCount')?.parentElement;
+  if(trialLabel?.firstChild?.nodeType===3)trialLabel.firstChild.textContent=words.trial;
+  const ratingTitle=document.getElementById('profileElo')?.closest('.account-lock')?.querySelector('h3');
+  if(ratingTitle)ratingTitle.textContent=words.rating;
+  const tokenLabel=document.getElementById('profileTokenBalance')?.parentElement;
+  if(tokenLabel?.firstChild?.nodeType===3)tokenLabel.firstChild.textContent=words.token;
   const avatar=document.getElementById('accountAvatarShow');
   if(u.avatar){const img=document.createElement('img');img.src=u.avatar;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
   const premium=document.getElementById('premiumFields');
