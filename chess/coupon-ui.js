@@ -14,7 +14,7 @@ export function installCouponControls(){
   const originalButton=container.querySelector('#adminLogin');
   // Settings restores its original markup on each visit. Move the legacy
   // controls out of sight so the only normal entry is the coupon UI.
-  if(!original||!originalButton)return;
+  if(!original||!originalButton||original.closest('#couponLegacyControls'))return;
   const parent=original.parentElement;
   if(!parent)return;
   busy=true;
