@@ -138,6 +138,7 @@ import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasStockfish, openAccount, isAdmin as accountIsAdmin } from './account.js';
 import { initPresence } from './presence.js';
 import { installLanguageUI } from './user-language.js';
+import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 // Only identify a named variation after its defining moves have actually been played.
@@ -596,5 +597,6 @@ scenarioLink.addEventListener('click', e=>{
 window.addEventListener('jiho-appearance-changed',draw);
 applyAppearance();draw();startEngine();
 installLanguageUI(member);
+installCouponControls();
 </script>
 </body></html>
