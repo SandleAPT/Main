@@ -105,7 +105,7 @@ function render(mode='signup'){
   document.getElementById('profileEloGames').textContent='Coach 평가 완료 대국: '+eloRecord.games+'판';
   document.getElementById('profileTokenBalance').textContent=String(purchaseTokenBalance());
   const language=languageFor(u.id);
-  const languageText=language==='br'?'en':language;
+  const languageText=language;
   const selector=document.getElementById('accountUserLanguage');
   optionsInto(selector,language);
   document.getElementById('accountUserLanguageLabel').textContent=translate(languageText,'language');
@@ -122,7 +122,8 @@ function render(mode='signup'){
    ko:{account:'👤 계정',name:'이름: ',trial:'시나리오 무료 다운로드: ',rating:'🎓 내 Elo',token:'🪙 구매토큰: '},
    en:{account:'👤 Account',name:'Name: ',trial:'Free scenario download: ',rating:'🎓 My Elo',token:'🪙 Purchase tokens: '},
    es:{account:'👤 Cuenta',name:'Nombre: ',trial:'Descarga gratis de escenarios: ',rating:'🎓 Mi Elo',token:'🪙 Fichas de compra: '},
-   ja:{account:'👤 アカウント',name:'名前: ',trial:'シナリオ無料ダウンロード: ',rating:'🎓 自分のElo',token:'🪙 購入トークン: '}
+   ja:{account:'👤 アカウント',name:'名前: ',trial:'シナリオ無料ダウンロード: ',rating:'🎓 自分のElo',token:'🪙 購入トークン: '},
+   de:{account:'👤 Konto',name:'Name: ',trial:'Kostenloser Szenario-Download: ',rating:'🎓 Meine Elo',token:'🪙 Kauftoken: '}
   }[languageText]||{};
   const headline=p.querySelector('h2');
   if(headline)headline.textContent=words.account;
