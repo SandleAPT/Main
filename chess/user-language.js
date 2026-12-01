@@ -5,23 +5,25 @@ export const LANGUAGES=[
  {code:'es',label:'Sp(anish) · Español',html:'es'},
  {code:'ja',label:'Jp · 日本語',html:'ja'},
  {code:'ko',label:'South Korea · 한국어',html:'ko'},
- {code:'br',label:'Br(anch)',html:'en'}
+ {code:'de',label:'Br(anch) · Deutsch (German)',html:'de'}
 ];
 const ids=Object.fromEntries(LANGUAGES.map(l=>[l.code,l]));
 const messages={
  ko:{language:'🌍 사용자 언어',account:'👤 계정',settings:'⚙️ 설정',profile:'👤 내 계정 / 로그아웃',shop:'🛒 구매목록',logout:'로그아웃',close:'닫기',start:'▶ 대국 시작',stop:'■ 대국 종료',resign:'🏳️ 기권 · 패배 인정',previous:'◀ 이전',next:'다음 ▶',flip:'⇅ 판 뒤집기',reset:'↻ 새 대국',normal:'🤖 일반 대국',coach:'🎓 Coach · Elo 평가',open:'♟️ 체스 대국',analysis:'Stockfish 분석',languageNote:'언어 설정은 이 기기의 현재 계정에 저장돼.'},
  en:{language:'🌍 User language',account:'👤 Account',settings:'⚙️ Settings',profile:'👤 My account / Log out',shop:'🛒 Shop',logout:'Log out',close:'Close',start:'▶ Start game',stop:'■ End game',resign:'🏳️ Resign',previous:'◀ Back',next:'Next ▶',flip:'⇅ Flip board',reset:'↻ New game',normal:'🤖 Normal game',coach:'🎓 Coach · Elo evaluation',open:'♟️ Chess game',analysis:'Stockfish analysis',languageNote:'Saved locally for this account on this device.'},
  es:{language:'🌍 Idioma del usuario',account:'👤 Cuenta',settings:'⚙️ Ajustes',profile:'👤 Mi cuenta / Salir',shop:'🛒 Tienda',logout:'Cerrar sesión',close:'Cerrar',start:'▶ Iniciar partida',stop:'■ Terminar partida',resign:'🏳️ Rendirse',previous:'◀ Atrás',next:'Siguiente ▶',flip:'⇅ Girar tablero',reset:'↻ Nueva partida',normal:'🤖 Partida normal',coach:'🎓 Coach · Evaluación Elo',open:'♟️ Partida de ajedrez',analysis:'Análisis Stockfish',languageNote:'Este idioma se guarda para esta cuenta en este dispositivo.'},
- ja:{language:'🌍 ユーザー言語',account:'👤 アカウント',settings:'⚙️ 設定',profile:'👤 マイアカウント / ログアウト',shop:'🛒 ショップ',logout:'ログアウト',close:'閉じる',start:'▶ 対局開始',stop:'■ 対局終了',resign:'🏳️ 投了',previous:'◀ 戻る',next:'次へ ▶',flip:'⇅ 盤を反転',reset:'↻ 新しい対局',normal:'🤖 通常対局',coach:'🎓 Coach · Elo評価',open:'♟️ チェス対局',analysis:'Stockfish解析',languageNote:'この端末のアカウントごとに保存されます。'}
+ ja:{language:'🌍 ユーザー言語',account:'👤 アカウント',settings:'⚙️ 設定',profile:'👤 マイアカウント / ログアウト',shop:'🛒 ショップ',logout:'ログアウト',close:'閉じる',start:'▶ 対局開始',stop:'■ 対局終了',resign:'🏳️ 投了',previous:'◀ 戻る',next:'次へ ▶',flip:'⇅ 盤を反転',reset:'↻ 新しい対局',normal:'🤖 通常対局',coach:'🎓 Coach · Elo評価',open:'♟️ チェス対局',analysis:'Stockfish解析',languageNote:'この端末のアカウントごとに保存されます。'},
+ de:{language:'🌍 Benutzersprache',account:'👤 Konto',settings:'⚙️ Einstellungen',profile:'👤 Mein Konto / Abmelden',shop:'🛒 Shop',logout:'Abmelden',close:'Schließen',start:'▶ Partie starten',stop:'■ Partie beenden',resign:'🏳️ Aufgeben',previous:'◀ Zurück',next:'Weiter ▶',flip:'⇅ Brett drehen',reset:'↻ Neue Partie',normal:'🤖 Normale Partie',coach:'🎓 Coach · Elo-Bewertung',open:'♟️ Schachpartie',analysis:'Stockfish-Analyse',languageNote:'Die Sprache wird für dieses Konto auf diesem Gerät gespeichert.'}
 };
 export function languageFor(id){
  if(!id)return 'ko';
- try{const value=localStorage.getItem(PREFIX+id);return ids[value]?value:'ko';}catch{return 'ko';}
+ try{const value=localStorage.getItem(PREFIX+id);return value==='br'?'de':ids[value]?value:'ko';}catch{return 'ko';}
 }
 export function setLanguage(id,code){
- if(!id||!ids[code])return false;
- try{localStorage.setItem(PREFIX+id,code);}catch{return false;}
- window.dispatchEvent(new CustomEvent('jiho-language-changed',{detail:{id,code}}));
+ if(!id||!(ids[code]||code==='br'))return false;
+ const normalized=code==='br'?'de':code;
+ try{localStorage.setItem(PREFIX+id,normalized);}catch{return false;}
+ window.dispatchEvent(new CustomEvent('jiho-language-changed',{detail:{id,code:normalized}}));
  return true;
 }
 export function translate(code,key){return (messages[code]||messages.en)[key]||messages.en[key]||messages.ko[key]||key;}
@@ -49,7 +51,7 @@ export function installLanguageUI(getMember){
  function apply(){
   if(busy)return;busy=true;
   try{
-   const code=lang(),dictCode=code==='br'?'en':code;
+   const code=lang(),dictCode=code;
    document.documentElement.lang=(ids[code]||ids.ko).html;
    for(const [id,key] of Object.entries(idsOnPage)){
     const el=document.getElementById(id);
