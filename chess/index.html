@@ -388,7 +388,7 @@ function draw(){
      const tag=document.createElement('small'),[symbol,description]=grade(j);tag.textContent=symbol+' '+description;
      if(isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
      if(['??','?','?!'].includes(symbol))tag.className='bad';
-     b.append(title,tag);b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();};row.append(b);
+     b.append(title,tag);b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();if(depth>=14)schedule();};row.append(b);
    }list.append(row);
  }
 }
@@ -435,13 +435,20 @@ function applyAnalysisLevel(){
  const flags=getAdminTools();
  const nextDepth=flags.power==='admin'?20:flags.power==='premium'?14:standardDepth;
  if(nextDepth===depth){draw();return;}
- depth=nextDepth;scores={};cache.clear();
+ depth=nextDepth;scores={};
  if(!battle?.isActive())startEngine();
  draw();
 }
 function schedule(){
+ // Do not analyze the entire match at premium/admin depth on mobile.
  pending=[];
- for(let i=0;i<=moves.length;i++){const fen=fenAt(i),cached=cache.get(fen+'#'+depth);if(cached)scores[i]=cached;else pending.push({fen,i});}
+ const focused=depth>=14;
+ const indices=focused?[cursor,cursor-1,cursor+1].filter(i=>i>=0&&i<=moves.length):Array.from({length:moves.length+1},(_,i)=>i);
+ for(const i of [...new Set(indices)]){
+  const fen=fenAt(i),cached=cache.get(fen+'#'+depth);
+  if(cached)scores[i]=cached;
+  else pending.push({fen,i});
+ }
  pending.sort((a,b)=>Math.abs(a.i-cursor)-Math.abs(b.i-cursor));
  if(ready&&!busy)pump();
 }
@@ -450,7 +457,9 @@ function pump(){
  const job=pending.shift(),stored=cache.get(job.fen+'#'+depth);
  if(stored){scores[job.i]=stored;pump();return;}
  busy={...job,last:null};
- engine.postMessage('position fen '+job.fen);engine.postMessage('go depth '+depth);
+ engine.postMessage('position fen '+job.fen);// Hard middle-game positions get a time cap so the interface stays responsive.
+ const command=depth>=14?'go depth '+depth+' movetime '+(depth>=20?1100:850):'go depth '+depth;
+ engine.postMessage(command);
  $('status').textContent='● Stockfish 분석 중';
 }
 function startEngine(){
@@ -480,7 +489,9 @@ function startEngine(){
            cache.set(finished.fen+'#'+depth,finished.last);
            for(let i=0;i<=moves.length;i++)if(fenAt(i)===finished.fen)scores[i]=finished.last;
          }
-         $('status').textContent='● Stockfish 19 연결됨';draw();pump();
+         $('status').textContent='● Stockfish 19 연결됨';
+         if(finished.i===cursor||finished.i===cursor-1)draw();
+         pump();
        }
      }
    };
@@ -490,9 +501,9 @@ function startEngine(){
 $('back').onclick=()=>{
  if(battle?.isActive())return;
  if(cursor===0){settingsController?.atStartBack();return;}
- cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();
+ cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();
 };
-$('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();};
+$('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
 $('reset').onclick=()=>{battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('depth').onchange=e=>{
