@@ -1,7 +1,7 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
 import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
 import {getEloRecord} from './elo-rating.js';
-import {tokenWallet,tokenOwns,redeemPurchaseToken} from './purchase-tokens.js';
+import {tokenWallet,tokenOwns,redeemPurchaseToken,grantAchievementToken} from './purchase-tokens.js';
 import {languageFor,setLanguage,optionsInto,translate} from './user-language.js';
 // This is NOT secure authentication, payment processing, or shared server storage.
 const STORE='jiho-chess-local-accounts-v1';
@@ -32,6 +32,33 @@ export function consumeTrial(){
  if(isAdmin()||u.scenarioPurchased||tokenOwns(u.id,'scenario'))return {ok:true};
  if(u.trialUsed)return {ok:false,message:'무료 다운로드 1회를 사용했어. 설정 → 구매목록에서 시나리오 에디터를 모의 구매해 줘.'};
  u.trialUsed=true;if(!persist()){u.trialUsed=false;return {ok:false,message:'체험 기록 저장 실패'};}changed();return {ok:true};
+}
+// Local-only coupons. The public GitHub Pages source is NOT a secure payment or identity system.
+export function redeemGameCoupon(code){
+ const u=member();
+ if(!u)return {ok:false,message:'쿠폰은 계정에 로그인한 뒤 사용할 수 있어.'};
+ const input=String(code||'').trim();
+ if(input==='CP2026'){
+  // Wallet entries are unique: this coupon grants exactly one token per profile.
+  if(!grantAchievementToken(u.id,'coupon:CP2026'))
+   return {ok:false,message:'이미 사용했거나 쿠폰 기록을 저장하지 못했어.'};
+  changed();
+  return {ok:true,kind:'token',message:'🎟️ 구매토큰 1개를 받았어! 🪙'};
+ }
+ if(input==='IWANT2027pr'){
+  const used=Array.isArray(u.usedCoupons)?u.usedCoupons:[];
+  if(used.includes('IWANT2027pr'))return {ok:false,message:'이 계정에서 이미 사용한 쿠폰이야.'};
+  if(hasPremium())return {ok:false,message:'이미 Premium이 해금된 계정이야.'};
+  const previousPremium=u.premium;
+  u.premium=true;u.usedCoupons=[...used,'IWANT2027pr'];
+  if(!persist()){
+   u.premium=previousPremium;u.usedCoupons=used;
+   return {ok:false,message:'쿠폰 기록을 저장하지 못했어.'};
+  }
+  changed();
+  return {ok:true,kind:'premium',message:'💎 In Premium이 해금됐어!'};
+ }
+ return {ok:false,message:'유효하지 않은 쿠폰 코드야.'};
 }
 export function mockBuy(kind){
  const u=member();if(!u||!['scenario','premium','stockfish'].includes(kind))return false;
