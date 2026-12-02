@@ -1,6 +1,7 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
 import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
 import {getEloRecord} from './elo-rating.js';
+import {redeemGlitchPack} from './glitch-mode.js';
 import {tokenWallet,tokenOwns,redeemPurchaseToken,grantAchievementToken} from './purchase-tokens.js';
 import {languageFor,setLanguage,optionsInto,translate} from './user-language.js';
 // This is NOT secure authentication, payment processing, or shared server storage.
@@ -38,6 +39,7 @@ export function redeemGameCoupon(code){
  const u=member();
  if(!u)return {ok:false,message:'쿠폰은 계정에 로그인한 뒤 사용할 수 있어.'};
  const input=String(code||'').trim();
+ if(input==='GodMyGL')return redeemGlitchPack(u.id);
  if(input==='CP2026'){
   // Wallet entries are unique: this coupon grants exactly one token per profile.
   if(!grantAchievementToken(u.id,'coupon:CP2026'))
