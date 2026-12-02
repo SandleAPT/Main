@@ -8,18 +8,19 @@ export const WINTER_EVENT={
   {id:'angry-piga',name:'앵그리 피가',icon:'🥩',elo:900,reward:'고기'},
   {id:'pigarina',name:'피가리나',icon:'🍞',elo:1200,reward:'빵'},
   {id:'red-rover',name:'레드로버',icon:'🫘',elo:1500,reward:'팥'},
-  {id:'winter-coach',name:'12월의 Coach',icon:'🧑‍🏫',elo:1250,reward:'Coach 승리',coupon:'Event.com12_2026'}
+  {id:'winter-coach',name:'12월의 Coach',icon:'🧑‍🏫',elo:1250,reward:'Coach 승리',coupon:'Event.com12_2026'},
+  {id:'electro',name:'일렉트로',icon:'⚡',elo:1000,randomPerMove:true,reward:'행운의 보따리'}
  ])
 };
 const PREFIX='jiho-winter-event-v1:';
-const blank=()=>({sticks:0,fire:false,meat:0,grilled:0,coachUnlocked:false,coachWon:false,coachFed:false,bread:0,redBean:0,completed:false,completedAt:null,gameIds:[]});
+const blank=()=>({sticks:0,fire:false,meat:0,grilled:0,coachUnlocked:false,coachWon:false,coachFed:false,bread:0,redBean:0,luckyBundle:false,completed:false,completedAt:null,gameIds:[]});
 const stored=id=>{
  const data=blank();if(!id)return data;
  try{
   const raw=JSON.parse(localStorage.getItem(PREFIX+id)||'null');
   if(!raw||typeof raw!=='object')return data;
   for(const k of ['sticks','meat','grilled','bread','redBean'])data[k]=Math.max(0,Math.min(99,Math.floor(Number(raw[k])||0)));
-  for(const k of ['fire','coachUnlocked','coachWon','coachFed','completed'])data[k]=raw[k]===true;
+  for(const k of ['fire','coachUnlocked','coachWon','coachFed','luckyBundle','completed'])data[k]=raw[k]===true;
   data.completedAt=typeof raw.completedAt==='string'?raw.completedAt:null;
   data.gameIds=Array.isArray(raw.gameIds)?raw.gameIds.filter(v=>/^battle-[0-9a-f]{32}$/.test(v)).slice(-180):[];
   return data;
@@ -46,7 +47,7 @@ export function winterEventOpen(date=new Date()){
  const year=parts.find(x=>x.type==='year')?.value,month=parts.find(x=>x.type==='month')?.value;
  return year==='2026'&&month==='12';
 }
-export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false,resigned=false}={}){
+export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false,resigned=false,checkmate=false}={}){
  if(!id||!winterEventOpen()||practice||resigned||!/^battle-[0-9a-f]{32}$/.test(gameId||''))return {ok:false,message:'이 대국은 12월 이벤트 보상에 포함되지 않아.'};
  if(!['w','b'].includes(player)||result!==player)return {ok:false,message:'봇을 이겨야 재료를 받을 수 있어.'};
  const bot=WINTER_EVENT.bots.find(x=>x.id===botId);
@@ -54,14 +55,17 @@ export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false
  const state=stored(id);
  if(botId==='winter-coach'&&!state.coachUnlocked)return {ok:false,message:'먼저 Event.com12_2026 쿠폰으로 12월의 Coach를 등장시켜야 해.'};
  if(state.gameIds.includes(gameId))return {ok:false,message:'이미 기록한 대국이야.'};
+ if(botId==='electro'&&!checkmate)return {ok:false,message:'⚡ 일렉트로를 체크메이트해야 행운의 보따리를 받을 수 있어.'};
+ if(botId==='electro'&&state.luckyBundle)return {ok:false,message:'🎁 행운의 보따리는 이 계정에서 이미 획득했어.'};
  state.gameIds.push(gameId);state.gameIds=state.gameIds.slice(-180);
  if(botId==='green-drot')state.sticks=Math.min(99,state.sticks+1);
  if(botId==='angry-piga')state.meat=Math.min(99,state.meat+1);
  if(botId==='pigarina')state.bread=Math.min(99,state.bread+1);
  if(botId==='red-rover')state.redBean=Math.min(99,state.redBean+1);
  if(botId==='winter-coach')state.coachWon=true;
+ if(botId==='electro')state.luckyBundle=true;
  if(!persist(id,state))return {ok:false,message:'보상 저장에 실패했어.'};
- return {ok:true,message:botId==='winter-coach'?'🧑‍🏫 12월의 Coach를 이겼어! 이제 구운 고기를 전달할 수 있어.':bot.icon+' '+bot.name+' 승리! '+bot.reward+' 1개 획득!',state};
+ return {ok:true,message:botId==='electro'?'⚡ 일렉트로 체크메이트! 🎁 행운의 보따리 GET! 다음 이벤트에 도움이 될지도...?':botId==='winter-coach'?'🧑‍🏫 12월의 Coach를 이겼어! 이제 구운 고기를 전달할 수 있어.':bot.icon+' '+bot.name+' 승리! '+bot.reward+' 1개 획득!',state};
 }
 export function winterCraft(id,action){
  if(!id||!winterEventOpen())return {ok:false,message:'2026년 12월에만 이벤트를 진행할 수 있어.'};
