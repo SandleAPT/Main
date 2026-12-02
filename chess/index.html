@@ -102,6 +102,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
     <button id="winterMakeBun" type="button">🍞 팥 넣어 호빵 완성</button>
   </div>
   <p id="winterMessage" role="status" aria-live="polite"></p>
+  <p class="winter-items">⚡ 일렉트로: 1000 Elo에서 시작해 매 수마다 무작위 난이도로 변신! 체크메이트하면 🎁 행운의 보따리 획득. 다음 이벤트를 위해 보관해 봐.</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
@@ -703,10 +704,10 @@ function renderWinterEvent(){
  const progress=$('winterProgress'),countdown=$('winterCountdown');
  countdown.textContent=open?'⛄ 이벤트 진행 중 · 2026년 12월 31일 종료':'📅 2026년 12월 한정 이벤트 · 현재 신규 참여 종료';
  progress.textContent=!id?'🔒 로그인한 뒤 이벤트를 시작할 수 있어.':p.completed
-  ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')
-  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':p.coachWon?'승리 · 전달 대기':p.coachUnlocked?'등장 · 대국 대기':'쿠폰 잠금')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개';
+  ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득')
+  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':p.coachWon?'승리 · 전달 대기':p.coachUnlocked?'등장 · 대국 대기':'쿠폰 잠금')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개 · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득');
  for(const [key,allowed] of [
-  ['winterOpenBots',!!id&&open&&!p.completed],
+  ['winterOpenBots',!!id&&open],
   ['winterMakeFire',!!id&&open&&!p.completed&&!p.fire&&p.sticks>=2],
   ['winterGrillMeat',!!id&&open&&!p.completed&&p.fire&&p.meat>0],
   ['winterFeedCoach',!!id&&open&&!p.completed&&p.grilled>0&&p.coachWon&&!p.coachFed],
