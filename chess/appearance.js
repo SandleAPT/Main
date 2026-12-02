@@ -1,4 +1,6 @@
 // JIHO CHESS LAB appearance settings — browser-local, independent of game rules.
+import {member,isAdmin} from './account.js';
+import {getGlitchEntitlement} from './glitch-mode.js';
 // SVG piece assets: lichess-org/lila/public/piece (license notes in Lichess COPYING.md).
 const STORAGE='jiho-chess-appearance-v2';
 export const BOARD_THEMES=[
@@ -10,15 +12,21 @@ export const BOARD_THEMES=[
  {id:'dark',name:'🌑 Midnight',light:'#a1a6b0',dark:'#3d4451'},
  {id:'pink',name:'💗 Rose',light:'#ffe9f0',dark:'#c785a4'},
  {id:'mono',name:'⚪ Monochrome',light:'#ededed',dark:'#8a8a8a'},
- {id:'forest',name:'🌲 Forest',light:'#d6e7cf',dark:'#59856c'}
+ {id:'forest',name:'🌲 Forest',light:'#d6e7cf',dark:'#59856c'},
+ {id:'glitch',name:'👾 GLITCH Board',light:'#9986d7',dark:'#38205e',locked:true}
 ];
 export const PIECE_THEMES=[
  {id:'unicode',name:'♟️ 기본 기물 (문자)'},
  {id:'chessnut',name:'♞ Chessnut SVG'},
  {id:'fantasy',name:'🪄 Fantasy SVG'},
  {id:'spatial',name:'✨ Spatial SVG'},
- {id:'rhosgfx',name:'🎮 RhosGFX SVG'}
+ {id:'rhosgfx',name:'🎮 RhosGFX SVG'},
+ {id:'glitch',name:'👾 GLITCH Pieces',locked:true}
 ];
+function glitchAllowed(){
+ const u=member();
+ return !!(u&&getGlitchEntitlement(u.id,isAdmin()).pack);
+}
 const boardIds=new Set(BOARD_THEMES.map(x=>x.id));
 const pieceIds=new Set(PIECE_THEMES.map(x=>x.id));
 let theme={board:'classic',pieces:'unicode'};
@@ -49,6 +57,10 @@ const css=`
 .chess-theme-preview-pieces img{width:34px;height:40px;object-fit:contain}
 .chess-theme-preview-pieces span{font-size:29px}
 .chess-theme-description{color:#a8bac9!important;font-size:11px!important}
+body[data-chess-piece-theme="glitch"] #board .piece{filter:drop-shadow(3px -2px #00eeff) drop-shadow(-3px 2px #fc35c9);text-shadow:2px 0 #06ffff,-2px 0 #ff48da;font-family:monospace,serif}
+body[data-chess-board-theme="glitch"] #board{border-color:#a363ff;box-shadow:0 0 18px #8c44ff99}
+.chess-theme-choice:disabled{opacity:.45;cursor:not-allowed}
+
 @media(max-width:400px){.chess-theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `;
 let ready=false;
@@ -60,6 +72,7 @@ function ensureCSS(){
 function save(){try{localStorage.setItem(STORAGE,JSON.stringify(theme));}catch{}}
 export function getAppearance(){return {...theme};}
 export function setAppearance(part,value){
+ if(value==='glitch'&&!glitchAllowed())return;
  if(part==='board'&&boardIds.has(value))theme.board=value;
  else if(part==='pieces'&&pieceIds.has(value))theme.pieces=value;
  else return;
@@ -68,7 +81,7 @@ export function setAppearance(part,value){
 }
 export function applyAppearance(){
  ensureCSS();
- const board=BOARD_THEMES.find(x=>x.id===theme.board)||BOARD_THEMES[0];
+ const board=BOARD_THEMES.find(x=>x.id===(theme.board==='glitch'&&!glitchAllowed()?'classic':theme.board))||BOARD_THEMES[0];
  const root=document.documentElement;
  root.style.setProperty('--chess-light',board.light);
  root.style.setProperty('--chess-dark',board.dark);
@@ -78,11 +91,11 @@ export function applyAppearance(){
  root.style.setProperty('--chess-label-light',board.id==='space'?'#161b35':'#3e5145');
  root.style.setProperty('--chess-label-dark','#ffffff');
  document.body.dataset.chessBoardTheme=board.id;
- document.body.dataset.chessPieceTheme=theme.pieces;
+ document.body.dataset.chessPieceTheme=theme.pieces==='glitch'&&!glitchAllowed()?'unicode':theme.pieces;
 }
 const base='https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/';
 export function pieceImageUrl(piece){
- if(!piece||theme.pieces==='unicode')return null;
+ if(!piece||theme.pieces==='unicode'||theme.pieces==='glitch')return null;
  const name=(piece.color==='w'?'w':'b')+piece.type.toUpperCase()+'.svg';
  return base+theme.pieces+'/'+name;
 }
@@ -120,7 +133,7 @@ function boardPreview(item){
 }
 function piecePreview(item){
  const el=document.createElement('div');el.className='chess-theme-preview-pieces';
- if(item.id==='unicode'){el.innerHTML='<span>♔ ♞ ♛</span>';return el;}
+ if(item.id==='unicode'||item.id==='glitch'){el.innerHTML='<span>'+(item.id==='glitch'?'👾 ♞ ✨':'♔ ♞ ♛')+'</span>';return el;}
  for(const file of ['wK.svg','wN.svg','bQ.svg']){
   const image=document.createElement('img');
   image.src=base+item.id+'/'+file;
@@ -139,13 +152,15 @@ export function mountAppearanceSettings(parent){
  const pieceTitle=document.createElement('strong');pieceTitle.textContent='기물 SVG 디자인';
  const pieceGrid=document.createElement('div');pieceGrid.className='chess-theme-grid';
  const info=document.createElement('p');info.className='chess-theme-description';
- info.textContent='SVG 기물은 Lichess 오픈소스 세트에서 제공돼. 이미지 연결이 실패하면 기본 기물로 돌아가. Chessnut·Fantasy·Spatial·RhosGFX 세트는 각 원작자의 라이선스를 따름.';
+ info.textContent='👾 GLITCH Board와 GLITCH Pieces는 관리자 계정에서 기본 제공돼. 일반 계정은 보스 해금과 GodMyGL 쿠폰이 필요해. SVG 기물은 Lichess 오픈소스 세트에서 제공돼.';
  const create=(items,container,part)=>{
   for(const item of items){
    const btn=document.createElement('button');btn.type='button';
+   const locked=!!item.locked&&!glitchAllowed();
+   btn.disabled=locked;
    btn.className='chess-theme-choice'+(theme[part]===item.id?' chosen':'');
    btn.append(part==='board'?boardPreview(item):piecePreview(item));
-   const title=document.createElement('span');title.textContent=item.name;btn.append(title);
+   const title=document.createElement('span');title.textContent=item.name+(locked?' 🔒':'');btn.append(title);
    btn.setAttribute('aria-pressed',String(theme[part]===item.id));
    btn.onclick=()=>{
     setAppearance(part,item.id);
