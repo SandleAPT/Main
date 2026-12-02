@@ -2263,3 +2263,12 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - 검증: `node --test chess/oauth-worker/auth.test.mjs` 2건 통과, `git diff --check` 통과. 실제 Cloudflare Worker 주소·GitHub OAuth App·런타임 Secrets·로그인/로그아웃 왕복은 아직 확인하지 못함.
 - 다음 행동: 사용자가 자신의 Cloudflare 대시보드에서 이 저장소를 Workers Builds로 연결해 실배포한 뒤 표시된 실제 `workers.dev` 공개 URL만 전달. GitHub OAuth App callback을 정확히 `<그 URL>/auth/callback`으로 등록하고 Client ID/Secret 및 SESSION_SECRET은 Cloudflare Worker 런타임 Secret 타입으로만 저장. 이후 `chess/github-auth-config.js`에 URL만 연결하고 운영 브라우저로 로그인·로그아웃·계정 복귀 확인. 인증정보를 채팅·저장소·빌드 변수에 기록하지 말 것.
 - 재현: `node --test chess/oauth-worker/auth.test.mjs`; `git diff --check`.
+
+## HAJA-20261202-01 — 호별 상세 수령 시기 추정
+
+- 담당: GPT. 상태: `in_progress`. 시작: 2026-12-02 19:18:22 KST.
+- 사용자 결정: 호수 클릭 상세에서만 미수령 명단에 마지막으로 있던 공고와 이후 빠진 공고를 비교해 수령 시기를 추정해 표시한다. 전체 목록의 수령/미수령 표기, 연녹색/빨간색, 동별 기본 펼침은 유지한다.
+- 수정 예정: minutes `assets/js/app/haja.js`, `index.html`, 관련 DATA/PLAN/CHANGELOG 및 검증; portal `haja/index.html`, `index.html`의 배포 버전/캐시, 이 문서. 공통 v468 예정. 기존 7차 자료와 회의 데이터는 변경하지 않는다.
+- 확인: 현재 7차 명단 내부 합계 370 = 수령 226 + 미수령 144, 미수령 7차⊂6차⊂5차⊂4차. 3차는 참여 명단이므로 4차 전 수령의 하한을 만들지 않는다. 6차 공고일과 명단 기준일은 하루 차이로 공고 비교 추정임을 밝힌다.
+- 다음: 상세 안내 구현 및 구간별/자료누락 검증 → 두 저장소 배포 → 공개 `/haja/`에서 실제 클릭/색상/펼침/데이터 확인 → 완료 인계.
+- Archive Roadmap: 해당 없음. 기존 chess OAuth blocked 범위와 회의 작성/서버 권한 기능은 작업 대상이 아니다.
