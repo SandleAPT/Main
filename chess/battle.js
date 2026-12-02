@@ -46,12 +46,22 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let selectedBot = bots[0] || null;
   let activeBot = null;
   let assessmentOpponent = null;
-  for(const bot of eventBots){
-    if(!eventInput)break;
-    const option=document.createElement('option');
-    option.value=bot.id;option.textContent=bot.icon+' '+bot.name+' · '+bot.elo+' Elo';
-    eventInput.append(option);
+  function refreshEventChoices(){
+    if(!eventInput)return;
+    const current=eventInput.value;
+    eventInput.replaceChildren();
+    for(const bot of eventBots){
+      // The December Coach only appears after the coupon has been redeemed.
+      if(bot.id==='winter-coach'&&!canChallengeEventBot?.(bot.id))continue;
+      const option=document.createElement('option');
+      option.value=bot.id;option.textContent=bot.icon+' '+bot.name+' · '+bot.elo+' Elo';
+      eventInput.append(option);
+    }
+    const chosen=eventBots.find(bot=>bot.id===current&&canChallengeEventBot?.(bot.id));
+    selectedEventBot=chosen||eventBots.find(bot=>bot.id===eventInput.children[0]?.value)||null;
+    if(selectedEventBot)eventInput.value=selectedEventBot.id;
   }
+  refreshEventChoices();
   for(const bot of bots){
     if(!botInput)break;
     const option=document.createElement('option');
@@ -96,6 +106,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       ratingInput.disabled=botMode;
       ratingNumber.disabled=botMode;
     }
+    if(eventMode)refreshEventChoices();
     if(eventChooser)eventChooser.hidden=!eventMode;
     if(eventInput)eventInput.value=selectedEventBot?.id||'';
     if(eventInfo&&eventMode){
@@ -343,6 +354,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(regularBtn)regularBtn.onclick=()=>chooseMode(false);
   if(botsBtn)botsBtn.onclick=()=>chooseMode(false,true);
   if(eventBtn)eventBtn.onclick=()=>chooseMode(false,false,true);
+  window.addEventListener('jiho-winter-event-updated',()=>{if(!active)refreshEventChoices();});
   if(eventInput)eventInput.onchange=()=>{
     if(active)return;
     selectedEventBot=eventBots.find(bot=>bot.id===eventInput.value)||eventBots[0]||null;
