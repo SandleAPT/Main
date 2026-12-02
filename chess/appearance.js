@@ -23,9 +23,11 @@ export const PIECE_THEMES=[
  {id:'rhosgfx',name:'🎮 RhosGFX SVG'},
  {id:'glitch',name:'👾 GLITCH Pieces',locked:true}
 ];
-function glitchAllowed(){
+export function glitchAllowed(){
  const u=member();
- return !!(u&&getGlitchEntitlement(u.id,isAdmin()).pack);
+ // Re-evaluate every time: the account can switch to the admin profile
+ // while Settings is already open.
+ return !!(u&&(isAdmin()||getGlitchEntitlement(u.id,false).pack));
 }
 const boardIds=new Set(BOARD_THEMES.map(x=>x.id));
 const pieceIds=new Set(PIECE_THEMES.map(x=>x.id));
@@ -157,12 +159,16 @@ export function mountAppearanceSettings(parent){
   for(const item of items){
    const btn=document.createElement('button');btn.type='button';
    const locked=!!item.locked&&!glitchAllowed();
+   btn.dataset.themePart=part;
+   btn.dataset.themeId=item.id;
+   btn.dataset.themeName=item.name;
    btn.disabled=locked;
    btn.className='chess-theme-choice'+(theme[part]===item.id?' chosen':'');
    btn.append(part==='board'?boardPreview(item):piecePreview(item));
-   const title=document.createElement('span');title.textContent=item.name+(locked?' 🔒':'');btn.append(title);
+   const title=document.createElement('span');title.className='chess-theme-name';title.textContent=item.name+(locked?' 🔒':'');btn.append(title);
    btn.setAttribute('aria-pressed',String(theme[part]===item.id));
    btn.onclick=()=>{
+    if(item.locked&&!glitchAllowed()){syncGlitchChoiceLocks();return;}
     setAppearance(part,item.id);
     for(const child of container.children){
      child.classList.toggle('chosen',child===btn);
@@ -176,7 +182,22 @@ export function mountAppearanceSettings(parent){
  create(PIECE_THEMES,pieceGrid,'pieces');
  section.append(boardGrid,pieceTitle,pieceGrid,info);
  parent.prepend(section);
+ syncGlitchChoiceLocks();
 }
+// Account changes can occur AFTER the settings theme tiles were rendered.
+// Update existing tiles instead of leaving an obsolete locked button behind.
+export function syncGlitchChoiceLocks(){
+ const allowed=glitchAllowed();
+ for(const button of document.querySelectorAll('.chess-theme-choice[data-theme-id="glitch"]')){
+  button.disabled=!allowed;
+  const label=button.querySelector('.chess-theme-name');
+  if(label)label.textContent=button.dataset.themeName+(allowed?'':' 🔒');
+ }
+ applyAppearance();
+}
+// A settings panel can stay open while switching to the administrator profile.
+window.addEventListener('jiho-account-change',syncGlitchChoiceLocks);
+window.addEventListener('jiho-glitch-changed',syncGlitchChoiceLocks);
 // Observe the existing settings dialog as it swaps views, without changing
 // BGM, account, admin or feedback features.
 export function connectAppearanceToSettings(){
