@@ -86,7 +86,7 @@ function resetAnalysis(){
 function markBoard(board){
  if(!board)return;
  const state=activeGlitchState();
- const active=state.unlocked&&state.enabled&&!context?.isBattleActive();
+ const active=state.unlocked&&state.enabled;
  document.body.classList.toggle('jiho-glitch-pack',active&&state.pack);
  const now=Date.now();
  for(const cell of board.querySelectorAll('.square')){
@@ -95,7 +95,9 @@ function markBoard(board){
   cell.classList.toggle('jiho-glitch-worst',!!(active&&state.pack&&state.glitcher&&sq===worstMove?.slice(2,4)));
  }
  const result=document.getElementById('jihoGlitcherResult');
- if(result)result.textContent=active&&state.pack&&state.glitcher?(worstLabel||'🕳️ 글리처가 안 좋은 수를 조사하고 있어…'):'';
+ if(result)result.textContent=active&&state.pack&&state.glitcher
+   ?context?.isBattleActive()?'🕳️ 글리처 ON · 봇 대국 중에는 추가 엔진 분석만 일시 정지해.':worstLabel||'🕳️ 글리처가 안 좋은 수를 조사하고 있어…'
+   :'';
 }
 function startWorst(fen){
  if(!context||context.isBattleActive())return;
@@ -166,8 +168,8 @@ export function installAdminGlitchControls(panel,isAdmin){
  const worst=row.querySelector('#adminGlitcherToggle');
  const prefs=readAdminPrefs();
  set.checked=prefs.enabled;worst.checked=prefs.glitcher;
- set.onchange=()=>setAdminGlitchPreference('enabled',set.checked);
- worst.onchange=()=>setAdminGlitchPreference('glitcher',worst.checked);
+ set.onchange=()=>{setAdminGlitchPreference('enabled',set.checked);refreshGlitchView();};
+ worst.onchange=()=>{setAdminGlitchPreference('glitcher',worst.checked);refreshGlitchView();};
  panel.querySelector('#adminToolClose')?.before(row);
  if(!row.isConnected)panel.append(row);
 }
@@ -225,18 +227,37 @@ export function installGlitchMode(config){
    holder.prepend(panel);
   }finally{injecting=false;}
  }
- if(holder)new MutationObserver(()=>{if(!injecting)queueMicrotask(()=>{attach();attachAdminToggle();});}).observe(holder,{childList:true});
+ if(holder)new MutationObserver(()=>{if(!injecting)queueMicrotask(()=>{attach();attachAdminToggle();attachMainAdminControls();});}).observe(holder,{childList:true});
  attachAdminToggle();
+ // Also show working controls directly in the main Settings screen for admins.
+ function attachMainAdminControls(){
+  if(!config.isAdmin?.()||!holder||!holder.querySelector('#bgmToggle'))return;
+  const section=holder.querySelector('#jihoGlitchSettings');
+  if(!section||section.querySelector('#mainAdminGlitcherToggle'))return;
+  const defaults=readAdminPrefs();
+  const controls=document.createElement('div');
+  controls.id='mainAdminGlitchControls';
+  controls.className='jiho-glitch-section';
+  controls.innerHTML='<h3>👑 관리자 글리치 바로 설정</h3><p class="jiho-glitch-info">관리자는 제리와 대국 중에도 글리치 보드·기물을 사용할 수 있어.</p><label for="mainAdminGlitchSetToggle">👾 글리치 보드 + 기물 ON / OFF</label><input type="checkbox" id="mainAdminGlitchSetToggle"><label for="mainAdminGlitcherToggle">🕳️ 글리처 ON / OFF</label><input type="checkbox" id="mainAdminGlitcherToggle"><p class="jiho-glitch-info">글리처의 최악 수 분석은 봇 대국 중에만 일시 정지돼.</p>';
+  const set=controls.querySelector('#mainAdminGlitchSetToggle');
+  const hint=controls.querySelector('#mainAdminGlitcherToggle');
+  set.checked=defaults.enabled;
+  hint.checked=defaults.glitcher;
+  set.onchange=()=>{setAdminGlitchPreference('enabled',set.checked);refreshGlitchView();};
+  hint.onchange=()=>{setAdminGlitchPreference('glitcher',hint.checked);refreshGlitchView();};
+  section.append(controls);
+ }
+ attachMainAdminControls();
  const refreshSettings=()=>{
   holder?.querySelector('#jihoGlitchSettings')?.remove();
-  attach();attachAdminToggle();refreshGlitchView();
+  attach();attachAdminToggle();attachMainAdminControls();refreshGlitchView();
 };
  window.addEventListener('jiho-glitch-changed',refreshSettings);
  window.addEventListener('jiho-account-change',refreshSettings);
  flashInterval=setInterval(()=>{
   if(!context)return;
   const state=activeGlitchState();
-  if(!state.enabled||!state.unlocked||context.isBattleActive())return;
+  if(!state.enabled||!state.unlocked)return;
   const cells=[...document.querySelectorAll('#board .square')].filter(cell=>cell.querySelector('.piece,.piece-image'));
   if(!cells.length)return;
   const square=cells[Math.floor(Math.random()*cells.length)];
