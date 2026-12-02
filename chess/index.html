@@ -70,7 +70,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .scenario-cta-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0;flex:1}
 .scenario-cta-copy strong{font-size:15px;letter-spacing:.1px}
 .scenario-cta-copy small{font-size:11px;font-weight:500;color:#c0f0da}
-.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}.analysis-extra{margin-top:12px;padding:12px;background:#102234;border:1px solid #39546b;border-radius:12px}.analysis-extra h3{margin:0 0 6px;font-size:14px}.analysis-extra p{font-size:12px;line-height:1.6;color:#bdcad8;margin:6px 0}.analysis-metadata{color:#90d7b7!important;font-variant-numeric:tabular-nums}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.promote button{font-size:24px}select{background:#253347;border:1px solid #42536a;color:#fff;border-radius:7px;padding:7px}footer{color:#8f9caf;font-size:11px;margin-top:15px;line-height:1.7}.error{color:#ffa69f}.move-warning{display:none;background:#4b1e29;border:1px solid #ed6571;color:#ffe0df;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.65}.move-warning.visible{display:block}.move-warning small{display:block;color:#ffc2be;font-weight:500;margin-top:3px}
+.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}.analysis-extra{margin-top:12px;padding:12px;background:#102234;border:1px solid #39546b;border-radius:12px}.analysis-extra h3{margin:0 0 6px;font-size:14px}.analysis-extra p{font-size:12px;line-height:1.6;color:#bdcad8;margin:6px 0}.analysis-metadata{color:#90d7b7!important;font-variant-numeric:tabular-nums}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote[hidden]{display:none!important}
+.promote{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;background:#071322db;padding:18px;margin:0}
+.promote-panel{width:min(95vw,390px);padding:22px 18px;border-radius:17px;background:#1a2c3c;border:2px solid #91d5b4;box-shadow:0 16px 60px #000a;text-align:center;color:#f6fffb}
+.promote-title{font-size:19px;font-weight:800;margin:0 0 5px}
+.promote-subtitle{font-size:13px;color:#badad0;margin:0 0 16px}
+.promote-choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.promote-choices button{font-size:36px;min-height:74px;background:#294b45;color:#fff;border:1px solid #6fbc9a;border-radius:11px;cursor:pointer}
+.promote-choices button span{display:block;font-size:11px;color:#d5f4df;margin-top:4px}
+.promote-cancel{margin-top:14px;padding:9px 13px;background:#243f52;border:1px solid #6685a0;border-radius:9px;color:#fff}select{background:#253347;border:1px solid #42536a;color:#fff;border-radius:7px;padding:7px}footer{color:#8f9caf;font-size:11px;margin-top:15px;line-height:1.7}.error{color:#ffa69f}.move-warning{display:none;background:#4b1e29;border:1px solid #ed6571;color:#ffe0df;padding:12px 14px;border-radius:10px;font-size:13px;font-weight:700;line-height:1.65}.move-warning.visible{display:block}.move-warning small{display:block;color:#ffc2be;font-weight:500;margin-top:3px}
 @media(max-width:760px){main{grid-template-columns:1fr}.piece{font-size:clamp(28px,9vw,53px)}.wrap{padding:12px 9px 40px}h1{font-size:18px}.panel{padding:14px}.status{font-size:10px}}
 .battle-quick-area{margin:0 0 16px}
 .battle-quick-open{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;width:100%;min-height:56px;border:2px solid #a8f3c7;border-radius:13px;background:linear-gradient(110deg,#176247,#26735e);color:#fff;font-weight:800;font-size:18px;text-align:left;padding:12px 16px;cursor:pointer;box-shadow:0 4px 14px #0004}
@@ -290,6 +298,7 @@ const openingLines = [
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=8,scores={};
 let settingsController=null;
 let battle=null;
+let promotionPending=null;
 let customFen=null;
 let standardDepth=8;
 const cache=new Map();
@@ -439,7 +448,7 @@ function draw(){
  }
 }
 function tap(sq){
- if(battle?.isLocked())return;
+ if(promotionPending||battle?.isLocked())return;
  const g=current();
  if(g.isGameOver())return;
  const p=g.get(sq);
@@ -451,13 +460,7 @@ function tap(sq){
  const options=g.moves({square:selected,verbose:true}).filter(m=>m.to===sq);
  if(options.length){
    if(options.some(m=>m.promotion)){
-     const el=$('promotion');el.hidden=false;el.replaceChildren();
-     for(const prom of ['q','r','b','n']){
-       const b=document.createElement('button');
-       b.textContent=glyph[g.turn()+prom];
-       b.onclick=()=>move(selected,sq,prom);
-       el.append(b);
-     }
+     openPromotion(selected,sq,g.turn());
    }else move(selected,sq);
    return;
  }
@@ -469,13 +472,46 @@ function tap(sq){
  $('message').textContent='⚠️ ILLEGAL MOVE — '+selected+' → '+sq+' 이동 불가! 말을 움직일 수 없는 칸이야.';
  draw();
 }
+function closePromotion(){
+ promotionPending=null;
+ const el=$('promotion');el.hidden=true;el.replaceChildren();
+}
+function openPromotion(from,to,color){
+ if(promotionPending||battle?.isLocked())return;
+ const choices=['q','r','b','n'],names={q:'퀸',r:'룩',b:'비숍',n:'나이트'};
+ promotionPending={from,to,color,fen:current().fen()};
+ const el=$('promotion');el.hidden=false;el.replaceChildren();
+ el.setAttribute('role','dialog');
+ el.setAttribute('aria-modal','true');
+ el.setAttribute('aria-label','폰 프로모션 기물 선택');
+ const panel=document.createElement('div');panel.className='promote-panel';
+ const h=document.createElement('p');h.className='promote-title';h.textContent='♟️ 폰 프로모션!';
+ const info=document.createElement('p');info.className='promote-subtitle';info.textContent='승격할 기물을 선택해 줘. ('+from+' → '+to+')';
+ const grid=document.createElement('div');grid.className='promote-choices';
+ for(const choice of choices){
+  const button=document.createElement('button');button.type='button';
+  button.setAttribute('aria-label',names[choice]+'으로 프로모션');
+  button.textContent=glyph[color+choice];
+  const label=document.createElement('span');label.textContent=names[choice];button.append(label);
+  button.onclick=()=>{
+   const pending=promotionPending;
+   if(!pending||current().fen()!==pending.fen){closePromotion();return;}
+   if(!move(pending.from,pending.to,choice,false))$('message').textContent='프로모션을 적용하지 못했어. 다시 시도해 줘.';
+  };
+  grid.append(button);
+ }
+ const cancel=document.createElement('button');cancel.type='button';cancel.className='promote-cancel';cancel.textContent='취소';
+ cancel.onclick=()=>{closePromotion();selected=null;draw();};
+ panel.append(h,info,grid,cancel);el.append(panel);
+ grid.querySelector('button')?.focus();
+}
 function move(from,to,promotion='q',byEngine=false){
  if(!byEngine&&battle?.isLocked())return false;
  const g=current();let m;
  try{m=g.move({from,to,promotion});}catch{$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 둘 수 없는 수야.';return false;}
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
- cursor=moves.length;selected=null;$('promotion').hidden=true;$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();return true;
+ cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();return true;
 }
 function applyAnalysisLevel(){
  const flags=getAdminTools();
@@ -574,7 +610,7 @@ function restoreGame(uciMoves){
   }
  }catch{return false;}
  moves=restored;cursor=moves.length;selected=null;scores={};
- $('promotion').hidden=true;$('message').textContent='';
+ closePromotion();$('message').textContent='';
  settingsController?.resetBack();draw();schedule();return true;
 }
 initAccount(()=>{});
@@ -620,7 +656,7 @@ battle=initBattle({
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
   customFen=null;moves=[];cursor=0;selected=null;scores={};flipped=color==='b';
-  $('promotion').hidden=true;$('message').textContent='';
+  closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
  onStop:()=>{selected=null;draw();startEngine();},
