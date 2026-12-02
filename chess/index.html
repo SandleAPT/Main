@@ -12,6 +12,14 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .chess-outer{display:flex;gap:8px;align-items:stretch}.bar{width:12px;overflow:hidden;border-radius:6px;display:flex;flex-direction:column;background:#eee}.bar>div:first-child{background:#27313e}.bar>div:last-child{background:#f1f5f3}
 .board{position:relative;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:100%;aspect-ratio:1;border:2px solid #53606c;border-radius:7px;overflow:hidden}.square{position:relative;border:0;border-radius:0;margin:0;padding:0;aspect-ratio:1;display:flex;align-items:center;justify-content:center;min-width:0}.light{background:#eee3c9}.dark{background:#85a394}.selected{box-shadow:inset 0 0 0 100px #f6e75c67}.piece{font-family:'Segoe UI Symbol','DejaVu Sans',serif;font-size:clamp(29px,5vw,61px);line-height:1;pointer-events:none;z-index:1}.pw{color:#fffefa;text-shadow:0 1px 2px #202b36,1px 0 #202b36,-1px 0 #202b36}.pb{color:#202733;text-shadow:0 1px 1px #e7e7de}.target{position:absolute;width:22%;height:22%;border-radius:50%;background:#30564e8f}.target.capture{width:87%;height:87%;background:none;border:5px solid #30564e99}.coord{font-size:10px;position:absolute;z-index:2;font-weight:700;color:#435146}.rank{left:3px;top:2px}.file{right:3px;bottom:1px}.dark .coord{color:#f5f6ec}
 .chess-bot-chooser[hidden],.battle-custom-rating[hidden]{display:none!important}
+.winter-event{background:linear-gradient(120deg,#192f4c,#1b3740);border:1px solid #79b9e1;border-radius:15px;padding:17px;margin:12px 0 20px}
+.winter-event h2{font-size:18px;margin:0 0 8px}
+.winter-event .winter-items{color:#d4e9f3;font-size:13px;line-height:1.9}
+.winter-event .buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.winter-event button{border:1px solid #82cde8;background:#264e67;color:#fff;border-radius:10px;padding:10px;font-size:13px;font-weight:750}
+.winter-event button:disabled{opacity:.42}
+.winter-event #winterMessage{color:#fff2a3;font-size:13px}
+.winter-event #winterCountdown{color:#b5d9e8;font-size:12px}
 .chess-bot-chooser{margin:13px 0;padding:12px;background:#223c39;border-radius:11px;border:1px solid #477869}
 .chess-bot-chooser label{display:block;font-size:13px;font-weight:700;margin-bottom:8px;color:#dcf7ed}
 .chess-bot-chooser select{display:block;width:100%;padding:11px;border:1px solid #76aa97;background:#122c2b;color:#fff;border-radius:9px}
@@ -74,6 +82,19 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 </head>
 <body><div class="wrap">
 <header><div><h1>♞ JIHO CHESS LAB</h1><p>Stockfish 19 실제 엔진 분석 · 아이폰 체스 챌린지</p></div><span class="status" id="status">엔진 연결 중…</span></header>
+<section class="winter-event" aria-label="12월 겨울간식 모먼트">
+  <h2>❄️ 2026년 12월 한정 · 겨울간식 모먼트</h2>
+  <p id="winterCountdown">2026년 12월 동안만 신규 대국과 제작이 가능해.</p>
+  <p id="winterProgress" class="winter-items">로그인 후 이벤트 진행 상황을 확인해 봐.</p>
+  <div class="buttons">
+    <button id="winterOpenBots" type="button">♟️ 한정 체스봇 도전</button>
+    <button id="winterMakeFire" type="button">🔥 나뭇가지 2개로 불 피우기</button>
+    <button id="winterGrillMeat" type="button">🥩 고기 굽기</button>
+    <button id="winterFeedCoach" type="button">🧑‍🏫 Coach에게 고기 주기</button>
+    <button id="winterMakeBun" type="button">🍞 팥 넣어 호빵 완성</button>
+  </div>
+  <p id="winterMessage" role="status" aria-live="polite"></p>
+</section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
 <div id="adminCoachAdvice" class="admin-coach-advice" hidden></div>
@@ -90,9 +111,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
       <button type="button" id="battleNormal" aria-pressed="true">🤖 일반 대국</button>
       <button type="button" id="battleCoach" aria-pressed="false">🎓 Coach · Elo 평가</button>
       <button type="button" id="battleBots" aria-pressed="false">🧑‍🚀 체스봇 9명</button>
+      <button type="button" id="battleWinter" aria-pressed="false">❄️ 12월 한정 봇</button>
     </div>
     <p id="battleModeLabel" class="coach-mode-label">일반 Stockfish 대국</p>
     <p id="coachOpponentNotice" class="coach-mode-label" hidden>평가 중에만 예상 상대 Elo가 표시돼. 완료한 대국 결과로 내 Elo가 갱신돼. 시작 Elo는 1250이야.</p>
+    <div id="winterBotChooser" class="chess-bot-chooser" hidden>
+      <label for="winterBotSelect">❄️ 겨울간식 모먼트 한정 봇 선택</label>
+      <select id="winterBotSelect" aria-label="이벤트 한정 체스봇 선택"></select>
+      <p id="winterBotInfo" class="coach-mode-label">한정 봇을 이기고 겨울 간식 재료를 모아 봐!</p>
+    </div>
     <div id="chessBotChooser" class="chess-bot-chooser" hidden>
       <label for="chessBotSelect">🧑‍🚀 대결할 체스봇 고르기</label>
       <select id="chessBotSelect" aria-label="체스봇 선택"></select>
@@ -143,6 +170,7 @@ try {
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
 import { CHESS_BOTS } from './chess-bots.js';
+import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, winterCraft } from './winter-event.js';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
@@ -574,6 +602,8 @@ battle=initBattle({
  getPlyCount:()=>cursor,
  getAssessmentElo:getAssessmentOpponentElo,
  bots:CHESS_BOTS,
+ eventBots:WINTER_EVENT.bots,
+ isEventOpen:winterEventOpen,
  hasPremium,
  canUseStockfish:hasStockfish,
  onNeedPurchase:()=>openAccount(member()?'purchases':'login'),
@@ -593,6 +623,15 @@ battle=initBattle({
  },
  onStop:()=>{selected=null;draw();startEngine();},
  onFinished:recordFinishedBattle,
+ onEventGameFinished:data=>{
+   const id=member()?.id;
+   const response=recordWinterBotWin(id,data);
+   if(response.ok){
+     $('message').textContent=response.message;
+     $('winterMessage').textContent=response.message;
+   }
+   renderWinterEvent();
+ },
  onRegularDefeat:result=>{
    const update=recordRegularBotDefeat(result);
    if(update)$('message').textContent='🤖 봇에게 졌어. 내 Elo '+update.before+' → '+update.after+' ('+(update.after-update.before)+')';
@@ -607,6 +646,36 @@ battle=initBattle({
  showMessage:text=>{$('message').textContent=text;}
 });
 $('battleQuickOpen').onclick=()=>battle.showDialog(true);
+function renderWinterEvent(){
+ const currentMember=member(),id=currentMember?.id;
+ const p=getWinterProgress(id),open=winterEventOpen();
+ const progress=$('winterProgress'),countdown=$('winterCountdown');
+ countdown.textContent=open?'⛄ 이벤트 진행 중 · 2026년 12월 31일 종료':'📅 2026년 12월 한정 이벤트 · 현재 신규 참여 종료';
+ progress.textContent=!id?'🔒 로그인한 뒤 이벤트를 시작할 수 있어.':p.completed
+  ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')
+  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':'대기')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개';
+ for(const [key,allowed] of [
+  ['winterOpenBots',!!id&&open&&!p.completed],
+  ['winterMakeFire',!!id&&open&&!p.completed&&!p.fire&&p.sticks>=2],
+  ['winterGrillMeat',!!id&&open&&!p.completed&&p.fire&&p.meat>0],
+  ['winterFeedCoach',!!id&&open&&!p.completed&&p.grilled>0&&!p.coachFed],
+  ['winterMakeBun',!!id&&open&&!p.completed&&p.coachFed&&p.bread>0&&p.redBean>0]
+ ])$(key).disabled=!allowed;
+}
+$('winterOpenBots').onclick=()=>{
+ if(!member()){openAccount('signup');return;}
+ battle.showDialog(true,'winter');
+};
+for(const [button,action] of [['winterMakeFire','fire'],['winterGrillMeat','grill'],['winterFeedCoach','coach'],['winterMakeBun','bun']]){
+ $(button).onclick=()=>{
+  const response=winterCraft(member()?.id,action);
+  $('winterMessage').textContent=response.message;
+  renderWinterEvent();
+ };
+}
+window.addEventListener('jiho-winter-event-updated',renderWinterEvent);
+window.addEventListener('jiho-account-change',renderWinterEvent);
+renderWinterEvent();
 connectAppearanceToSettings();
 setupAdminTools({
  onChange:()=>{applyAnalysisLevel();draw();},
