@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -14,6 +14,11 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   const closeButton = document.getElementById('battleClose');
   const coachBtn = document.getElementById('battleCoach');
   const regularBtn = document.getElementById('battleNormal');
+  const botsBtn=document.getElementById('battleBots');
+  const botChooser=document.getElementById('chessBotChooser');
+  const botInput=document.getElementById('chessBotSelect');
+  const botInfo=document.getElementById('chessBotInfo');
+  const customRating=document.getElementById('battleCustomRating');
   const modeLabel = document.getElementById('battleModeLabel');
   const coachNotice = document.getElementById('coachOpponentNotice');
   const boardCoachLabel = document.getElementById('coachBoardOpponent');
@@ -31,34 +36,61 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let startupTimer = null;
   let practiceFallback = false;
   let assessmentMode = false;
+  let botMode = false;
+  let selectedBot = bots[0] || null;
+  let activeBot = null;
   let assessmentOpponent = null;
+  for(const bot of bots){
+    if(!botInput)break;
+    const option=document.createElement('option');
+    option.value=bot.id;
+    option.textContent=bot.icon+' '+bot.name+' · '+(bot.elo===null?'??? Elo · Premium':bot.elo+' Elo');
+    botInput.append(option);
+  }
 
   function label(value) { status.textContent = value; }
   function rating() { return targetRating; }
   function ratingSet(value) {
     const number = Number(value);
-    const clamped = Math.max(250, Math.min(2950, Number.isFinite(number) ? number : 1200));
+    const clamped = Math.max(250, Math.min(botMode ? 3000 : 2950, Number.isFinite(number) ? number : 1200));
     // Slider uses 50-point steps; numeric input may accept any integer rating.
     targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
     ratingNumber.value = String(Math.round(clamped));
     ratingText.textContent = Math.round(clamped) + ' Elo';
   }
-  function chooseMode(coach){
+  function currentBot(){return botMode?selectedBot:null;}
+  function updateBotInfo(){
+    if(!botInfo||!selectedBot)return;
+    botInfo.textContent=selectedBot.premium
+      ?'💎 Premium 전용 비밀 보스 · 레이팅 ??? · 제한 없는 Stockfish 19 Lite로 도전해!'
+      :selectedBot.elo>=3000
+        ?'🤖 3000 Elo 목표 · 엔진 제한을 해제한 강력한 봇이야. 실제 측정 Elo는 아니야.'
+        :'🎯 목표 난이도 '+selectedBot.elo+' Elo · Stockfish 기반 게임 봇이야.';
+    if(selectedBot.premium&&!hasPremium())botInfo.textContent+=' 🔒 구매목록에서 In Premium을 해금해 줘.';
+  }
+  function chooseMode(coach,botsMode=false){
     if(active)return;
     assessmentMode=!!coach;
+    botMode=!!botsMode;
+    if(botMode&&selectedBot&&!selectedBot.premium)ratingSet(selectedBot.elo);
     if(assessmentMode){
       ratingSet(getAssessmentElo());
       ratingInput.disabled=true;
       ratingNumber.disabled=true;
     }else{
-      ratingInput.disabled=false;
-      ratingNumber.disabled=false;
+      ratingInput.disabled=botMode;
+      ratingNumber.disabled=botMode;
     }
+    if(botChooser)botChooser.hidden=!botMode;
+    if(customRating)customRating.hidden=botMode;
+    if(botInput&&selectedBot)botInput.value=selectedBot.id;
+    if(botMode)updateBotInfo();
     if(coachNotice)coachNotice.hidden=!assessmentMode;
-    if(modeLabel)modeLabel.textContent=assessmentMode?'Coach · Elo 평가':'일반 Stockfish 대국';
+    if(modeLabel)modeLabel.textContent=assessmentMode?'Coach · Elo 평가':botMode?'체스봇 챌린지':'일반 Stockfish 대국';
     if(coachBtn)coachBtn.setAttribute('aria-pressed',String(assessmentMode));
-    if(regularBtn)regularBtn.setAttribute('aria-pressed',String(!assessmentMode));
+    if(regularBtn)regularBtn.setAttribute('aria-pressed',String(!assessmentMode&&!botMode));
+    if(botsBtn)botsBtn.setAttribute('aria-pressed',String(botMode));
     updateAssessmentBadge();
   }
   function updateAssessmentBadge(){
@@ -86,13 +118,14 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     stopButton.disabled = !active;
     colorInput.disabled = active;
     ratingInput.disabled = active;
-    ratingNumber.disabled = active || assessmentMode;
-    if(!active)ratingInput.disabled=assessmentMode;
+    ratingNumber.disabled = active || assessmentMode || botMode;
+    if(!active)ratingInput.disabled=assessmentMode || botMode;
+    if(botInput)botInput.disabled=active;
     updateAssessmentBadge();
   }
   function getChosenMove(engineMove) {
     const elo = rating();
-    if(elo >= 1320) return engineMove;
+    if(activeBot?.premium||elo>=1320) return engineMove;
     // Stockfish's native UCI_Elo does not support the 250–1319 range.
     // Simulate those weaker opponents with occasional random *legal* moves.
     const randomChance = 0.78 * (1320 - elo) / (1320 - 250);
@@ -113,7 +146,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       else if(result!=='draw'&&result!==player)onRegularDefeat?.(data);
     }
     refresh();
-    label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
+    label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':activeBot?activeBot.name+' 승리 · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
     return true;
   }
   function fallbackToPracticeBot(reason) {
@@ -148,12 +181,18 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!fen) return;
     thinking = true;
     requestedFen = fen;
-    label('🤖 Stockfish가 생각 중… (' + rating() + ' Elo 목표)');
+    label(activeBot?'🤖 '+activeBot.name+' 생각 중…':'🤖 Stockfish가 생각 중… (' + rating() + ' Elo 목표)');
     worker.postMessage('position fen ' + fen);
-    worker.postMessage('go movetime ' + (rating() < 1320 ? 350 : 650));
+    worker.postMessage('go movetime ' + (activeBot?.premium ? 1700 : rating() >= 3000 ? 1200 : rating() < 1320 ? 350 : 650));
   }
   function start() {
     if(active)return;
+    if(botMode&&selectedBot?.premium&&!hasPremium()){
+      label('💎 이 체스봇은 In Premium 전용이야.');
+      showDialog(false);
+      onNeedPurchase?.();
+      return;
+    }
     if(!canUseStockfish()){
       label('🔒 구매목록에서 Stockfish를 먼저 해금해야 해.');
       showDialog(false);
@@ -172,10 +211,12 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     resultRecorded = false;
     player = colorInput.value;
     if(assessmentMode)ratingSet(getAssessmentElo());
+    activeBot=currentBot();
+    if(activeBot)ratingSet(activeBot.elo===null?3000:activeBot.elo);
     const elo = rating();
     assessmentOpponent=elo;
     onStart(player);
-    label((assessmentMode?'🎯 Coach 평가 · ':'🤖 ')+elo+' Elo 상대 준비 중…');
+    label(activeBot?'🤖 '+activeBot.name+' 상대 준비 중…':(assessmentMode?'🎯 Coach 평가 · ':'🤖 ')+elo+' Elo 상대 준비 중…');
     refresh();
     showDialog(false);
     const id = ++generation;
@@ -197,8 +238,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
             return;
           }
           if(line.startsWith('uciok')) {
-            worker.postMessage('setoption name UCI_LimitStrength value true');
-            worker.postMessage('setoption name UCI_Elo value ' + Math.max(1320, elo));
+            const unrestricted=!!activeBot&&(activeBot.premium||activeBot.elo>=3000);
+            worker.postMessage('setoption name UCI_LimitStrength value '+(!unrestricted));
+            if(!unrestricted)worker.postMessage('setoption name UCI_Elo value ' + Math.max(1320, elo));
             worker.postMessage('isready');
           }
           if(line.startsWith('readyok')) {if(startupTimer)clearTimeout(startupTimer);startupTimer=null;ready = true;tryPlay();}
@@ -240,6 +282,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     onStop?.();
     label(official?'🏳️ 기권 · 패배로 기록됐어.':'🏳️ 기권 · 대국을 종료했어. (평가 기록 없음)');
     assessmentOpponent=null;
+    activeBot=null;
     assessmentMode=false;
     chooseMode(false);
     showDialog(false);
@@ -252,6 +295,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     label('자유 대국 · 엔진 대결 종료');
     if(wasActive) onStop?.();
     assessmentOpponent=null;
+    activeBot=null;
     assessmentMode=false;
     chooseMode(false);
     showDialog(false);
@@ -262,6 +306,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   openButton.onclick = () => showDialog(true);
   if(coachBtn)coachBtn.onclick=()=>chooseMode(true);
   if(regularBtn)regularBtn.onclick=()=>chooseMode(false);
+  if(botsBtn)botsBtn.onclick=()=>chooseMode(false,true);
+  if(botInput)botInput.onchange=()=>{
+    if(active)return;
+    selectedBot=bots.find(bot=>bot.id===botInput.value)||bots[0]||null;
+    if(selectedBot&&!selectedBot.premium)ratingSet(selectedBot.elo);
+    updateBotInfo();
+  };
   closeButton.onclick = () => showDialog(false);
   dialog.addEventListener('click',e => {if(e.target === dialog)showDialog(false);});
   dialog.addEventListener('keydown',e => {if(e.key === 'Escape')showDialog(false);});
