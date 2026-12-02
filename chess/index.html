@@ -123,7 +123,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
       <button type="button" id="battleWinter" aria-pressed="false">❄️ 12월 한정 봇</button>
     </div>
     <p id="battleModeLabel" class="coach-mode-label">일반 Stockfish 대국</p>
-    <p id="coachOpponentNotice" class="coach-mode-label" hidden>평가 중에만 예상 상대 Elo가 표시돼. 완료한 대국 결과로 내 Elo가 갱신돼. 시작 Elo는 1250이야.</p>
+    <p id="coachOpponentNotice" class="coach-mode-label" hidden>Coach 대국에서 내 수를 3번 둘 때마다 기물 손익을 참고한 잠정 Elo를 표시해. 실제 Elo 기록은 대국 종료 후 결과로 갱신돼. 시작 Elo는 1250이야.</p>
     <div id="winterBotChooser" class="chess-bot-chooser" hidden>
       <label for="winterBotSelect">❄️ 겨울간식 모먼트 한정 봇 선택</label>
       <select id="winterBotSelect" aria-label="이벤트 한정 체스봇 선택"></select>
@@ -183,7 +183,7 @@ import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, w
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
-import { getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
+import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasStockfish, openAccount, isAdmin as accountIsAdmin } from './account.js';
@@ -637,6 +637,19 @@ battle=initBattle({
    }
  },
  getPlyCount:()=>cursor,
+ getCoachCheckpoint:player=>{
+  const values={p:1,n:3,b:3,r:5,q:9,k:0};
+  let materialAdvantage=0;
+  for(const rank of current().board())for(const piece of rank){
+   if(!piece)continue;
+   materialAdvantage+=(piece.color===player?1:-1)*(values[piece.type]||0);
+  }
+  return {
+   playerMoves:moves.slice(0,cursor).filter(m=>m.color===player).length,
+   materialAdvantage,
+   baseElo:getEloRecord().elo
+  };
+ },
  getAssessmentElo:getAssessmentOpponentElo,
  bots:CHESS_BOTS,
  eventBots:WINTER_EVENT.bots,
