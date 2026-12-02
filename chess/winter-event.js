@@ -8,7 +8,7 @@ export const WINTER_EVENT={
   {id:'angry-piga',name:'앵그리 피가',icon:'🥩',elo:900,reward:'고기'},
   {id:'pigarina',name:'피가리나',icon:'🍞',elo:1200,reward:'빵'},
   {id:'red-rover',name:'레드로버',icon:'🫘',elo:1500,reward:'팥'},
-  {id:'winter-coach',name:'12월의 Coach',icon:'🧑‍🏫',elo:1250,reward:'Coach 승리',coupon:'Event.com12'}
+  {id:'winter-coach',name:'12월의 Coach',icon:'🧑‍🏫',elo:1250,reward:'Coach 승리',coupon:'Event.com12_2026'}
  ])
 };
 const PREFIX='jiho-winter-event-v1:';
@@ -32,7 +32,7 @@ function persist(id,state){
 export const getWinterProgress=id=>stored(id);
 export function redeemWinterCoachCoupon(id,code){
  if(!id)return {ok:false,message:'로그인 후 쿠폰을 사용해 줘.'};
- if(code!=='Event.com12')return {ok:false,message:'유효하지 않은 쿠폰이야.'};
+ if(code!=='Event.com12_2026')return {ok:false,message:'유효하지 않은 쿠폰이야.'};
  if(!winterEventOpen())return {ok:false,message:'이 쿠폰은 2026년 12월에만 사용할 수 있어.'};
  const state=stored(id);
  if(state.coachUnlocked)return {ok:false,message:'12월의 Coach가 이미 등장했어!'};
@@ -41,7 +41,6 @@ export function redeemWinterCoachCoupon(id,code){
  return {ok:true,message:'🎟️ 12월의 Coach 등장! 한정 봇 메뉴에서 대결할 수 있어.'};
 }
 export function winterEventOpen(date=new Date()){
- const seoul=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
  // Locale may return YYYY-MM-DD; calculate from numeric parts in case it differs.
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).formatToParts(date);
  const year=parts.find(x=>x.type==='year')?.value,month=parts.find(x=>x.type==='month')?.value;
@@ -53,9 +52,8 @@ export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false
  const bot=WINTER_EVENT.bots.find(x=>x.id===botId);
  if(!bot)return {ok:false,message:'한정 체스봇이 아니야.'};
  const state=stored(id);
- if(botId==='winter-coach'&&!state.coachUnlocked)return {ok:false,message:'먼저 Event.com12 쿠폰으로 12월의 Coach를 등장시켜야 해.'};
+ if(botId==='winter-coach'&&!state.coachUnlocked)return {ok:false,message:'먼저 Event.com12_2026 쿠폰으로 12월의 Coach를 등장시켜야 해.'};
  if(state.gameIds.includes(gameId))return {ok:false,message:'이미 기록한 대국이야.'};
- const before=JSON.stringify(state);
  state.gameIds.push(gameId);state.gameIds=state.gameIds.slice(-180);
  if(botId==='green-drot')state.sticks=Math.min(99,state.sticks+1);
  if(botId==='angry-piga')state.meat=Math.min(99,state.meat+1);
@@ -78,7 +76,7 @@ export function winterCraft(id,action){
   state.meat--;state.grilled++;
  }else if(action==='coach'){
   if(!state.grilled)return {ok:false,message:'먼저 고기를 불에 구워 줘.'};
-  if(!state.coachWon)return {ok:false,message:'Event.com12 쿠폰으로 12월의 Coach를 불러내고 대국에서 이겨야 고기를 전달할 수 있어.'};
+  if(!state.coachWon)return {ok:false,message:'Event.com12_2026 쿠폰으로 12월의 Coach를 불러내고 대국에서 이겨야 고기를 전달할 수 있어.'};
   if(state.coachFed)return {ok:false,message:'Coach에게 이미 고기를 줬어.'};
   state.grilled--;state.coachFed=true;
  }else if(action==='bun'){
