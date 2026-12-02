@@ -7,18 +7,19 @@ export const WINTER_EVENT={
   {id:'green-drot',name:'그린 드롯',icon:'🌲',elo:400,reward:'나뭇가지'},
   {id:'angry-piga',name:'앵그리 피가',icon:'🥩',elo:900,reward:'고기'},
   {id:'pigarina',name:'피가리나',icon:'🍞',elo:1200,reward:'빵'},
-  {id:'red-rover',name:'레드로버',icon:'🫘',elo:1500,reward:'팥'}
+  {id:'red-rover',name:'레드로버',icon:'🫘',elo:1500,reward:'팥'},
+  {id:'winter-coach',name:'12월의 Coach',icon:'🧑‍🏫',elo:1250,reward:'Coach 승리',coupon:'Event.com12'}
  ])
 };
 const PREFIX='jiho-winter-event-v1:';
-const blank=()=>({sticks:0,fire:false,meat:0,grilled:0,coachFed:false,bread:0,redBean:0,completed:false,completedAt:null,gameIds:[]});
+const blank=()=>({sticks:0,fire:false,meat:0,grilled:0,coachUnlocked:false,coachWon:false,coachFed:false,bread:0,redBean:0,completed:false,completedAt:null,gameIds:[]});
 const stored=id=>{
  const data=blank();if(!id)return data;
  try{
   const raw=JSON.parse(localStorage.getItem(PREFIX+id)||'null');
   if(!raw||typeof raw!=='object')return data;
   for(const k of ['sticks','meat','grilled','bread','redBean'])data[k]=Math.max(0,Math.min(99,Math.floor(Number(raw[k])||0)));
-  for(const k of ['fire','coachFed','completed'])data[k]=raw[k]===true;
+  for(const k of ['fire','coachUnlocked','coachWon','coachFed','completed'])data[k]=raw[k]===true;
   data.completedAt=typeof raw.completedAt==='string'?raw.completedAt:null;
   data.gameIds=Array.isArray(raw.gameIds)?raw.gameIds.filter(v=>/^battle-[0-9a-f]{32}$/.test(v)).slice(-180):[];
   return data;
@@ -29,6 +30,16 @@ function persist(id,state){
  try{localStorage.setItem(PREFIX+id,JSON.stringify(state));window.dispatchEvent(new Event('jiho-winter-event-updated'));return true;}catch{return false;}
 }
 export const getWinterProgress=id=>stored(id);
+export function redeemWinterCoachCoupon(id,code){
+ if(!id)return {ok:false,message:'로그인 후 쿠폰을 사용해 줘.'};
+ if(code!=='Event.com12')return {ok:false,message:'유효하지 않은 쿠폰이야.'};
+ if(!winterEventOpen())return {ok:false,message:'이 쿠폰은 2026년 12월에만 사용할 수 있어.'};
+ const state=stored(id);
+ if(state.coachUnlocked)return {ok:false,message:'12월의 Coach가 이미 등장했어!'};
+ state.coachUnlocked=true;
+ if(!persist(id,state))return {ok:false,message:'쿠폰 저장에 실패했어.'};
+ return {ok:true,message:'🎟️ 12월의 Coach 등장! 한정 봇 메뉴에서 대결할 수 있어.'};
+}
 export function winterEventOpen(date=new Date()){
  const seoul=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);
  // Locale may return YYYY-MM-DD; calculate from numeric parts in case it differs.
@@ -42,6 +53,7 @@ export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false
  const bot=WINTER_EVENT.bots.find(x=>x.id===botId);
  if(!bot)return {ok:false,message:'한정 체스봇이 아니야.'};
  const state=stored(id);
+ if(botId==='winter-coach'&&!state.coachUnlocked)return {ok:false,message:'먼저 Event.com12 쿠폰으로 12월의 Coach를 등장시켜야 해.'};
  if(state.gameIds.includes(gameId))return {ok:false,message:'이미 기록한 대국이야.'};
  const before=JSON.stringify(state);
  state.gameIds.push(gameId);state.gameIds=state.gameIds.slice(-180);
@@ -49,8 +61,9 @@ export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false
  if(botId==='angry-piga')state.meat=Math.min(99,state.meat+1);
  if(botId==='pigarina')state.bread=Math.min(99,state.bread+1);
  if(botId==='red-rover')state.redBean=Math.min(99,state.redBean+1);
+ if(botId==='winter-coach')state.coachWon=true;
  if(!persist(id,state))return {ok:false,message:'보상 저장에 실패했어.'};
- return {ok:true,message:bot.icon+' '+bot.name+' 승리! '+bot.reward+' 1개 획득!',state};
+ return {ok:true,message:botId==='winter-coach'?'🧑‍🏫 12월의 Coach를 이겼어! 이제 구운 고기를 전달할 수 있어.':bot.icon+' '+bot.name+' 승리! '+bot.reward+' 1개 획득!',state};
 }
 export function winterCraft(id,action){
  if(!id||!winterEventOpen())return {ok:false,message:'2026년 12월에만 이벤트를 진행할 수 있어.'};
@@ -65,6 +78,7 @@ export function winterCraft(id,action){
   state.meat--;state.grilled++;
  }else if(action==='coach'){
   if(!state.grilled)return {ok:false,message:'먼저 고기를 불에 구워 줘.'};
+  if(!state.coachWon)return {ok:false,message:'Event.com12 쿠폰으로 12월의 Coach를 불러내고 대국에서 이겨야 고기를 전달할 수 있어.'};
   if(state.coachFed)return {ok:false,message:'Coach에게 이미 고기를 줬어.'};
   state.grilled--;state.coachFed=true;
  }else if(action==='bun'){
