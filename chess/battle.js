@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -46,6 +46,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let selectedBot = bots[0] || null;
   let activeBot = null;
   let assessmentOpponent = null;
+  let lastCoachCheckpoint = 0;
+  let coachCheckpointText = '';
   function refreshEventChoices(){
     if(!eventInput)return;
     const current=eventInput.value;
@@ -131,7 +133,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function updateAssessmentBadge(){
     if(!boardCoachLabel)return;
     boardCoachLabel.hidden=!active||!assessmentMode;
-    if(!boardCoachLabel.hidden)boardCoachLabel.textContent='🎯 평가 상대 예상 Elo '+assessmentOpponent;
+    if(!boardCoachLabel.hidden){
+      boardCoachLabel.textContent='🎯 평가 상대 목표 '+assessmentOpponent+' Elo'
+        +' · '+(coachCheckpointText||'내 수 3번마다 중간 Elo 확인');
+    }
   }
   function showDialog(open,initialMode) {
     if(open&&!active&&initialMode==='winter')chooseMode(false,false,true);
@@ -257,6 +262,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     resultRecorded = false;
     player = colorInput.value;
     if(assessmentMode)ratingSet(getAssessmentElo());
+    lastCoachCheckpoint=0;coachCheckpointText='';
     activeBot=currentBot();
     if(activeBot)ratingSet(activeBot.elo);
     const elo = rating();
@@ -328,6 +334,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     onStop?.();
     label(official?'🏳️ 기권 · 패배로 기록됐어.':'🏳️ 기권 · 대국을 종료했어. (평가 기록 없음)');
     assessmentOpponent=null;
+    lastCoachCheckpoint=0;coachCheckpointText='';
     activeBot=null;
     assessmentMode=false;
     chooseMode(false);
@@ -341,12 +348,26 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     label('자유 대국 · 엔진 대결 종료');
     if(wasActive) onStop?.();
     assessmentOpponent=null;
+    lastCoachCheckpoint=0;coachCheckpointText='';
     activeBot=null;
     assessmentMode=false;
     chooseMode(false);
     showDialog(false);
   }
-  function afterMove() {if(active){if(!checkFinish())tryPlay();}}
+  function updateCoachCheckpoint(){
+    if(!active||!assessmentMode||resultRecorded||practiceFallback)return;
+    const snapshot=getCoachCheckpoint?.(player);
+    if(!snapshot||!Number.isFinite(snapshot.playerMoves))return;
+    const count=Math.floor(snapshot.playerMoves);
+    if(count<3||count%3!==0||count<=lastCoachCheckpoint)return;
+    lastCoachCheckpoint=count;
+    // Material-only, provisional game estimate; not the persisted Elo rating.
+    const advantage=Number(snapshot.materialAdvantage)||0;
+    const estimate=Math.max(100,Math.min(3500,Math.round(Number(snapshot.baseElo||1250)+Math.max(-60,Math.min(60,advantage*8)))));
+    coachCheckpointText='내 '+count+'수째 · 잠정 Elo '+estimate+' (기물 손익 참고)';
+    updateAssessmentBadge();
+  }
+  function afterMove() {if(active){if(!checkFinish()){updateCoachCheckpoint();tryPlay();}}}
   function isLocked() {return active && (thinking || !ready || getTurn() !== player);}
   function isActive() {return active;}
   openButton.onclick = () => showDialog(true);
