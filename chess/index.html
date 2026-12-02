@@ -90,10 +90,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
     <button id="winterOpenBots" type="button">♟️ 한정 체스봇 도전</button>
     <button id="winterMakeFire" type="button">🔥 나뭇가지 2개로 불 피우기</button>
     <button id="winterGrillMeat" type="button">🥩 고기 굽기</button>
-    <button id="winterFeedCoach" type="button">🧑‍🏫 Coach에게 고기 주기</button>
+    <button id="winterFeedCoach" type="button">🧑‍🏫 Coach 승리 후 고기 주기</button>
     <button id="winterMakeBun" type="button">🍞 팥 넣어 호빵 완성</button>
   </div>
   <p id="winterMessage" role="status" aria-live="polite"></p>
+  <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
@@ -604,6 +605,7 @@ battle=initBattle({
  bots:CHESS_BOTS,
  eventBots:WINTER_EVENT.bots,
  isEventOpen:winterEventOpen,
+ canChallengeEventBot:botId=>botId!=='winter-coach'||!!getWinterProgress(member()?.id).coachUnlocked,
  hasPremium,
  canUseStockfish:hasStockfish,
  onNeedPurchase:()=>openAccount(member()?'purchases':'login'),
@@ -653,12 +655,12 @@ function renderWinterEvent(){
  countdown.textContent=open?'⛄ 이벤트 진행 중 · 2026년 12월 31일 종료':'📅 2026년 12월 한정 이벤트 · 현재 신규 참여 종료';
  progress.textContent=!id?'🔒 로그인한 뒤 이벤트를 시작할 수 있어.':p.completed
   ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')
-  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':'대기')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개';
+  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':p.coachWon?'승리 · 전달 대기':p.coachUnlocked?'등장 · 대국 대기':'쿠폰 잠금')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개';
  for(const [key,allowed] of [
   ['winterOpenBots',!!id&&open&&!p.completed],
   ['winterMakeFire',!!id&&open&&!p.completed&&!p.fire&&p.sticks>=2],
   ['winterGrillMeat',!!id&&open&&!p.completed&&p.fire&&p.meat>0],
-  ['winterFeedCoach',!!id&&open&&!p.completed&&p.grilled>0&&!p.coachFed],
+  ['winterFeedCoach',!!id&&open&&!p.completed&&p.grilled>0&&p.coachWon&&!p.coachFed],
   ['winterMakeBun',!!id&&open&&!p.completed&&p.coachFed&&p.bread>0&&p.redBean>0]
  ])$(key).disabled=!allowed;
 }
