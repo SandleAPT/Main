@@ -77,6 +77,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
 <div id="adminCoachAdvice" class="admin-coach-advice" hidden></div>
+<div id="jihoGlitcherResult" class="jiho-glitch-info" role="status" aria-live="polite"></div>
 <div class="battle-box" id="battleControls">
   <button type="button" id="battleOpen" class="battle-launch">♟️ 체스 대국 <span aria-hidden="true">›</span></button>
   <div id="battleStatus" class="battle-message" role="status">자유 대국 · 엔진 대결 대기</div><div id="coachBoardOpponent" class="coach-opponent" hidden></div>
@@ -142,6 +143,7 @@ try {
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
 import { CHESS_BOTS } from './chess-bots.js';
+import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
 import { getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
@@ -382,6 +384,7 @@ function draw(){
  b.onclick=()=>tap(sq);board.append(b);
  });
  renderBestMoveArrow(board,g);
+ refreshGlitchView();
  $('turn').textContent=g.isCheckmate()?'체크메이트! '+(g.turn()==='w'?'흑':'백')+' 승리':g.isDraw()?'무승부':(g.turn()==='w'?'백':'흑')+' 차례'+(g.isCheck()?' · 체크!':'');
  $('back').disabled=(cursor===0&&!accountIsAdmin())||!!battle?.isActive();$('next').disabled=cursor===moves.length||!!battle?.isActive();
  $('opening').textContent=cursor?openingAt(cursor):'시작 포지션';
@@ -561,6 +564,13 @@ battle=initBattle({
  getFen:()=>current().fen(),
  getTurn:()=>current().turn(),
  getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):current().isDraw()?'draw':null,
+ isCheckmate:()=>current().isCheckmate(),
+ onBossCheckmate:result=>{
+   const id=member()?.id;
+   if(unlockGlitchByMate(id,result.gameId)){
+     $('message').textContent='🏆 3995 Elo 이로메리스 제리 체크메이트! 👾 글리치 모드 해금! 설정에서 켜고 GodMyGL 쿠폰을 사용해 봐.';
+   }
+ },
  getPlyCount:()=>cursor,
  getAssessmentElo:getAssessmentOpponentElo,
  bots:CHESS_BOTS,
@@ -612,5 +622,6 @@ window.addEventListener('jiho-appearance-changed',draw);
 applyAppearance();draw();startEngine();
 installLanguageUI(member);
 installCouponControls();
+installGlitchMode({getMember:member,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
 </script>
 </body></html>
