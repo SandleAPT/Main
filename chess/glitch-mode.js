@@ -2,6 +2,21 @@
 // worst-move candidate. Never changes real chess moves, Elo or achievements.
 const PREFIX='jiho-glitch-v1:';
 const empty=()=>({unlocked:false,pack:false,enabled:false,glitcher:false,bossGameIds:[]});
+const ADMIN_PREFS='jiho-glitch-admin-options-v1';
+function readAdminPrefs(){
+ try{const raw=JSON.parse(localStorage.getItem(ADMIN_PREFS)||'null');return {enabled:raw?.enabled!==false,glitcher:raw?.glitcher===true};}
+ catch{return {enabled:true,glitcher:false};}
+}
+export function adminGlitchState(){return {unlocked:true,pack:true,...readAdminPrefs(),bossGameIds:[],adminPreview:true};}
+export function setAdminGlitchPreference(part,value){
+ if(!context?.isAdmin?.()||!['enabled','glitcher'].includes(part))return false;
+ const data=readAdminPrefs();data[part]=!!value;
+ try{localStorage.setItem(ADMIN_PREFS,JSON.stringify(data));window.dispatchEvent(new Event('jiho-glitch-changed'));return true;}
+ catch{return false;}
+}
+function activeGlitchState(){
+ return context?.isAdmin?.()?adminGlitchState():glitchState(context?.getMember()?.id);
+}
 export function glitchState(id){
  if(!id)return empty();
  try{
@@ -66,7 +81,7 @@ function resetAnalysis(){
 }
 function markBoard(board){
  if(!board)return;
- const id=context?.getMember()?.id,state=glitchState(id);
+ const state=activeGlitchState();
  const active=state.unlocked&&state.enabled&&!context?.isBattleActive();
  document.body.classList.toggle('jiho-glitch-pack',active&&state.pack);
  const now=Date.now();
@@ -80,7 +95,7 @@ function markBoard(board){
 }
 function startWorst(fen){
  if(!context||context.isBattleActive())return;
- const state=glitchState(context.getMember()?.id);
+ const state=activeGlitchState();
  if(!state.unlocked||!state.enabled||!state.pack||!state.glitcher)return;
  const cachedHit=cached.get(fen);
  if(cachedHit){worstMove=cachedHit.move;worstLabel=cachedHit.label;markBoard(document.getElementById('board'));return;}
@@ -142,7 +157,7 @@ export function refreshGlitchView(){
  const board=document.getElementById('board');
  markBoard(board);
  if(!board)return;
- const state=glitchState(context.getMember()?.id);
+ const state=activeGlitchState();
  const active=state.unlocked&&state.enabled&&state.pack&&state.glitcher&&!context.isBattleActive();
  const fen=context.getFen();
  if(!active){if(worker||startTimer!==null)resetAnalysis();return;}
@@ -155,29 +170,47 @@ export function installGlitchMode(config){
  const style=document.createElement('style');style.id='jiho-glitch-style';style.textContent=css;document.head.append(style);
  const holder=document.getElementById('settingsBody');
  let injecting=false;
+ function attachAdminToggle(){
+  const panel=document.getElementById('adminToolsPanel');
+  if(!panel||!config.isAdmin?.()||panel.querySelector('#adminGlitcherToggle'))return;
+  const row=document.createElement('div');row.className='jiho-glitch-section';row.id='adminGlitchOptions';
+  const header=document.createElement('h3');header.textContent='👾 관리자 GLITCH 세트';row.append(header);
+  const description=document.createElement('p');description.className='jiho-glitch-info';
+  description.textContent='글리치 보드·기물은 관리자에게 기본 포함돼. 코치는 파란색, 글리처의 나쁜 수 후보는 검은색이야.';
+  row.append(description);
+  const toggle=document.createElement('label');toggle.textContent='👾 글리치 세트 사용 ';
+  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=readAdminPrefs().enabled;
+  checkbox.onchange=()=>{setAdminGlitchPreference('enabled',checkbox.checked);refreshGlitchView();};
+  toggle.append(checkbox);row.append(toggle);
+  const glitcherLabel=document.createElement('label');glitcherLabel.textContent='🕳️ 글리처 ON / OFF ';
+  const glitcher=document.createElement('input');glitcher.type='checkbox';glitcher.id='adminGlitcherToggle';glitcher.checked=readAdminPrefs().glitcher;
+  glitcher.onchange=()=>{setAdminGlitchPreference('glitcher',glitcher.checked);refreshGlitchView();};
+  glitcherLabel.append(glitcher);row.append(glitcherLabel);
+  panel.querySelector('#adminToolClose')?.before(row);
+ }
  function attach(){
   if(injecting||!holder||!holder.querySelector('#bgmToggle'))return;
   if(holder.querySelector('#jihoGlitchSettings'))return;
   injecting=true;
   try{
-   const id=config.getMember()?.id,state=glitchState(id);
+   const id=config.getMember()?.id,state=activeGlitchState();
    const panel=document.createElement('section');panel.className='jiho-glitch-section';panel.id='jihoGlitchSettings';
    const title=document.createElement('h3');title.textContent='👾 GLITCH MODE';panel.append(title);
    const summary=document.createElement('p');summary.className='jiho-glitch-info';
-   summary.textContent=state.unlocked?'🏆 이로메리스 제리 체크메이트 달성! 글리치 모드가 해금됐어.':'🔒 레이팅 3995의 이로메리스 제리를 체크메이트하면 해금돼.';
+   summary.textContent=state.adminPreview?'👑 관리자 기본 제공 · 글리치 보드·기물 세트 사용 가능 (쿠폰 불필요).':state.unlocked?'🏆 이로메리스 제리 체크메이트 달성! 글리치 모드가 해금됐어.':'🔒 레이팅 3995의 이로메리스 제리를 체크메이트하면 해금돼.';
    panel.append(summary);
    if(state.unlocked){
     const toggle=document.createElement('label');toggle.textContent='👾 글리치 모드 켜기 ';
     const check=document.createElement('input');check.type='checkbox';check.checked=state.enabled;
-    check.onchange=()=>{setGlitchPreference(id,'enabled',check.checked);refreshGlitchView();};
+    check.onchange=()=>{if(state.adminPreview)setAdminGlitchPreference('enabled',check.checked);else setGlitchPreference(id,'enabled',check.checked);refreshGlitchView();};
     toggle.append(check);panel.append(toggle);
     const pack=document.createElement('p');pack.className='jiho-glitch-info';
-    pack.textContent=state.pack?'✅ GodMyGL 쿠폰: 글리치 보드·기물·글리처 해금':'🎟️ GodMyGL 쿠폰을 사용하면 글리치 보드·글리치 기물·글리처를 받을 수 있어.';
+    pack.textContent=state.adminPreview?'✅ 관리자 기본 글리치 세트 (보상 소비 없음)':state.pack?'✅ GodMyGL 쿠폰: 글리치 보드·기물·글리처 해금':'🎟️ GodMyGL 쿠폰을 사용하면 글리치 보드·글리치 기물·글리처를 받을 수 있어.';
     panel.append(pack);
     if(state.pack){
      const label=document.createElement('label');label.textContent='🕳️ 글리처 (가장 나쁜 수 후보) ';
      const hint=document.createElement('input');hint.type='checkbox';hint.checked=state.glitcher;
-     hint.onchange=()=>{setGlitchPreference(id,'glitcher',hint.checked);refreshGlitchView();};
+     hint.onchange=()=>{if(state.adminPreview)setAdminGlitchPreference('glitcher',hint.checked);else setGlitchPreference(id,'glitcher',hint.checked);refreshGlitchView();};
      label.append(hint);panel.append(label);
      const info=document.createElement('p');info.className='jiho-glitch-info';
      info.textContent='검은색=최악의 수 후보, 파란색=코치 최선 수. 글리처는 Stockfish MultiPV로 여러 수를 비교해. 미들게임에서는 잠시 느려질 수 있어.';
@@ -187,13 +220,17 @@ export function installGlitchMode(config){
    holder.prepend(panel);
   }finally{injecting=false;}
  }
- if(holder)new MutationObserver(()=>{if(!injecting)queueMicrotask(attach);}).observe(holder,{childList:true});
- const refreshSettings=()=>{holder?.querySelector('#jihoGlitchSettings')?.remove();attach();refreshGlitchView();};
+ if(holder)new MutationObserver(()=>{if(!injecting)queueMicrotask(()=>{attach();attachAdminToggle();});}).observe(holder,{childList:true});
+ attachAdminToggle();
+ const refreshSettings=()=>{
+  holder?.querySelector('#jihoGlitchSettings')?.remove();
+  attach();attachAdminToggle();refreshGlitchView();
+};
  window.addEventListener('jiho-glitch-changed',refreshSettings);
  window.addEventListener('jiho-account-change',refreshSettings);
  flashInterval=setInterval(()=>{
   if(!context)return;
-  const state=glitchState(context.getMember()?.id);
+  const state=activeGlitchState();
   if(!state.enabled||!state.unlocked||context.isBattleActive())return;
   const cells=[...document.querySelectorAll('#board .square')].filter(cell=>cell.querySelector('.piece,.piece-image'));
   if(!cells.length)return;
