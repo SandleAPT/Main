@@ -102,7 +102,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
     <button id="winterMakeBun" type="button">🍞 팥 넣어 호빵 완성</button>
   </div>
   <p id="winterMessage" role="status" aria-live="polite"></p>
-  <p class="winter-items">⚡ 일렉트로: 1000 Elo에서 시작해 매 수마다 무작위 난이도로 변신! 체크메이트하면 🎁 행운의 보따리 획득. 다음 이벤트를 위해 보관해 봐.</p>
+  <p class="winter-items">⚡ 일렉트로: 처음 1000 Elo, 이후 매 수 무작위 난이도! 첫 승리나 패배 뒤에는 영원히 사라져. 체크메이트 승리 시 🎁 행운의 보따리 획득, 패배 시 자유 대국에 드문 이상 현상!</p>
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
@@ -506,13 +506,27 @@ function openPromotion(from,to,color){
  panel.append(h,info,grid,cancel);el.append(panel);
  grid.querySelector('button')?.focus();
 }
+function maybeElectroAnomaly(){
+ const id=member()?.id;
+ if(!id||!getWinterProgress(id).electroLost||battle?.isActive()||promotionPending)return;
+ if(Math.random()>=0.12)return;
+ const fen=current().fen(),at=cursor;
+ setTimeout(()=>{
+  if(member()?.id!==id||battle?.isActive()||promotionPending||cursor!==at||current().fen()!==fen)return;
+  const legal=current().moves({verbose:true});
+  if(!legal.length)return;
+  const chosen=legal[Math.floor(Math.random()*legal.length)];
+  if(move(chosen.from,chosen.to,chosen.promotion||'q',true))
+    $('message').textContent='⚡ 일렉트로의 이상 현상! 기물이 저절로 합법적인 수를 뒀어: '+chosen.san;
+ },950);
+}
 function move(from,to,promotion='q',byEngine=false){
  if(!byEngine&&battle?.isLocked())return false;
  const g=current();let m;
  try{m=g.move({from,to,promotion});}catch{$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 둘 수 없는 수야.';return false;}
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
- cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();return true;
+ cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();if(!byEngine)maybeElectroAnomaly();return true;
 }
 function applyAnalysisLevel(){
  const flags=getAdminTools();
@@ -655,7 +669,7 @@ battle=initBattle({
  bots:CHESS_BOTS,
  eventBots:WINTER_EVENT.bots,
  isEventOpen:winterEventOpen,
- canChallengeEventBot:botId=>botId!=='winter-coach'||!!getWinterProgress(member()?.id).coachUnlocked,
+ canChallengeEventBot:botId=>botId==='winter-coach'?!!getWinterProgress(member()?.id).coachUnlocked:botId==='electro'?!getWinterProgress(member()?.id).electroPlayed:true,
  hasPremium,
  canUseStockfish:hasStockfish,
  onNeedPurchase:()=>openAccount(member()?'purchases':'login'),
@@ -704,8 +718,8 @@ function renderWinterEvent(){
  const progress=$('winterProgress'),countdown=$('winterCountdown');
  countdown.textContent=open?'⛄ 이벤트 진행 중 · 2026년 12월 31일 종료':'📅 2026년 12월 한정 이벤트 · 현재 신규 참여 종료';
  progress.textContent=!id?'🔒 로그인한 뒤 이벤트를 시작할 수 있어.':p.completed
-  ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득')
-  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':p.coachWon?'승리 · 전달 대기':p.coachUnlocked?'등장 · 대국 대기':'쿠폰 잠금')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개 · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득');
+  ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득')+' · ⚡ 일렉트로 '+(p.electroPlayed?'떠남':'도전 가능')
+  :'🌳 나뭇가지 '+p.sticks+'개 · 🔥 불 '+(p.fire?'완료':'미완료')+' · 🥩 생고기 '+p.meat+'개 · 🍖 구운 고기 '+p.grilled+'개 · 🧑‍🏫 Coach '+(p.coachFed?'전달 완료':p.coachWon?'승리 · 전달 대기':p.coachUnlocked?'등장 · 대국 대기':'쿠폰 잠금')+' · 🍞 빵 '+p.bread+'개 · 🫘 팥 '+p.redBean+'개 · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득')+' · ⚡ 일렉트로 '+(p.electroPlayed?p.electroLost?'패배 · 이상 현상 발동':'승리 · 떠남':'도전 가능');
  for(const [key,allowed] of [
   ['winterOpenBots',!!id&&open],
   ['winterMakeFire',!!id&&open&&!p.completed&&!p.fire&&p.sticks>=2],
