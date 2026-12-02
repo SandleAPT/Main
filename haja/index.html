@@ -4,24 +4,45 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>산들마을 하자판결금 수령 현황</title>
+<link rel="stylesheet" href="/minutes/assets/css/app.css?v=466">
 <style>
-html,body{margin:0;width:100%;height:100%;background:#f4f1ea}
-iframe{display:block;width:100%;height:100%;height:100dvh;border:0}
+html,body{margin:0;min-height:100%;height:auto;overflow:auto}
+body{display:block}
+main.haja-page{max-width:1600px;margin:0 auto;padding:20px 24px}
+#hajaView{display:block}
+@media(max-width:860px){main.haja-page{padding:12px}}
 </style>
 </head>
 <body>
-<iframe id="haja" title="산들마을 하자판결금 수령 현황" src="/minutes/?embed=1&amp;tab=hajaView"></iframe>
+<main class="haja-page">
+<section id="hajaView" class="view active">
+      <div class="help">
+        2017년부터 진행된 <b>하자소송</b>의 판결금(전유부분) 세대 배당 현황입니다. 입주자대표회의가 카페에 올린 <b>세대분배 안내문(1~6차)</b>의 첨부 명단을 모아,
+        우리 집이 <b>채권양도(소송 참여) 세대인지</b>, <b>수령했는지</b>, 아직이면 <b>무엇을 제출해야 하는지</b>를 보여 줍니다.
+        정확한 지급일·금액은 관리사무소에 확인하세요.
+      </div>
+      <div class="card">
+        <div class="card-title"><div><h3>하자판결금 수령 현황</h3><small id="hajaSub">불러오는 중…</small></div></div>
+        <div id="hajaLookup" class="haja-lookup"></div>
+        <div id="hajaResult"></div>
+        <div id="hajaStats"></div>
+        <div id="hajaTables"></div>
+        <div id="hajaSources"></div>
+      </div>
+    </section>
+</main>
 <script>
 (function(){
-  var frame=document.getElementById("haja");
-  function showHaja(){
-    frame.contentWindow.postMessage({source:"sandle-portal",type:"show",view:"hajaView"},location.origin);
-  }
-  window.addEventListener("message",function(e){
-    if(e.origin!==location.origin||e.source!==frame.contentWindow||!e.data||e.data.source!=="sandle-minutes")return;
-    if(e.data.type==="ready"||(e.data.type==="view"&&e.data.view!=="hajaView"))showHaja();
-  });
+  var originalFetch=window.fetch.bind(window);
+  window.fetch=function(input,init){
+    if(typeof input==="string" && /^haja\.json(?:\?|$)/.test(input)) return originalFetch("/minutes/"+input,init);
+    return originalFetch(input,init);
+  };
 })();
+</script>
+<script src="/minutes/assets/js/app/haja.js?v=466"></script>
+<script>
+if(window.Haja){Haja.render();}else{document.getElementById("hajaSub").textContent="하자판결금 화면을 불러오지 못했습니다. 새로고침해 주세요.";}
 </script>
 </body>
 </html>
