@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -15,6 +15,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   const coachBtn = document.getElementById('battleCoach');
   const regularBtn = document.getElementById('battleNormal');
   const botsBtn=document.getElementById('battleBots');
+  const eventBtn=document.getElementById('battleWinter');
+  const eventChooser=document.getElementById('winterBotChooser');
+  const eventInput=document.getElementById('winterBotSelect');
+  const eventInfo=document.getElementById('winterBotInfo');
   const botChooser=document.getElementById('chessBotChooser');
   const botInput=document.getElementById('chessBotSelect');
   const botInfo=document.getElementById('chessBotInfo');
@@ -37,9 +41,17 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let practiceFallback = false;
   let assessmentMode = false;
   let botMode = false;
+  let eventMode = false;
+  let selectedEventBot=eventBots[0]||null;
   let selectedBot = bots[0] || null;
   let activeBot = null;
   let assessmentOpponent = null;
+  for(const bot of eventBots){
+    if(!eventInput)break;
+    const option=document.createElement('option');
+    option.value=bot.id;option.textContent=bot.icon+' '+bot.name+' · '+bot.elo+' Elo';
+    eventInput.append(option);
+  }
   for(const bot of bots){
     if(!botInput)break;
     const option=document.createElement('option');
@@ -59,7 +71,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     ratingNumber.value = String(Math.round(clamped));
     ratingText.textContent = Math.round(clamped) + ' Elo';
   }
-  function currentBot(){return botMode?selectedBot:null;}
+  function currentBot(){return eventMode?selectedEventBot:botMode?selectedBot:null;}
   function updateBotInfo(){
     if(!botInfo||!selectedBot)return;
     botInfo.textContent=selectedBot.premium
@@ -69,10 +81,12 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
         :'🎯 목표 난이도 '+selectedBot.elo+' Elo · Stockfish 기반 게임 봇이야.';
     if(selectedBot.premium&&!hasPremium())botInfo.textContent+=' 🔒 구매목록에서 In Premium을 해금해 줘.';
   }
-  function chooseMode(coach,botsMode=false){
+  function chooseMode(coach,botsMode=false,eventBotsMode=false){
     if(active)return;
     assessmentMode=!!coach;
     botMode=!!botsMode;
+    eventMode=!!eventBotsMode;
+    if(eventMode&&selectedEventBot)ratingSet(selectedEventBot.elo);
     if(botMode&&selectedBot&&!selectedBot.premium)ratingSet(selectedBot.elo);
     if(assessmentMode){
       ratingSet(getAssessmentElo());
@@ -82,15 +96,19 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       ratingInput.disabled=botMode;
       ratingNumber.disabled=botMode;
     }
+    if(eventChooser)eventChooser.hidden=!eventMode;
+    if(eventInput)eventInput.value=selectedEventBot?.id||'';
+    if(eventInfo&&eventMode)eventInfo.textContent='❄️ 이 봇을 실제 Stockfish 대국에서 이기면 이벤트 재료 1개 획득!';
     if(botChooser)botChooser.hidden=!botMode;
-    if(customRating)customRating.hidden=botMode;
+    if(customRating)customRating.hidden=botMode||eventMode;
     if(botInput&&selectedBot)botInput.value=selectedBot.id;
     if(botMode)updateBotInfo();
     if(coachNotice)coachNotice.hidden=!assessmentMode;
-    if(modeLabel)modeLabel.textContent=assessmentMode?'Coach · Elo 평가':botMode?'체스봇 챌린지':'일반 Stockfish 대국';
+    if(modeLabel)modeLabel.textContent=assessmentMode?'Coach · Elo 평가':eventMode?'❄️ 12월 한정 체스봇':botMode?'체스봇 챌린지':'일반 Stockfish 대국';
     if(coachBtn)coachBtn.setAttribute('aria-pressed',String(assessmentMode));
     if(regularBtn)regularBtn.setAttribute('aria-pressed',String(!assessmentMode&&!botMode));
     if(botsBtn)botsBtn.setAttribute('aria-pressed',String(botMode));
+    if(eventBtn)eventBtn.setAttribute('aria-pressed',String(eventMode));
     updateAssessmentBadge();
   }
   function updateAssessmentBadge(){
@@ -118,8 +136,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     stopButton.disabled = !active;
     colorInput.disabled = active;
     ratingInput.disabled = active;
-    ratingNumber.disabled = active || assessmentMode || botMode;
-    if(!active)ratingInput.disabled=assessmentMode || botMode;
+    ratingNumber.disabled = active || assessmentMode || botMode || eventMode;
+    if(!active)ratingInput.disabled=assessmentMode || botMode || eventMode;
+    if(eventInput)eventInput.disabled=active;
     if(botInput)botInput.disabled=active;
     updateAssessmentBadge();
   }
@@ -144,9 +163,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
         onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
       }
       const data={gameId,elo:rating(),player,result};
-      onFinished?.(data);
+      if(eventMode&&activeBot)onEventGameFinished?.({...data,botId:activeBot.id,practice:false,resigned:false});
+      else onFinished?.(data);
       if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
-      else if(result!=='draw'&&result!==player)onRegularDefeat?.(data);
+      else if(!eventMode&&result!=='draw'&&result!==player)onRegularDefeat?.(data);
     }
     refresh();
     label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':activeBot?activeBot.name+' 승리 · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
@@ -190,6 +210,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function start() {
     if(active)return;
+    if(eventMode&&!isEventOpen?.()){label('❄️ 이 이벤트는 2026년 12월에만 참여할 수 있어.');showDialog(false);return;}
     if(botMode&&selectedBot?.premium&&!hasPremium()){
       label('💎 이 체스봇은 In Premium 전용이야.');
       showDialog(false);
@@ -275,9 +296,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     resultRecorded=true;
     if(official){
       const data={gameId,elo:rating(),player,result,resigned:true};
-      onFinished?.(data);
+      if(!eventMode)onFinished?.(data);
       if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
-      else onRegularDefeat?.(data);
+      else if(!eventMode)onRegularDefeat?.(data);
     }
     active=false;
     destroyWorker();
@@ -310,6 +331,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(coachBtn)coachBtn.onclick=()=>chooseMode(true);
   if(regularBtn)regularBtn.onclick=()=>chooseMode(false);
   if(botsBtn)botsBtn.onclick=()=>chooseMode(false,true);
+  if(eventBtn)eventBtn.onclick=()=>chooseMode(false,false,true);
+  if(eventInput)eventInput.onchange=()=>{if(active)return;selectedEventBot=eventBots.find(bot=>bot.id===eventInput.value)||eventBots[0]||null;if(selectedEventBot)ratingSet(selectedEventBot.elo);};
   if(botInput)botInput.onchange=()=>{
     if(active)return;
     selectedBot=bots.find(bot=>bot.id===botInput.value)||bots[0]||null;
