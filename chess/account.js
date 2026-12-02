@@ -92,13 +92,16 @@ export function switchToAdminProfile() {
  }
  state.current=profile.id;
  if(!persist())return false;
+ // Activate the local admin flag before notifying other UI modules. Otherwise
+ // appearance/glitch controls briefly see the admin profile as a normal user.
+ localStorage.setItem(ADMIN,'yes');
  changed();
  return true;
 }
 export function leaveAdminProfile(){
  if(member()?.id!=='jiho-premium-admin-local')return;
  const old=sessionStorage.getItem('jiho-chess-before-admin-profile');
- if(old&&state.users.some(u=>u.id===old)){state.current=old;persist();changed();}
+ if(old&&state.users.some(u=>u.id===old)){state.current=old;persist();localStorage.removeItem(ADMIN);changed();}
  sessionStorage.removeItem('jiho-chess-before-admin-profile');
 }
 export function logout(){
