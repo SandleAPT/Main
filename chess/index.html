@@ -622,6 +622,6 @@ window.addEventListener('jiho-appearance-changed',draw);
 applyAppearance();draw();startEngine();
 installLanguageUI(member);
 installCouponControls();
-installGlitchMode({getMember:member,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
+installGlitchMode({getMember:member,isAdmin:accountIsAdmin,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
 </script>
 </body></html>
