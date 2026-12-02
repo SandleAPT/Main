@@ -45,6 +45,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let selectedEventBot=eventBots[0]||null;
   let selectedBot = bots[0] || null;
   let activeBot = null;
+  let electroMoveCount=0;
   let assessmentOpponent = null;
   let lastCoachCheckpoint = 0;
   let coachCheckpointText = '';
@@ -112,7 +113,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(eventChooser)eventChooser.hidden=!eventMode;
     if(eventInput)eventInput.value=selectedEventBot?.id||'';
     if(eventInfo&&eventMode){
-      eventInfo.textContent=selectedEventBot?.id==='winter-coach'
+      eventInfo.textContent=selectedEventBot?.id==='electro'?'⚡ 처음은 1000 Elo, 매번 생각할 때마다 레이팅이 무작위로 변경! 체크메이트하면 행운의 보따리 지급.':selectedEventBot?.id==='winter-coach'
         ?canChallengeEventBot?.('winter-coach')
           ?'🧑‍🏫 12월의 Coach 등장! 대국에서 이기면 구운 고기를 전달할 수 있어.'
           :'🔒 쿠폰 Event.com12_2026을 먼저 입력해야 12월의 Coach가 등장해.'
@@ -186,7 +187,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
         onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
       }
       const data={gameId,elo:rating(),player,result};
-      if(eventMode&&activeBot)onEventGameFinished?.({...data,botId:activeBot.id,practice:false,resigned:false});
+      if(eventMode&&activeBot)onEventGameFinished?.({...data,botId:activeBot.id,practice:false,resigned:false,checkmate:!!isCheckmate?.()});
       else onFinished?.(data);
       if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
       else if(!eventMode&&result!=='draw'&&result!==player)onRegularDefeat?.(data);
@@ -227,7 +228,16 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!fen) return;
     thinking = true;
     requestedFen = fen;
-    label(activeBot?'🤖 '+activeBot.name+' 생각 중…':'🤖 Stockfish가 생각 중… (' + rating() + ' Elo 목표)');
+    if(activeBot?.id==='electro'){
+      // Electro starts at 1000 and switches target strength before each of its moves.
+      if(electroMoveCount>0){
+        const next=250+Math.floor(Math.random()*55)*50;
+        ratingSet(next);
+        worker.postMessage('setoption name UCI_Elo value '+Math.max(1320,next));
+      }
+      electroMoveCount++;
+    }
+    label(activeBot?.id==='electro'?'⚡ 일렉트로 '+rating()+' Elo · '+electroMoveCount+'번째 수 생각 중…':activeBot?'🤖 '+activeBot.name+' 생각 중…':'🤖 Stockfish가 생각 중… (' + rating() + ' Elo 목표)');
     worker.postMessage('position fen ' + fen);
     worker.postMessage('go movetime ' + (activeBot?.premium ? 1700 : rating() >= 3000 ? 1200 : rating() < 1320 ? 350 : 650));
   }
@@ -264,6 +274,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(assessmentMode)ratingSet(getAssessmentElo());
     lastCoachCheckpoint=0;coachCheckpointText='';
     activeBot=currentBot();
+    electroMoveCount=0;
     if(activeBot)ratingSet(activeBot.elo);
     const elo = rating();
     assessmentOpponent=elo;
@@ -380,7 +391,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(active)return;
     selectedEventBot=eventBots.find(bot=>bot.id===eventInput.value)||eventBots[0]||null;
     if(selectedEventBot)ratingSet(selectedEventBot.elo);
-    if(eventInfo&&selectedEventBot?.id==='winter-coach')
+    if(eventInfo&&selectedEventBot?.id==='electro')eventInfo.textContent='⚡ 매 수마다 레이팅 무작위 변경 · 체크메이트 보상: 행운의 보따리';
+    else if(eventInfo&&selectedEventBot?.id==='winter-coach')
       eventInfo.textContent=canChallengeEventBot?.('winter-coach')
         ?'🧑‍🏫 대국에서 이기면 구운 고기를 전달할 수 있어!'
         :'🔒 쿠폰 Event.com12_2026 입력 후 대국 가능';
