@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -98,7 +98,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     }
     if(eventChooser)eventChooser.hidden=!eventMode;
     if(eventInput)eventInput.value=selectedEventBot?.id||'';
-    if(eventInfo&&eventMode)eventInfo.textContent='❄️ 이 봇을 실제 Stockfish 대국에서 이기면 이벤트 재료 1개 획득!';
+    if(eventInfo&&eventMode){
+      eventInfo.textContent=selectedEventBot?.id==='winter-coach'
+        ?canChallengeEventBot?.('winter-coach')
+          ?'🧑‍🏫 12월의 Coach 등장! 대국에서 이기면 구운 고기를 전달할 수 있어.'
+          :'🔒 쿠폰 Event.com12_2026을 먼저 입력해야 12월의 Coach가 등장해.'
+        :'❄️ 이벤트 봇을 이겨 재료를 모아 봐!';
+    }
     if(botChooser)botChooser.hidden=!botMode;
     if(customRating)customRating.hidden=botMode||eventMode;
     if(botInput&&selectedBot)botInput.value=selectedBot.id;
@@ -212,6 +218,10 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function start() {
     if(active)return;
     if(eventMode&&!isEventOpen?.()){label('❄️ 이 이벤트는 2026년 12월에만 참여할 수 있어.');showDialog(false);return;}
+    if(eventMode&&selectedEventBot&&!canChallengeEventBot?.(selectedEventBot.id)){
+      label('🔒 쿠폰 Event.com12_2026으로 12월의 Coach를 먼저 등장시켜 줘.');
+      return;
+    }
     if(botMode&&selectedBot?.premium&&!hasPremium()){
       label('💎 이 체스봇은 In Premium 전용이야.');
       showDialog(false);
@@ -333,7 +343,16 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(regularBtn)regularBtn.onclick=()=>chooseMode(false);
   if(botsBtn)botsBtn.onclick=()=>chooseMode(false,true);
   if(eventBtn)eventBtn.onclick=()=>chooseMode(false,false,true);
-  if(eventInput)eventInput.onchange=()=>{if(active)return;selectedEventBot=eventBots.find(bot=>bot.id===eventInput.value)||eventBots[0]||null;if(selectedEventBot)ratingSet(selectedEventBot.elo);};
+  if(eventInput)eventInput.onchange=()=>{
+    if(active)return;
+    selectedEventBot=eventBots.find(bot=>bot.id===eventInput.value)||eventBots[0]||null;
+    if(selectedEventBot)ratingSet(selectedEventBot.elo);
+    if(eventInfo&&selectedEventBot?.id==='winter-coach')
+      eventInfo.textContent=canChallengeEventBot?.('winter-coach')
+        ?'🧑‍🏫 대국에서 이기면 구운 고기를 전달할 수 있어!'
+        :'🔒 쿠폰 Event.com12_2026 입력 후 대국 가능';
+    else if(eventInfo)eventInfo.textContent='❄️ 대국에서 이기면 재료를 얻어!';
+  };
   if(botInput)botInput.onchange=()=>{
     if(active)return;
     selectedBot=bots.find(bot=>bot.id===botInput.value)||bots[0]||null;
