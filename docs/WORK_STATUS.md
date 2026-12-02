@@ -2272,3 +2272,11 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - 확인: 현재 7차 명단 내부 합계 370 = 수령 226 + 미수령 144, 미수령 7차⊂6차⊂5차⊂4차. 3차는 참여 명단이므로 4차 전 수령의 하한을 만들지 않는다. 6차 공고일과 명단 기준일은 하루 차이로 공고 비교 추정임을 밝힌다.
 - 다음: 상세 안내 구현 및 구간별/자료누락 검증 → 두 저장소 배포 → 공개 `/haja/`에서 실제 클릭/색상/펼침/데이터 확인 → 완료 인계.
 - Archive Roadmap: 해당 없음. 기존 chess OAuth blocked 범위와 회의 작성/서버 권한 기능은 작업 대상이 아니다.
+
+### HAJA-20261202-01 구현 확인 — 2026-12-02 19:22:48 KST
+
+- 상태: `review` (구현·로컬 검증 완료, 공개 배포 확인 대기). 상세에 공고 차수·공고일·추정 이유를 표시하고 목록은 수령/미수령만 유지했다. 최초 미수령 자료 이전·자료 누락·재등장 모순을 구분한다.
+- minutes 구현 커밋: `4b692f8d041bcb556f71177b333e45ed448b399f`. 변경: `assets/js/app/haja.js`, `index.html`, `tests/haja-detail.test.cjs`, `docs/DATA.md`, `docs/PLAN.md`, `CHANGELOG.md`.
+- portal 변경: `haja/index.html`의 공통 JS/CSS 캐시, 루트 `index.html`의 표시 버전·iframe·공통 접근 스크립트 캐시를 v468로 맞춤. 화면 구조와 권한은 유지했다. 두 저장소 캐시 연결이 필요해 같은 배포 묶음으로 처리한다.
+- 검증: `node --check assets/js/app/haja.js` 및 `node --test tests/haja-detail.test.cjs` 5건 통과. 실자료 구간별 대표 201-102(4차 이전), 204-101(4→5), 204-103(5→6), 201-201(6→7), 201-101(7차 미수령). 목록 370칸·수령226/미수령144·8개 동 open 유지 확인. 데이터 원본 파일 변경 없음.
+- 다음: minutes Pages run `46860382901` 성공 후 portal main 반영 → 두 공개 화면 v468와 호수 클릭 상세 확인 → 완료 결과 기록. 브라우저 검증 전에는 완료로 보고하지 않는다.
