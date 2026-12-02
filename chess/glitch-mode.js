@@ -8,6 +8,10 @@ function readAdminPrefs(){
  catch{return {enabled:true,glitcher:false};}
 }
 export function adminGlitchState(){return {unlocked:true,pack:true,...readAdminPrefs(),bossGameIds:[],adminPreview:true};}
+export function getGlitchEntitlement(id,isAdmin=false){
+ const state=isAdmin?adminGlitchState():glitchState(id);
+ return {unlocked:state.unlocked,pack:state.pack,enabled:state.enabled,glitcher:state.glitcher};
+}
 export function setAdminGlitchPreference(part,value){
  if(!context?.isAdmin?.()||!['enabled','glitcher'].includes(part))return false;
  const data=readAdminPrefs();data[part]=!!value;
@@ -152,6 +156,21 @@ function startWorst(fen){
   thisWorker.postMessage('uci');
  }catch{endWorker();worstLabel='⚠️ 글리처 엔진을 시작할 수 없어.';}
 }
+export function installAdminGlitchControls(panel,isAdmin){
+ if(!panel||!isAdmin||panel.querySelector('#adminGlitchOptions'))return;
+ const row=document.createElement('section');
+ row.id='adminGlitchOptions';
+ row.className='jiho-glitch-section';
+ row.innerHTML='<h3>👾 글리치 보드 · 글리치 기물 · 글리처</h3><p class="jiho-glitch-info">👑 관리자 계정 기본 제공 · 쿠폰이나 보스 해금 불필요</p><label for="adminGlitchSetToggle">🎨 글리치 세트 ON / OFF</label><input id="adminGlitchSetToggle" type="checkbox"><label for="adminGlitcherToggle">🕳️ 글리처 ON / OFF</label><input id="adminGlitcherToggle" type="checkbox"><p class="jiho-glitch-info">코치 = 파란색 최선 수 · 글리처 = 검은색 나쁜 수 후보</p>';
+ const set=row.querySelector('#adminGlitchSetToggle');
+ const worst=row.querySelector('#adminGlitcherToggle');
+ const prefs=readAdminPrefs();
+ set.checked=prefs.enabled;worst.checked=prefs.glitcher;
+ set.onchange=()=>setAdminGlitchPreference('enabled',set.checked);
+ worst.onchange=()=>setAdminGlitchPreference('glitcher',worst.checked);
+ panel.querySelector('#adminToolClose')?.before(row);
+ if(!row.isConnected)panel.append(row);
+}
 export function refreshGlitchView(){
  if(!context)return;
  const board=document.getElementById('board');
@@ -172,21 +191,7 @@ export function installGlitchMode(config){
  let injecting=false;
  function attachAdminToggle(){
   const panel=document.getElementById('adminToolsPanel');
-  if(!panel||!config.isAdmin?.()||panel.querySelector('#adminGlitcherToggle'))return;
-  const row=document.createElement('div');row.className='jiho-glitch-section';row.id='adminGlitchOptions';
-  const header=document.createElement('h3');header.textContent='👾 관리자 GLITCH 세트';row.append(header);
-  const description=document.createElement('p');description.className='jiho-glitch-info';
-  description.textContent='글리치 보드·기물은 관리자에게 기본 포함돼. 코치는 파란색, 글리처의 나쁜 수 후보는 검은색이야.';
-  row.append(description);
-  const toggle=document.createElement('label');toggle.textContent='👾 글리치 세트 사용 ';
-  const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=readAdminPrefs().enabled;
-  checkbox.onchange=()=>{setAdminGlitchPreference('enabled',checkbox.checked);refreshGlitchView();};
-  toggle.append(checkbox);row.append(toggle);
-  const glitcherLabel=document.createElement('label');glitcherLabel.textContent='🕳️ 글리처 ON / OFF ';
-  const glitcher=document.createElement('input');glitcher.type='checkbox';glitcher.id='adminGlitcherToggle';glitcher.checked=readAdminPrefs().glitcher;
-  glitcher.onchange=()=>{setAdminGlitchPreference('glitcher',glitcher.checked);refreshGlitchView();};
-  glitcherLabel.append(glitcher);row.append(glitcherLabel);
-  panel.querySelector('#adminToolClose')?.before(row);
+  installAdminGlitchControls(panel,config.isAdmin?.());
  }
  function attach(){
   if(injecting||!holder||!holder.querySelector('#bgmToggle'))return;
