@@ -1,6 +1,6 @@
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, hasPlayerAccount, canUseStockfish, bots = [], hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onFinished, onAssessmentFinished, onRegularDefeat, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -44,7 +44,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!botInput)break;
     const option=document.createElement('option');
     option.value=bot.id;
-    option.textContent=bot.icon+' '+bot.name+' · '+(bot.elo===null?'??? Elo · Premium':bot.elo+' Elo');
+    option.textContent=bot.icon+' '+bot.name+' · '+(bot.premium?bot.elo+' Elo · Premium':bot.elo+' Elo');
     botInput.append(option);
   }
 
@@ -52,7 +52,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function rating() { return targetRating; }
   function ratingSet(value) {
     const number = Number(value);
-    const clamped = Math.max(250, Math.min(botMode ? 3000 : 2950, Number.isFinite(number) ? number : 1200));
+    const clamped = Math.max(250, Math.min(botMode ? 3995 : 2950, Number.isFinite(number) ? number : 1200));
     // Slider uses 50-point steps; numeric input may accept any integer rating.
     targetRating = Math.round(clamped);
     ratingInput.value = String(Math.round(clamped / 50) * 50);
@@ -63,7 +63,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   function updateBotInfo(){
     if(!botInfo||!selectedBot)return;
     botInfo.textContent=selectedBot.premium
-      ?'💎 Premium 전용 비밀 보스 · 레이팅 ??? · 제한 없는 Stockfish 19 Lite로 도전해!'
+      ?'💎 Premium 보스 · 설정 레이팅 3995 · 제한 없는 Stockfish 19 Lite로 도전해!'
       :selectedBot.elo>=3000
         ?'🤖 3000 Elo 목표 · 엔진 제한을 해제한 강력한 봇이야. 실제 측정 Elo는 아니야.'
         :'🎯 목표 난이도 '+selectedBot.elo+' Elo · Stockfish 기반 게임 봇이야.';
@@ -140,6 +140,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(!['w','b','draw'].includes(result))return false;
     resultRecorded=true;
     if(!practiceFallback){
+      if(activeBot?.id==='brilliant-iromeris-jerry'&&result===player&&isCheckmate?.()){
+        onBossCheckmate?.({gameId,botId:activeBot.id,elo:activeBot.elo,player,result});
+      }
       const data={gameId,elo:rating(),player,result};
       onFinished?.(data);
       if(assessmentMode)onAssessmentFinished?.({...data,elo:assessmentOpponent});
@@ -212,7 +215,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     player = colorInput.value;
     if(assessmentMode)ratingSet(getAssessmentElo());
     activeBot=currentBot();
-    if(activeBot)ratingSet(activeBot.elo===null?3000:activeBot.elo);
+    if(activeBot)ratingSet(activeBot.elo);
     const elo = rating();
     assessmentOpponent=elo;
     onStart(player);
