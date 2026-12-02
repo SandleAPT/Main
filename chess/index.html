@@ -70,7 +70,36 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .scenario-cta-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;min-width:0;flex:1}
 .scenario-cta-copy strong{font-size:15px;letter-spacing:.1px}
 .scenario-cta-copy small{font-size:11px;font-weight:500;color:#c0f0da}
-.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}.analysis-extra{margin-top:12px;padding:12px;background:#102234;border:1px solid #39546b;border-radius:12px}.analysis-extra h3{margin:0 0 6px;font-size:14px}.analysis-extra p{font-size:12px;line-height:1.6;color:#bdcad8;margin:6px 0}.analysis-metadata{color:#90d7b7!important;font-variant-numeric:tabular-nums}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote[hidden]{display:none!important}
+.scenario-cta-arrow{font-size:23px;font-weight:600;color:#c0f6d9}.panel{background:#182131;border:1px solid #303d51;border-radius:15px;padding:18px;margin-bottom:13px}.label{font-size:11px;font-weight:700;letter-spacing:1.2px;color:#8bd9b0}.score{font-size:39px;font-weight:800;margin:8px 0 3px}.openbox{background:#21342f;border:1px solid #36594b;padding:12px;border-radius:10px;margin:14px 0;color:#bff5d0}.openbox strong{display:block;color:white;margin-top:4px}h2{font-size:17px;margin:2px 0 13px}.tip{color:#acb9cb;font-size:11px;line-height:1.7}.notation{max-height:340px;overflow:auto}.move-row{display:grid;grid-template-columns:29px 1fr 1fr;gap:5px;margin:5px 0}.num{color:#97aabe;padding-top:9px;font-size:12px}.move{background:#253347;border:1px solid transparent;border-radius:8px;color:white;text-align:left;padding:8px;min-width:0}.move.active{background:#315343;border-color:#7ad6a1}.move b{display:block}.move small{font-size:11px;color:#b4d9c2}.move small.bad{color:#ff9d94}.move .book-tag{color:#c7b9ff;display:block;margin-top:2px}
+.rvc-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:10px 0}
+.rvc-toolbar button{padding:8px 12px;background:#173650;border:1px solid #74b8d2;border-radius:10px;color:#e8fbff;font-weight:750}
+.rvc-review-note{font-size:12px;color:#b6dbe9;line-height:1.6}
+.square .rvc-marker{position:absolute;right:2px;top:1px;z-index:5;min-width:16px;text-align:center;font-size:clamp(11px,1.85vw,16px);font-weight:900;line-height:1.15;pointer-events:none;text-shadow:0 1px 3px #0009}
+.square .rvc-marker.book{font-size:clamp(9px,1.25vw,12px);color:#ddc7ff}
+.square .rvc-marker.blunder{color:#ff313c}
+.square .rvc-marker.mistake{color:#ff8d2d}
+.square .rvc-marker.inaccuracy{color:#ffdf30}
+.square .rvc-marker.good{color:#dff9ea}
+.square .rvc-marker.best{color:#fff7c6}
+.square .rvc-marker.great{color:#3c9dff}
+.square .rvc-marker.brilliant{color:#5dffe5}
+.square .rvc-marker.chain{color:#5dffe5;animation:rvc-party 950ms ease-in-out infinite}
+.square .rvc-marker.chain:before,.square .rvc-marker.chain:after{content:'✦';position:absolute;font-size:12px;color:#fbe06a;animation:rvc-sparks 1s ease-out infinite}
+.square .rvc-marker.chain:before{left:-10px;top:-8px}
+.square .rvc-marker.chain:after{right:-10px;top:11px;animation-delay:450ms}
+.square .rvc-marker.collapse{font-size:clamp(35px,7vw,78px);letter-spacing:-6px;right:4px;top:50%;transform:translateY(-50%);color:#e31d3c;text-shadow:2px 3px #2d0923,0 0 9px #fff9;z-index:7}
+.rvc-move-badge{display:inline-block;margin-left:3px;font-size:12px;font-weight:900}
+.rvc-move-badge.book{color:#d7b3fc}
+.rvc-move-badge.blunder,.rvc-move-badge.collapse{color:#ff4a58}
+.rvc-move-badge.mistake{color:#ff973c}
+.rvc-move-badge.inaccuracy{color:#ffda2b}
+.rvc-move-badge.great{color:#4aa5ff}
+.rvc-move-badge.brilliant,.rvc-move-badge.chain{color:#55e8cd}
+.rvc-move-badge.best{color:#ffefae}
+@keyframes rvc-party{50%{filter:drop-shadow(0 0 6px #68e5fa);transform:scale(1.1)}}
+@keyframes rvc-sparks{to{opacity:0;transform:translateY(-14px) rotate(30deg)}}
+@media(prefers-reduced-motion:reduce){.square .rvc-marker.chain,.square .rvc-marker.chain:before,.square .rvc-marker.chain:after{animation:none}}
+.analysis-extra{margin-top:12px;padding:12px;background:#102234;border:1px solid #39546b;border-radius:12px}.analysis-extra h3{margin:0 0 6px;font-size:14px}.analysis-extra p{font-size:12px;line-height:1.6;color:#bdcad8;margin:6px 0}.analysis-metadata{color:#90d7b7!important;font-variant-numeric:tabular-nums}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:#a9bad0;margin-top:14px}.promote[hidden]{display:none!important}
 .promote{position:fixed;inset:0;z-index:10020;display:flex;align-items:center;justify-content:center;background:#071322db;padding:18px;margin:0}
 .promote-panel{width:min(95vw,390px);padding:22px 18px;border-radius:17px;background:#1a2c3c;border:2px solid #91d5b4;box-shadow:0 16px 60px #000a;text-align:center;color:#f6fffb}
 .promote-title{font-size:19px;font-weight:800;margin:0 0 5px}
@@ -149,7 +178,9 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
 <aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra"><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8" selected>8 · 기본</option><option value="10">10 · 정밀</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
-<div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>🟢 좋은 수</span><span>! 멋진 수</span><span>!! 탁월 후보</span><span>?! 부정확</span><span>? 실수</span><span>?? 블런더</span></div></div></aside></main>
+<div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="rvc-toolbar"><strong>RVC · ReView Chess!</strong><button id="rvcToggle" type="button" aria-pressed="true">✨ RVC ON</button></div>
+<p class="rvc-review-note" id="rvcDescription">기보에서 수를 선택하면 도착 칸 오른쪽 위에 평가 기호가 표시돼. RVC 평가는 Stockfish 분석을 활용한 자체 분류야.</p>
+<div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>?? 블런더</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
@@ -196,6 +227,8 @@ const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'
 // Only identify a named variation after its defining moves have actually been played.
 // '*' accepts any legal White reply between 3...Nbd7 and 4...e5 in the Risky Lion.
 const openingLines = [
+  ["Bongcloud Attack (봉클라우드 · Ke2)",["e4","e5","Ke2"]],
+  ["Ruy Lopez: Morphy Defense (루이 로페즈 · 모피 디펜스)",["e4","e5","Nf3","Nc6","Bb5","a6"]],
   // Validated, named gambit and variation sequences added December 2026.
   ["Queen’s Gambit Declined: Orthodox (퀸즈 갬빗 디클라인드 · 오소독스)",["d4","d5","c4","e6","Nc3","Nf6","Bg5","Be7","e3","O-O"]],
   ["Albin Countergambit: Advance (알빈 카운터갬빗 · 어드밴스)",["d4","d5","c4","e5","dxe5","d4"]],
@@ -323,6 +356,7 @@ let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=n
 let settingsController=null;
 let battle=null;
 let promotionPending=null;
+let rvcEnabled=true;
 let customFen=null;
 let standardDepth=8;
 const cache=new Map();
@@ -344,10 +378,23 @@ function isBook(n) {
 }
 function material(g,color){const values={p:1,n:3,b:3,r:5,q:9,k:0};return g.board().flat().reduce((s,p)=>s+(p&&p.color===color?values[p.type]:0),0);}
 const boardAt=i=>new Chess(fenAt(i));
-function grade(i){
+function reviewReport(i){
  const report=moveReport(i,moves,scores,boardAt);
- return [report.symbol,report.title];
+ if(isBook(i+1)){
+   return {...report,symbol:'🔖',title:'오프닝 북',category:'book',description:'등록된 합법적인 오프닝 수순에 포함돼. '+(report.loss===null?'Stockfish 분석은 진행 중이야.':report.description)};
+ }
+ return report;
 }
+function grade(i){
+ const report=reviewReport(i);
+ return [report.symbol,report.title,report.category];
+}
+$('rvcToggle').onclick=()=>{
+ rvcEnabled=!rvcEnabled;
+ $('rvcToggle').textContent=rvcEnabled?'✨ RVC ON':'RVC OFF';
+ $('rvcToggle').setAttribute('aria-pressed',String(rvcEnabled));
+ draw();
+};
 function updateAnalysisDetails(){
  const container=$('moveDetails');
  const summary=$('accuracySummary');
@@ -359,7 +406,7 @@ function updateAnalysisDetails(){
   container.textContent='첫 수를 두면 수의 평가와 엔진 추천 수가 여기에 표시돼.';
   return;
  }
- const i=cursor-1,report=moveReport(i,moves,scores,boardAt),m=moves[i];
+ const i=cursor-1,report=rvcEnabled?reviewReport(i):moveReport(i,moves,scores,boardAt),m=moves[i];
  const best=bestMoveSan(boardAt(i),report.best);
  container.replaceChildren();
  const heading=document.createElement('h3');
@@ -433,6 +480,7 @@ function draw(){
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
  const last=cursor?moves[cursor-1]:null,choices=selected?g.moves({square:selected,verbose:true}):[],targets=new Set(choices.map(m=>m.to));
  const board=$('board');board.replaceChildren();
+ const lastReport=rvcEnabled&&last?reviewReport(cursor-1):null;
  squares.forEach((sq,i)=>{
  const p=g.get(sq),b=document.createElement('button');
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
@@ -442,6 +490,14 @@ function draw(){
  if(i%8===0){const x=document.createElement('small');x.className='coord rank';x.textContent=sq[1];b.append(x);}
  if(i>=56){const x=document.createElement('small');x.className='coord file';x.textContent=sq[0];b.append(x);}
  if(p){b.append(makePiece(p,glyph[p.color+p.type]));}
+ if(lastReport&&last?.to===sq&&lastReport.category!=='pending'){
+   const mark=document.createElement('span');
+   mark.className='rvc-marker '+lastReport.category;
+   mark.textContent=lastReport.symbol;
+   mark.title='RVC · '+lastReport.title;
+   mark.setAttribute('aria-hidden','true');
+   b.append(mark);
+ }
  if(targets.has(sq)){const x=document.createElement('span');x.className='target'+(p?' capture':'');b.append(x);}
  b.onclick=()=>tap(sq);board.append(b);
  });
@@ -454,6 +510,10 @@ function draw(){
  $('whiteBar').style.height=white+'%';$('blackBar').style.height=(100-white)+'%';
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
+ const reviewText=$('rvcDescription');
+ if(reviewText){
+  reviewText.textContent=!rvcEnabled?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
+ }
  const list=$('moves');list.replaceChildren();
  updateAnalysisDetails();
  if(!moves.length){list.innerHTML='<p class="muted">첫 수를 두면 기보가 기록돼! ♟️</p>';return;}
@@ -464,9 +524,10 @@ function draw(){
      const m=moves[j];if(!m){row.append(document.createElement('span'));continue;}
      const b=document.createElement('button');b.className='move'+(cursor===j+1?' active':'');
      const title=document.createElement('b');title.textContent=m.san;
-     const tag=document.createElement('small'),[symbol,description]=grade(j);tag.textContent=symbol+' '+description;
-     if(isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
-     if(['??','?','?!'].includes(symbol))tag.className='bad';
+     const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=rvcEnabled?symbol+' '+description:description;
+     if(rvcEnabled)tag.className='rvc-move-badge '+category;
+     if(!rvcEnabled&&isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
+     if(!rvcEnabled&&['??','?','?!','???'].includes(symbol))tag.className='bad';
      b.append(title,tag);b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();if(depth>=14)schedule();};row.append(b);
    }list.append(row);
  }
