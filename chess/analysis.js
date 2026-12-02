@@ -34,25 +34,36 @@ export function moveReport(i,moves,scores,makeBoard){
     return {symbol:'…',title:'분석 대기',category:'pending',description:'해당 수의 전후 포지션 분석이 끝나면 평가해.',loss:null,best:null};
   }
   const loss=lossScore(before,after,m.color);
-  let symbol='🟢',title='좋은 수',category='good';
+  let symbol='👍',title='좋은 수',category='good';
   const exact=sameMove(before.best,m.uci);
-  if(loss>=250){symbol='??';title='블런더';category='blunder';}
+  if(loss>=500){symbol='???';title='체스를 포기한 수';category='collapse';}
+  else if(loss>=250){symbol='??';title='블런더';category='blunder';}
   else if(loss>=120){symbol='?';title='실수';category='mistake';}
-  else if(loss>=60){symbol='?!';title='부정확';category='inaccuracy';}
+  else if(loss>=60){symbol='?!';title='불확실';category='inaccuracy';}
   else if(exact&&loss<=15&&Math.min(before.depth,after.depth)>=8){
     const prev=makeBoard(i),next=makeBoard(i+1);
     if(goodSacrificeCandidate(prev,next,m,loss,true)){
-      symbol='!!';title='탁월 후보';category='brilliant';
+      // A second qualifying offer by the same side within the last two moves
+      // upgrades the visual marker. This is a custom heuristic, not a Stockfish label.
+      let consecutive=false;
+      if(i>=2&&moves[i-2]?.color===m.color&&scores[i-2]&&scores[i-1]){
+        const preceding=moveReport(i-2,moves,scores,makeBoard);
+        consecutive=preceding.category==='brilliant'||preceding.category==='chain';
+      }
+      symbol=consecutive?'!!!':'!!';title=consecutive?'연속 희생 후보':'탁월한 수';category=consecutive?'chain':'brilliant';
     }else if(m.san.includes('#')||m.san.includes('+')||m.san.includes('x')){
-      symbol='!';title='멋진 수';category='great';
-    }
+      symbol='!';title='참 좋은 수';category='great';
+    }else{symbol='⭐️';title='최선의 수';category='best';}
   }
   let description='';
-  if(category==='brilliant')description='상대가 잡을 수 있는 중요한 기물을 내주지만 엔진 평가는 유지되는 희생 후보야. 깊은 분석으로 재검증해 봐!';
+  if(category==='chain')description='연이어 중요한 기물을 내주는 희생 후보야. 게임 자체 규칙으로 표시한 !!!이며, 깊은 분석으로 확인이 필요해.';
+  else if(category==='brilliant')description='상대가 잡을 수 있는 중요한 기물을 내주지만 엔진 평가는 유지되는 희생 후보야. 깊은 분석으로 재검증해 봐!';
+  else if(category==='best')description='엔진의 최선 수와 일치하고 형세 손실이 거의 없어.';
   else if(category==='great')description='엔진의 최선 수와 일치하고, 체크나 기물 교환 등 구체적인 효과가 있어.';
-  else if(category==='good')description=exact?'엔진이 추천한 최선의 수와 일치해.':'형세를 크게 잃지 않은 수야.';
+  else if(category==='good')description=exact?'최선 수와 일치했지만 분석 깊이가 아직 충분하지 않아 좋은 수로 표시했어.':'형세를 크게 잃지 않은 수야.';
   else if(category==='inaccuracy')description='다른 수를 두었다면 조금 더 좋은 형세를 유지할 수 있었어.';
   else if(category==='mistake')description='이 수로 형세가 눈에 띄게 나빠졌어. 이전 위치에서 다른 수를 찾아보자.';
+  else if(category==='collapse')description='엔진 기준 약 5폰 이상의 막대한 손실이 발생했어. RVC의 특별한 ??? 등급이야.';
   else description='큰 형세 손실이 발생했어. 체크와 기물 위협을 다시 살펴봐.';
   return {symbol,title,category,description,loss,best:before.best||null,depth:Math.min(before.depth,after.depth),exact};
 }
