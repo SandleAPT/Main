@@ -116,7 +116,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     boardCoachLabel.hidden=!active||!assessmentMode;
     if(!boardCoachLabel.hidden)boardCoachLabel.textContent='🎯 평가 상대 예상 Elo '+assessmentOpponent;
   }
-  function showDialog(open) {
+  function showDialog(open,initialMode) {
+    if(open&&!active&&initialMode==='winter')chooseMode(false,false,true);
     dialog.hidden = !open;
     if(open) { closeButton.focus(); }
     else openButton.focus();
