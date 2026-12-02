@@ -2280,3 +2280,13 @@ SANDLE_MINUTES_ROOT=/path/to/minutes node archive-v1/tests/stage3-live-data.test
 - portal 변경: `haja/index.html`의 공통 JS/CSS 캐시, 루트 `index.html`의 표시 버전·iframe·공통 접근 스크립트 캐시를 v468로 맞춤. 화면 구조와 권한은 유지했다. 두 저장소 캐시 연결이 필요해 같은 배포 묶음으로 처리한다.
 - 검증: `node --check assets/js/app/haja.js` 및 `node --test tests/haja-detail.test.cjs` 5건 통과. 실자료 구간별 대표 201-102(4차 이전), 204-101(4→5), 204-103(5→6), 201-201(6→7), 201-101(7차 미수령). 목록 370칸·수령226/미수령144·8개 동 open 유지 확인. 데이터 원본 파일 변경 없음.
 - 다음: minutes Pages run `46860382901` 성공 후 portal main 반영 → 두 공개 화면 v468와 호수 클릭 상세 확인 → 완료 결과 기록. 브라우저 검증 전에는 완료로 보고하지 않는다.
+
+### HAJA-20261202-01 완료 — 2026-12-02 19:24:24 KST
+
+- 상태: `done` (구현·배포·실제 공개 화면 검증 완료). 현재/완료: 호별 상세의 공고 비교 수령 시기 추정 v468. 다음: 이 요청의 미완료 작업 없음. Archive Roadmap 해당 없음.
+- 배포: minutes `4b692f8d041bcb556f71177b333e45ed448b399f`, Pages [46860382901](https://github.com/SandleAPT/minutes/actions/runs/46860382901) 성공. portal `2e723c416f1d8dba347d6dd019ea0f34a1c7f1c1`, Pages [46860587901](https://github.com/SandleAPT/sandleapt.github.io/actions/runs/46860587901) 성공.
+- 공개 `https://sandleapt.github.io/haja/`를 Chrome에서 열어 201-201 호수 칸을 실제 클릭하여 6차(2026.03.13)→7차(2026.12.02) 추정 안내를 확인했다. 선택 상자로 201-102(4차 이전), 204-101(4→5), 204-103(5→6), 201-101(7차 미수령 서류 안내)을 각각 확인했다.
+- 새로고침 후 로드된 script src가 `/minutes/assets/js/app/haja.js?v=468`임을 확인했다. DOM에서 8개 동 open, 수령226칸·미수령144칸, 목록에는 추정 문구 없음, 불필요한 회의 불러오기 성공 메시지 없음 확인. 화면 이미지로 연녹색 수령·연빨간색 미수령과 상세 문구 배치 확인. 미수령 제출 서류와 7차 데이터는 기존대로 유지했다.
+- 검증 재현: minutes에서 `node --check assets/js/app/haja.js` 및 `node --test tests/haja-detail.test.cjs`(5건). 공개 `/haja/`에서 위 5개 대표 세대를 클릭/선택하고 상세 문구·목록·펼침을 확인한다. 로컬 검사 1회는 totals의 금액 필드를 제외하지 않은 검사식 때문에 실패했으며, 세대 수 3개 필드를 지정해 다시 검사하여 통과했다(제품 데이터 수정 없음).
+- 범위/주의: 수령 시기는 지급 원장이 아닌 공고별 미수령 명단의 비교에 따른 추정이다. 3차 참여명단을 과거 미수령 근거로 쓰지 않는다. 이번 변경은 기존 7차 명단·금액·회의·서버 자료를 수정하지 않았다. 모바일 실기기 별도 확인은 하지 않았다.
+- 다음 작업자가 새 차수를 반영할 때: 과거 명단을 유지하고 `docs/DATA.md`의 새 차수 절차와 현재 상태 판정·캐시 키를 함께 갱신한다. `periods`의 오래된 고정 설명을 다시 노출하지 않는다.
