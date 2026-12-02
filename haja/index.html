@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산들마을 하자판결금 수령 현황</title>
+<style>
+html,body{margin:0;width:100%;height:100%;background:#f4f1ea}
+iframe{display:block;width:100%;height:100%;height:100dvh;border:0}
+</style>
+</head>
+<body>
+<iframe id="haja" title="산들마을 하자판결금 수령 현황" src="/minutes/?embed=1&amp;tab=hajaView"></iframe>
+<script>
+(function(){
+  var frame=document.getElementById("haja");
+  function showHaja(){
+    frame.contentWindow.postMessage({source:"sandle-portal",type:"show",view:"hajaView"},location.origin);
+  }
+  window.addEventListener("message",function(e){
+    if(e.origin!==location.origin||e.source!==frame.contentWindow||!e.data||e.data.source!=="sandle-minutes")return;
+    if(e.data.type==="ready"||(e.data.type==="view"&&e.data.view!=="hajaView"))showHaja();
+  });
+})();
+</script>
+</body>
+</html>
