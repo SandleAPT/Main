@@ -352,7 +352,7 @@ const openingLines = [
   ['킹즈 폰 오프닝', ['e4']],
   ['레티 오프닝', ['Nf3']],
 ];
-let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=8,scores={};
+let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=6,scores={};
 let settingsController=null;
 let battle=null;
 let promotionPending=null;
@@ -406,6 +406,11 @@ $('rvcToggle').onclick=()=>{
 function updateAnalysisDetails(){
  const container=$('moveDetails');
  const summary=$('accuracySummary');
+ if(!rvcVisible()){
+  if(summary)summary.textContent='🔒 RVC 평가: 대국 종료 후 리뷰 시작 · 관리자만 Every time RVC 가능';
+  if(container)container.textContent='대국 중에는 RVC 수 분류를 표시하지 않아.';
+  return;
+ }
  if(!container||!summary)return;
  const white=accuracyFor('w',moves,scores,boardAt),black=accuracyFor('b',moves,scores,boardAt);
  summary.textContent='자체 정확도 추정 · 백 '+(white?white.percent+'% ('+white.analyzed+'/'+white.total+'수)':'—')+
@@ -859,6 +864,11 @@ scenarioLink.addEventListener('click', e=>{
  if(!hasScenario()){e.preventDefault();openAccount('purchases');}
 });
 window.addEventListener('jiho-appearance-changed',draw);
+refreshDepthOptions();
+window.addEventListener('jiho-account-change',()=>{
+ rvcEnabled=false;rvcAuthorizedGame=false;
+ applyAnalysisLevel();draw();
+});
 applyAppearance();draw();startEngine();
 installLanguageUI(member);
 installCouponControls();
