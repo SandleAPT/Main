@@ -586,7 +586,7 @@ function draw(){
      const m=moves[j];if(!m){row.append(document.createElement('span'));continue;}
      const b=document.createElement('button');b.className='move'+(cursor===j+1?' active':'');
      const title=document.createElement('b');title.textContent=m.san;
-     const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=rvcVisible()?symbol+' '+description:'대국 진행 중';
+     const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=rvcVisible()?symbol+' '+description:(gameOverWithHistory(current())||(rvcReviewReady&&lastReviewMeta?.resigned)?'리뷰 시작 대기':'대국 진행 중');
      if(rvcVisible())tag.className='rvc-move-badge '+category;
      if(rvcVisible()&&isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
      if(rvcVisible()&&['??','?','?!','???'].includes(symbol))tag.className='bad';
