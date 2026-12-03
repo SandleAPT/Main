@@ -46,6 +46,7 @@ const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
 const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS];
 const LOCALE_EXACT=new Map(ALL_LOCALE_ROWS.map(row=>[row[0],row]));
 const LOCALE_PHRASES=[...ALL_LOCALE_ROWS].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
+const LOCALE_SHORT=[...ALL_LOCALE_ROWS].filter(row=>row[0].length>=2&&row[0].length<4&&/^[가-힣]+$/.test(row[0])).sort((a,b)=>b[0].length-a[0].length);
 export function translateGameText(text,code){
  if(code==='ko'||!LOCALE_COLUMN[code]||typeof text!=='string'||!/[가-힣]/.test(text))return text;
  const match=text.match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -59,11 +60,24 @@ export function translateGameText(text,code){
  }
  const single=LOCALE_EXACT.get(original);
  if(single)return (match?.[1]||'')+single[LOCALE_COLUMN[code]]+(match?.[3]||'');
+ // Many interface labels begin with an icon, while the dictionary stores the
+ // short label without that icon (for example "⚙️ 설정" or "👤 계정").
+ const iconLabel=original.match(/^([^\\p{L}\\p{N}]+)([\\p{L}\\p{N}][\\s\\S]*)$/u);
+ if(iconLabel){
+  const row=LOCALE_EXACT.get(iconLabel[2]);
+  if(row)return (match?.[1]||'')+iconLabel[1]+row[LOCALE_COLUMN[code]]+(match?.[3]||'');
+ }
  let next=original;
  // Replace longer phrases first; only strings likely to be UI prose. This
  // avoids changing chess SAN, and short fragments never match inside words.
  for(const row of LOCALE_PHRASES){
   if(next.includes(row[0]))next=next.split(row[0]).join(row[LOCALE_COLUMN[code]]);
+ }
+ // Isolated two- or three-syllable Korean UI labels should also be translated.
+ // Only replace at Korean word boundaries, never inside a player's name.
+ for(const row of LOCALE_SHORT){
+  const token=new RegExp('(^|[^가-힣])'+row[0]+'(?=$|[^가-힣])','g');
+  next=next.replace(token,(_match,prefix)=>prefix+row[LOCALE_COLUMN[code]]);
  }
  return (match?.[1]||'')+next+(match?.[3]||'');
 }
