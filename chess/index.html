@@ -96,6 +96,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .rvc-move-badge.great{color:#4aa5ff}
 .rvc-move-badge.brilliant,.rvc-move-badge.chain{color:#55e8cd}
 .rvc-move-badge.best{color:#ffefae}
+.rvc-move-badge.mate{color:#f7d353}
+.square .rvc-marker.mate{color:#ffe176;text-shadow:0 1px 4px #633b15}
 @keyframes rvc-party{50%{filter:drop-shadow(0 0 6px #68e5fa);transform:scale(1.1)}}
 @keyframes rvc-sparks{to{opacity:0;transform:translateY(-14px) rotate(30deg)}}
 @media(prefers-reduced-motion:reduce){.square .rvc-marker.chain,.square .rvc-marker.chain:before,.square .rvc-marker.chain:after{animation:none}}
@@ -360,13 +362,25 @@ let promotionPending=null;
 let rvcEnabled=false;
 let rvcReviewReady=false;
 let rvcAuthorizedGame=false;
-const rvcAllowed=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||rvcReviewReady||current().isGameOver());
+const rvcAllowed=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||rvcReviewReady||gameOverWithHistory(current()));
 const rvcVisible=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||(rvcEnabled&&rvcAllowed()));
 let customFen=null;
 let standardDepth=6;
 const cache=new Map();
 const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess(customFen||undefined);
 const fenAt=i=>i?moves[i-1].fen:new Chess(customFen||undefined).fen();
+// Chess.js needs move history to detect threefold repetition; the board is
+// intentionally reconstructed from FEN for undo and saved games. Count all
+// equivalent positions (including the starting position) across this history.
+// The first four FEN fields preserve side to move, castling and en passant.
+function repetitionCountAt(n=cursor){
+ const key=fenAt(n).split(' ').slice(0,4).join(' ');
+ let total=0;
+ for(let i=0;i<=n;i++)if(fenAt(i).split(' ').slice(0,4).join(' ')===key)total++;
+ return total;
+}
+const isThreefoldDraw=()=>repetitionCountAt()>=3;
+const gameOverWithHistory=g=>g.isGameOver()||isThreefoldDraw();
 const openingMatches = (pattern, sans) =>
   pattern.length <= sans.length && pattern.every((move, i) => move === '*' || sans[i] === move);
 function openingAt(n){
@@ -491,7 +505,7 @@ function draw(){
  warning.classList.toggle('visible',!!unusual);
  if(unusual)warning.innerHTML='⚠️ ILLEGAL MOVE? — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
  else warning.textContent='';
- const g=current(), squares=[];
+ const g=current(), repeated=isThreefoldDraw(),squares=[];
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
  const last=cursor?moves[cursor-1]:null,choices=selected?g.moves({square:selected,verbose:true}):[],targets=new Set(choices.map(m=>m.to));
  const board=$('board');board.replaceChildren();
@@ -518,7 +532,7 @@ function draw(){
  });
  renderBestMoveArrow(board,g);
  refreshGlitchView();
- $('turn').textContent=g.isCheckmate()?'체크메이트! '+(g.turn()==='w'?'흑':'백')+' 승리':g.isDraw()?'무승부':(g.turn()==='w'?'백':'흑')+' 차례'+(g.isCheck()?' · 체크!':'');
+ $('turn').textContent=g.isCheckmate()?'체크메이트! '+(g.turn()==='w'?'흑':'백')+' 승리':repeated?'🤝 삼중 반복 · 무승부':g.isDraw()?'무승부':(g.turn()==='w'?'백':'흑')+' 차례'+(g.isCheck()?' · 체크!':'');
  $('back').disabled=(cursor===0&&!accountIsAdmin())||!!battle?.isActive();$('next').disabled=cursor===moves.length||!!battle?.isActive();
  $('opening').textContent=cursor?openingAt(cursor):'시작 포지션';
  const s=scores[cursor],white=s?Math.max(5,Math.min(95,50+45*Math.tanh(s.cp/450))):50;
@@ -554,7 +568,7 @@ function draw(){
 function tap(sq){
  if(promotionPending||battle?.isLocked())return;
  const g=current();
- if(g.isGameOver())return;
+ if(gameOverWithHistory(g))return;
  const p=g.get(sq);
  if(!selected){
    if(p&&p.color===g.turn()){selected=sq;$('message').textContent='';draw();}
@@ -626,6 +640,7 @@ function maybeElectroAnomaly(){
 function move(from,to,promotion='q',byEngine=false){
  if(!byEngine&&battle?.isLocked())return false;
  const g=current();let m;
+ if(gameOverWithHistory(g))return false;
  try{m=g.move({from,to,promotion});}catch{$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 둘 수 없는 수야.';return false;}
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
@@ -755,7 +770,7 @@ settingsController=initSettings({
 battle=initBattle({
  getFen:()=>current().fen(),
  getTurn:()=>current().turn(),
- getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):current().isDraw()?'draw':null,
+ getOutcome:()=>current().isCheckmate()?(current().turn()==='w'?'b':'w'):gameOverWithHistory(current())?'draw':null,
  isCheckmate:()=>current().isCheckmate(),
  onBossCheckmate:result=>{
    const id=member()?.id;
@@ -788,7 +803,7 @@ battle=initBattle({
  hasPlayerAccount:()=>!!member(),
  onNeedAccount:()=>openAccount('login'),
  getLegalMoves:()=>current().moves({verbose:true}).map(m=>m.from+m.to+(m.promotion||'')),
- isGameOver:()=>current().isGameOver(),
+ isGameOver:()=>gameOverWithHistory(current()),
  makeMove:uci=>move(uci.slice(0,2),uci.slice(2,4),uci[4]||'q',true),
  onStart:color=>{
   // iPhone Safari may kill a second large Web Worker. Pause analysis while playing.
