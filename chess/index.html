@@ -246,7 +246,8 @@ try {
 import { initSettings } from './settings.js';
 import { initBattle } from './battle.js';
 import { CHESS_BOTS } from './chess-bots.js';
-import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, winterCraft } from './winter-event.js';
+import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
+import { initRvcSheet } from './rvc-review.js?v=rvc-sheet-1';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
@@ -390,12 +391,13 @@ const openingLines = [
 let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=null,pending=[],depth=6,scores={};
 let settingsController=null;
 let battle=null;
+let rvcSheetController=null,lastReviewMeta=null;
 let promotionPending=null;
 let rvcEnabled=false;
 let rvcReviewReady=false;
 let rvcAuthorizedGame=false;
 const rvcAllowed=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||rvcReviewReady||gameOverWithHistory(current()));
-const rvcVisible=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||(rvcEnabled&&rvcAllowed()));
+const rvcVisible=()=>!!(accountIsAdmin()&&getAdminTools().rvcLive);
 let customFen=null;
 let standardDepth=6;
 const cache=new Map();
@@ -440,16 +442,11 @@ function grade(i){
  const report=reviewReport(i);
  return [report.symbol,report.title,report.category];
 }
-$('rvcPostgameOpen').onclick=()=>{if(!$('rvcToggle').disabled){$('rvcToggle').click();if(rvcVisible())$('moves').scrollIntoView?.({behavior:'smooth',block:'start'});}};
+$('rvcPostgameOpen').onclick=()=>{if(rvcAllowed())rvcSheetController?.open(lastReviewMeta);};
 $('rvcToggle').onclick=()=>{
- if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝난 후 RVC가 열려. 관리자 Every time RVC만 대국 중 사용 가능해.';return;}
- if(!accountIsAdmin()&&!rvcEnabled&&!rvcAuthorizedGame){
-  const result=startPostgameRvc();
-  if(!result.ok){$('rvcDescription').textContent='🔒 '+result.message;return;}
-  rvcAuthorizedGame=true;
- }
- rvcEnabled=!rvcEnabled;
- draw();
+ if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝난 뒤 RVC 복습 화면이 나타나. 관리자만 실시간 평가 가능해.';return; }
+ if(accountIsAdmin()){rvcEnabled=!rvcEnabled;draw();}
+ else rvcSheetController?.open(lastReviewMeta);
 };
 function updateAnalysisDetails(){
  const container=$('moveDetails');
@@ -575,9 +572,9 @@ function draw(){
  const reviewButton=$('rvcToggle');
  const postgameButton=$('rvcPostgameOpen');
  if(postgameButton){postgameButton.hidden=accountIsAdmin()||!rvcAllowed();postgameButton.textContent=rvcVisible()?'✅ RVC 리뷰 중':'🔍 대국 종료 · RVC 리뷰 시작';}
- if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcVisible()?'✨ RVC ON':'🔍 대국 리뷰 시작';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
+ if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcVisible()?'✨ 관리자 실시간 RVC':'🔍 RVC 복습창 열기';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
  if(reviewText){
-  reviewText.textContent=!rvcAllowed()?'🔒 일반 계정은 대국 종료 후 RVC를 사용할 수 있어. 관리자는 Every time RVC 가능.':!rvcEnabled?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
+  reviewText.textContent=!rvcAllowed()?'🔒 대국이 끝나면 아래에서 RVC 복습 화면이 올라와. 관리자는 실시간 표시 가능.':!rvcVisible()?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
  }
  const list=$('moves');list.replaceChildren();
  updateAnalysisDetails();
@@ -676,7 +673,9 @@ function move(from,to,promotion='q',byEngine=false){
  try{m=g.move({from,to,promotion});}catch{$('message').textContent='⚠️ ILLEGAL MOVE — 체스 규칙상 둘 수 없는 수야.';return false;}
  moves=moves.slice(0,cursor);
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
- cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();if(!byEngine)maybeElectroAnomaly();return true;
+ cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();
+ if(!battle?.isActive()&&gameOverWithHistory(current()))queueRvcSheet({event:false,official:false,gameId:null,result:current().isCheckmate()?'checkmate':'draw'});
+ if(!byEngine)maybeElectroAnomaly();return true;
 }
 function refreshDepthOptions(){
  const sel=$('depth'),available=availableAnalysisDepths();
@@ -747,6 +746,7 @@ function startEngine(){
          }
          $('status').textContent='● Stockfish 19 연결됨';
          if(finished.i===cursor||finished.i===cursor-1)draw();
+         if(rvcSheetController?.isOpen())rvcSheetController.refresh();
          pump();
        }
      }
@@ -760,7 +760,7 @@ $('back').onclick=()=>{
  cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();
 };
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
-$('reset').onclick=()=>{battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
+$('reset').onclick=()=>{rvcSheetController?.close();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('depth').onchange=e=>{
  standardDepth=Math.min(maxAnalysisDepth(),Number(e.target.value));
@@ -787,14 +787,43 @@ function restoreGame(uciMoves){
  closePromotion();$('message').textContent='';
  settingsController?.resetBack();draw();schedule();return true;
 }
+function queueRvcSheet(meta={}){
+ const accountId=member()?.id||null;
+ const snapshotMeta={...meta,accountId};
+ lastReviewMeta=snapshotMeta;rvcReviewReady=true;
+ // Defer opening until the move callbacks have finished and the board rendered.
+ setTimeout(()=>{
+  if(lastReviewMeta!==snapshotMeta||!moves.length)return;
+  rvcSheetController?.open(snapshotMeta);
+  if(!engine)startEngine();
+ },0);
+}
+function setupRvcSheet(){
+ return initRvcSheet({
+  Chess,
+  getSnapshot:()=>({moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
+  getReport:i=>reviewReport(i),
+  getBest:i=>({san:bestMoveSan(new Chess(fenAt(i)),scores[i]?.best),pending:!scores[i]}),
+  beginReview:()=>accountIsAdmin()?{ok:true}:startPostgameRvc(),
+  completeReview:meta=>{
+   if(!meta?.event||!meta.official||meta.accountId!==member()?.id)
+    return {ok:false,message:'이 대국은 이벤트 재료 2배 보상 대상이 아니야.'};
+   const answer=awardWinterReviewBonus(meta.accountId,meta);
+   if(answer.ok){$('winterMessage').textContent=answer.message;renderWinterEvent();}
+   return answer;
+  },
+  onNeedAnalysis:()=>{if(!engine)startEngine();}
+ });
+}
 initAccount(()=>{});
+rvcSheetController=setupRvcSheet();
 initPresence(member);
 settingsController=initSettings({
  getMoves:()=>moves.map(m=>m.uci),
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
  resetView:()=>{
-  battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
+  rvcSheetController?.close();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
   draw();schedule();
  },
  onAdmin:()=>{applyAnalysisLevel();draw();}
@@ -842,12 +871,14 @@ battle=initBattle({
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
+  rvcSheetController?.close();lastReviewMeta=null;
   customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcAuthorizedGame=false;rvcEnabled=false;flipped=color==='b';
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{if(cursor>0)rvcReviewReady=true;selected=null;draw();startEngine();},
+ onStop:()=>{if(cursor>0)rvcReviewReady=true;selected=null;draw();if(!engine)startEngine();},
  onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
+ onReviewReady:data=>queueRvcSheet(data),
  onEventGameFinished:data=>{
    rvcReviewReady=true;
    const id=member()?.id;
@@ -917,6 +948,7 @@ scenarioLink.addEventListener('click', e=>{
 window.addEventListener('jiho-appearance-changed',draw);
 refreshDepthOptions();
 window.addEventListener('jiho-account-change',()=>{
+ rvcSheetController?.close();lastReviewMeta=null;
  rvcEnabled=false;rvcAuthorizedGame=false;
  applyAnalysisLevel();draw();
 });
