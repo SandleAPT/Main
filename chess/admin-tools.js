@@ -3,10 +3,10 @@
 import {isAdmin,hasPremium} from './account.js';
 import {installAdminGlitchControls} from './glitch-mode.js';
 const KEY='jiho-chess-admin-tools-v1';
-let saved={cheats:false,coach:false,power:'normal'};
+let saved={cheats:false,coach:false,rvcLive:true,power:'normal'};
 try{const read=JSON.parse(localStorage.getItem(KEY)||'null');if(read&&typeof read==='object')saved={...saved,...read};}catch{}
 function flags(){
- if(!isAdmin())return {cheats:false,coach:false,power:hasPremium()?'premium':'normal'};
+ if(!isAdmin())return {cheats:false,coach:false,rvcLive:false,power:'normal'};
  return {...saved,power:saved.power==='admin'?'admin':hasPremium()?'premium':'normal'};
 }
 let handleChange=null,handleAdvice=null;
@@ -51,16 +51,18 @@ export function setupAdminTools({onChange,onAdvice}){
     const section=document.createElement('section');
     section.id='adminToolsPanel';
     section.className='settings-section';
-    section.innerHTML='<h3>👑 관리자 치트 & 분석</h3><p>이 기기에서만 적용되는 분석 보조 기능이야. 정식 Elo 대국 중에는 추천 화살표가 나오지 않아.</p><label class="settings-line" for="adminCheatsToggle">🏹 Stockfish 최선 수 화살표 <input type="checkbox" id="adminCheatsToggle"></label><p>켜면 현재 위치에서 Stockfish가 추천하는 수를 출발 칸에서 도착 칸까지 화살표로 알려줘. 말이 추가되거나 제거되지는 않아.</p><label class="settings-line" for="adminCoachToggle">🧑‍🏫 코치 ON / OFF <input type="checkbox" id="adminCoachToggle"></label><label class="settings-line" for="adminStrongToggle">🔥 관리자 강화 분석 (깊이 20) <input type="checkbox" id="adminStrongToggle"></label><p>Premium 강화 분석은 깊이 14야. 관리자 강화 분석은 최대 깊이 20이지만, 아이폰이 느려지지 않도록 분석 시간을 약 1.1초로 제한하고 현재 위치 주변만 분석해. 실제 도달 깊이는 상황에 따라 달라져.</p><button type="button" id="adminToolClose">← 설정으로 돌아가기</button>';
+    section.innerHTML='<h3>👑 관리자 치트 & 분석</h3><p>이 기기에서만 적용되는 분석 보조 기능이야. 정식 Elo 대국 중에는 추천 화살표가 나오지 않아.</p><label class="settings-line" for="adminCheatsToggle">🏹 Stockfish 최선 수 화살표 <input type="checkbox" id="adminCheatsToggle"></label><p>켜면 현재 위치에서 Stockfish가 추천하는 수를 출발 칸에서 도착 칸까지 화살표로 알려줘. 말이 추가되거나 제거되지는 않아.</p><label class="settings-line" for="adminRvcLiveToggle">⚡ Every time RVC ON / OFF <input type="checkbox" id="adminRvcLiveToggle"></label><label class="settings-line" for="adminCoachToggle">🧑‍🏫 코치 ON / OFF <input type="checkbox" id="adminCoachToggle"></label><label class="settings-line" for="adminStrongToggle">🔥 관리자 강화 분석 (깊이 20) <input type="checkbox" id="adminStrongToggle"></label><p>Premium 강화 분석은 깊이 14야. 관리자 강화 분석은 최대 깊이 20이지만, 아이폰이 느려지지 않도록 분석 시간을 약 1.1초로 제한하고 현재 위치 주변만 분석해. 실제 도달 깊이는 상황에 따라 달라져.</p><button type="button" id="adminToolClose">← 설정으로 돌아가기</button>';
     container.append(section);
     installAdminGlitchControls(section,isAdmin());
     const cheats=document.getElementById('adminCheatsToggle');
     const coach=document.getElementById('adminCoachToggle');
+    const live=document.getElementById('adminRvcLiveToggle');
     const stronger=document.getElementById('adminStrongToggle');
     cheats.checked=!!saved.cheats;
-    coach.checked=!!saved.coach;stronger.checked=saved.power==='admin';
+    coach.checked=!!saved.coach;stronger.checked=saved.power==='admin';live.checked=!!saved.rvcLive;
     cheats.onchange=()=>{saved.cheats=cheats.checked;fire();};
     coach.onchange=()=>{saved.coach=coach.checked;fire();};
+    live.onchange=()=>{saved.rvcLive=live.checked;fire();};
     stronger.onchange=()=>{saved.power=stronger.checked?'admin':'normal';fire();};
     document.getElementById('adminToolClose').onclick=()=>{
       document.getElementById('settingsClose')?.click();
