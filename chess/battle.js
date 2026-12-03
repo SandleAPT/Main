@@ -350,6 +350,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     destroyWorker();
     refresh();
     onStop?.();
+    if(played)onReviewReady?.({gameId,botId:activeBot?.id||null,elo:rating(),player,result,
+      event:eventMode,practice:practiceFallback,resigned:true,official});
     label(official?'🏳️ 기권 · 패배로 기록됐어.':'🏳️ 기권 · 대국을 종료했어. (평가 기록 없음)');
     assessmentOpponent=null;
     lastCoachCheckpoint=0;coachCheckpointText='';
