@@ -811,7 +811,7 @@ function setupShareMenu(){
   '<button type="button" id="chessShareClose" class="share-close" aria-label="공유창 닫기">✕</button>'+
   '<h2>♟️ JIHO CHESS LAB 공유</h2>'+
   '<p class="share-slogan">여러분의 GitHub와 공유가 큰 힘이 됩니다!</p>'+
-  '<div class="share-buttons"><button id="chessShareLink" type="button">💚 게임 링크 공유</button><button id="chessBackupFile" type="button">📁 파일로 저장</button><button id="chessCloudBackup" type="button">☁️ CloudSave</button></div>'+
+  '<div class="share-buttons"><button id="chessShareLink" type="button">💚 게임 링크 공유</button><button id="chessGitHub" type="button">🌟 GitHub 방문</button><button id="chessBackupFile" type="button">📁 파일로 저장</button><button id="chessCloudBackup" type="button">☁️ CloudSave</button></div>'+
   '<p>CloudSave는 아이폰 파일 공유창에서 iCloud Drive 등을 선택하는 방식이야. 자동 클라우드 업로드나 기기 간 동기화 기능은 아직 없어.</p>'+
   '<label for="chessBackupImport">📥 백업 파일 불러오기</label><input id="chessBackupImport" type="file" accept=".json,application/json">'+
   '<p class="share-notice" id="chessShareNotice" role="status" aria-live="polite"></p></div>';
@@ -827,6 +827,7 @@ function setupShareMenu(){
  el('chessShareClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
  overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ el('chessGitHub').onclick=()=>window.open('https://github.com/SandleAPT/sandleapt.github.io','_blank','noopener,noreferrer');
  el('chessShareLink').onclick=async()=>{
   try{notice(await shareChessLink());}catch(error){notice('공유에 실패했어: '+error.message);}
  };
