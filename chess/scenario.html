@@ -232,7 +232,7 @@ render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 �
 </script>
 <script type="module">
 import { initAccount, member, hasScenario, consumeTrial, openAccount } from './account.js?v=account-full-language-20261203-6';
-import { installLanguageUI } from './user-language.js?v=complete-languages-1';
+import { installGlobalTranslations } from './user-language.js?v=language-coverage-20261203-2';
 let wall = null;
 function updateAccess() {
   if (!wall) return;
@@ -251,7 +251,7 @@ function showWall() {
   updateAccess();
 }
 initAccount(()=>{updateAccess();});
-installLanguageUI(member);
+installGlobalTranslations(member);
 showWall();
 window.addEventListener('jiho-account-change', updateAccess);
 for (const id of ['save','fenDownload']) {
