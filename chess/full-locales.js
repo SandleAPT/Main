@@ -1,6 +1,11 @@
 // Korean UI originals with native translations. Dynamic SAN, player names and
 // chess piece glyphs are never translated. This is not a translation of user data.
 export const LOCALE_ROWS=[
+["RVC 리뷰 중","RVC review in progress","Revisión RVC en curso","RVCレビュー中","RVC-Analyse läuft"],
+["자체 정확도 추정 · 백","Estimated accuracy · White","Precisión estimada · Blancas","推定精度 · 白","Geschätzte Genauigkeit · Weiß"],
+[" · 흑 "," · Black "," · Negras "," · 黒 "," · Schwarz "],
+["첫 수를 두면 수의 평가와 엔진 추천 수가 여기에 표시돼.","Move evaluations and engine recommendations will appear here after the first move.","Las evaluaciones y recomendaciones del motor aparecerán aquí después de la primera jugada.","最初の手を指すと、ここに評価とエンジンの推奨手が表示されます。","Nach dem ersten Zug erscheinen hier Zugbewertungen und Engine-Empfehlungen."],
+["대국 종료 · RVC 리뷰 시작","Game over · Start RVC review","Partida terminada · Iniciar revisión RVC","対局終了 · RVCレビュー開始","Partie beendet · RVC-Analyse starten"],
 ["쿠폰과 게임 내 관리자 모드는 이 기기에 저장돼. 공개 웹사이트의 코드 입력은 진짜 서버 인증이 아니야.","Coupons and in-game admin mode are stored on this device. Entering a code on this public website is not server authentication.","Los cupones y el modo administrador se guardan en este dispositivo. Introducir un código en este sitio público no equivale a autenticación del servidor.","クーポンとゲーム内管理者モードはこの端末に保存されます。公開サイトでのコード入力はサーバー認証ではありません。","Gutscheine und der Adminmodus werden auf diesem Gerät gespeichert. Die Codeeingabe auf dieser öffentlichen Website ist keine Serverauthentifizierung."],
 ["쿠폰 코드","Coupon code","Código de cupón","クーポンコード","Gutscheincode"],
 ["쿠폰 입력","Enter coupon","Introducir cupón","クーポン入力","Gutschein eingeben"],
