@@ -243,7 +243,7 @@ try {
     throw new Error('chess.js failed to load: '+networkError);
   }
 }
-import { initSettings } from './settings.js';
+import { initSettings } from './settings.js?v=local-autosave-20261203-1';
 import { initBattle } from './battle.js';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
