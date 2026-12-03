@@ -27,6 +27,16 @@ export const premiumTierName=()=>['일반','Premium','Platinum Premium','Diamond
 export const maxAnalysisDepth=()=>[6,8,12,15,20][premiumTier()];
 export const availableAnalysisDepths=()=>[6,8,12,15,20][premiumTier()]>=20?[6,8,10,12,13,15,17,20]:[6,8,10,12,13,15].filter(x=>x<=maxAnalysisDepth());
 export const avatarLimit=()=>[0,1,5,10,10][premiumTier()];
+export const hasPostgameRvcUnlimited=()=>premiumTier()>=3;
+export function startPostgameRvc(){
+ const u=member();if(!u)return {ok:false,message:'로그인이 필요해.'};
+ if(hasPostgameRvcUnlimited())return {ok:true,unlimited:true};
+ if(u.postgameRvcUsed)return {ok:false,message:'첫 무료 RVC를 사용했어. Diamond Premium에서 무제한 리뷰를 해금해 줘.'};
+ u.postgameRvcUsed=true;
+ if(!persist()){u.postgameRvcUsed=false;return {ok:false,message:'저장 실패'};}
+ changed();return {ok:true,trial:true};
+}
+
 export const hasScenarioReviewUnlimited=()=>!!member()&&(isAdmin()||premiumTier()>=3||!!member().scenarioReviewPurchased);
 export function useScenarioReview(){
  const u=member();if(!u)return {ok:false,message:'먼저 로그인해 줘.'};
