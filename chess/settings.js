@@ -4,6 +4,8 @@
 import { member, openAccount, isAdmin as accountIsAdmin, setAdmin as accountSetAdmin, switchToAdminProfile, leaveAdminProfile } from './account.js?v=account-cloudsave-20261203-5';
 const STORAGE = 'jiho-chess-settings-v1';
 const GAME = 'jiho-chess-saved-game-v1';
+const AUTOSAVE = 'jiho-chess-autosave-v1-';
+const AUTO_PERIOD = 5*60*1000;
 const FEEDBACK = 'jiho-chess-feedback-local-v1';
 const ISSUE_URL = 'https://github.com/SandleAPT/sandleapt.github.io/issues/new';
 const $ = id => document.getElementById(id);
@@ -28,6 +30,22 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
   let active = false;
   let view = 'settings';
   let selectedIssue = null;
+  // The autosave has its own device-only slot; manual saves remain untouched.
+  function autosave(){
+    const id=member()?.id;
+    if(!id)return false;
+    const moves=getMoves();
+    if(!Array.isArray(moves)||!moves.length||moves.length>5000)return false;
+    const key=AUTOSAVE+id,signature=moves.join(' ');
+    if(read(key,null)?.signature===signature)return false;
+    const time=new Date();
+    return put(key,{moves:[...moves],signature,date:time.toLocaleString('ko-KR'),savedAt:time.toISOString()});
+  }
+  setInterval(autosave,AUTO_PERIOD);
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden')autosave();
+  });
+  window.addEventListener('pagehide',autosave);
 
   const top = document.querySelector('header');
   if (!top) return { atStartBack: () => false, resetBack: () => {} };
@@ -357,16 +375,29 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
       return;
     }
     if(view==='saved'){
-      const saved=read(GAME+'-'+(member()?.id||'guest'),null);
-      body.innerHTML='<div class="settings-section"><h3>저장된 기보</h3><p>'+
-        (saved&&Array.isArray(saved.moves)?'저장된 수: '+saved.moves.length+'개 · '+safe(saved.date||''):'저장된 기보가 없어.')+
-        '</p><div class="settings-row"><button id="loadGame">기보 불러오기</button><button id="removeGame">저장 삭제</button></div></div><button id="returnSettings">← 설정으로 돌아가기</button>';
-      $('loadGame').onclick=()=>{
-        if(!saved||!Array.isArray(saved.moves)){say('불러올 기보가 없어.',false);return;}
-        const ok=restoreMoves(saved.moves);
-        if(ok){say('기보를 불러왔어!');close();}else say('저장된 기보가 올바르지 않아.',false);
+      const id=member()?.id||'guest';
+      const saved=read(GAME+'-'+id,null),automatic=read(AUTOSAVE+id,null);
+      const description=data=>data&&Array.isArray(data.moves)?'저장된 수: '+data.moves.length+'개 · '+safe(data.date||''):'저장된 기보가 없어.';
+      body.innerHTML='<div class="settings-section"><h3>💾 수동 저장 기록</h3><p>'+description(saved)+
+        '</p><div class="settings-row"><button id="loadGame">수동 저장 불러오기</button><button id="removeGame">수동 저장 삭제</button></div></div>'+
+        '<div class="settings-section"><h3>⏱️ 자동 저장 · 5분 간격</h3><p>'+description(automatic)+
+        '</p><div class="settings-row"><button id="loadAutoGame">자동 저장 불러오기</button><button id="removeAutoGame">자동 저장 삭제</button></div>'+
+        '<p>현재 계정의 대국을 기기에만 저장해. 브라우저 데이터를 지우면 기록이 사라질 수 있어.</p></div>'+
+        '<button id="returnSettings">← 설정으로 돌아가기</button>';
+      const load=(data,label)=>{
+        if(!data||!Array.isArray(data.moves)){say('불러올 '+label+' 기록이 없어.',false);return;}
+        if(!confirm(label+' 기록을 현재 체스판으로 복구할까?'))return;
+        if(restoreMoves(data.moves)){say(label+' 기록 복구 완료!');close();}
+        else say('저장된 기보가 올바르지 않아.',false);
       };
-      $('removeGame').onclick=()=>{if(confirm('저장된 기보를 삭제할까?')){localStorage.removeItem(GAME+'-'+(member()?.id||'guest'));render();}};
+      $('loadGame').onclick=()=>load(saved,'수동 저장');
+      $('loadAutoGame').onclick=()=>load(automatic,'자동 저장');
+      $('removeGame').onclick=()=>{
+        if(confirm('수동 저장 기록을 삭제할까?')){localStorage.removeItem(GAME+'-'+id);render();}
+      };
+      $('removeAutoGame').onclick=()=>{
+        if(confirm('자동 저장 기록을 삭제할까?')){localStorage.removeItem(AUTOSAVE+id);render();}
+      };
       $('returnSettings').onclick=()=>nav('settings');
       return;
     }
@@ -381,8 +412,8 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     </div>
     <div class="settings-section"><h3>👤 계정</h3>
       <p>접속 중: ${safe(member()?.name||"로그인 필요")}</p><div class="settings-row"><button id="openProfile">👤 내 계정 / 로그아웃</button><button id="openPurchases">🛒 구매목록</button></div>
-      <div class="settings-row"><button id="saveGame">💾 기보 저장</button><button id="savedGame">📁 기보 불러오기</button></div>
-      <p>저장 기능은 이 기기의 Safari에만 적용돼. 다른 기기로 자동 동기화되지는 않아.</p>
+      <div class="settings-row"><button id="saveGame">💾 기보 저장</button><button id="savedGame">📁 저장 기록 · 자동 저장</button></div>
+      <p>⏱️ 5분마다 현재 대국을 이 기기에 자동 저장해. 화면을 떠날 때도 저장을 시도해. 수동 저장·CloudSave와는 별개이고 다른 기기로 자동 동기화되지는 않아.</p>
       <label for="adminPassword">관리자 모드</label><input id="adminPassword" type="password" placeholder="관리자 코드" autocomplete="off">
       <button id="adminLogin">👑 관리자 모드로 전환</button>
       ${isAdmin?'<div class="settings-row" style="margin-top:8px"><button class="primary" id="adminInbox">✉️ 관리자 제보함</button><button id="adminLogout">일반 모드로 전환</button></div>':''}
