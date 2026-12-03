@@ -2,8 +2,11 @@
 
 ### ELEMENT-20261203-01 — 원소 조합 게임 MVP
 
-- 담당: GPT, 상태: `in_progress`, 시작: 2026-12-03 21:36:21 KST. 범위: `elements/` 신규 파일 및 이 인계 항목만. 기존 포털·체스·하자 기능 변경 없음.
-- 사용자 요청: Doodle God 유형의 독립 웹 게임을 GitHub Pages에 공개. 임시 제목 ELEMENT ATLAS. 기본 원소 조합, 발견 도감, 로컬 저장의 첫 플레이 가능 버전 구현·검증 예정.
+- 담당: GPT, 상태: `done` (구현·핵심 로직 검증, Pages 및 모바일 실기기 미확인), 완료: 2026-12-03 21:40:55 KST.
+- 사용자 요청: Doodle God 유형의 독립 웹 게임 GitHub Pages 공개. 임시 제목 ELEMENT ATLAS v0.1.0. 기본 4종 포함 원소 70종, 중복 없는 조합 75개, 힌트·도감·검색·분류·발견 기록·자동 로컬 저장. 게임 규칙과 과학 원리 구분 안내. 게임 전용 로컬 저장 키 `element-atlas:save:v1`.
+- 변경: `elements/index.html`, `style.css`, `elements.js`, `game.js`, `engine.test.cjs`, `README.md` 및 이 인계 항목. 루트·체스·하자·아카이브의 기능 및 자료 변경 없음.
+- 검증: 실제 작성한 핵심 데이터/엔진 함수 실행으로 4종 시작·조합 역순·같은 원소·미발견·기발견·실패·잠긴 원소 거부·70종 전체 도달·저장 왕복·잘못된 저장값 필터 통과. 브라우저 렌더링/터치/드래그/라이브 Pages 미확인. GitHub main 게임 커밋 `35a2fd73a163190a1628ea8b42577969d67124f5`.
+- 다음: 공개 https://sandleapt.github.io/elements/ 접속 확인 및 모바일 화면·실제 조작 점검. 재현 `node elements/engine.test.cjs`, `node --check elements/game.js`, `python -m http.server 8000` 후 `/elements/`에서 조합·재접속 확인. Archive Roadmap 변경 없음.
 
 ### MINUTES-20261010-02 — 작성자 새 회의 등록
 - 사용자 후속 결정: 주희님 작성자 키에 새 회의 등록 허용. 기존 회의 삭제·발행·설정/명단 수정은 관리자 전용 유지.
