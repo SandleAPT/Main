@@ -1,6 +1,6 @@
 // JIHO CHESS LAB Coach Elo estimate. Not a FIDE/Chess.com official rating.
 // Each authenticated local game profile has a separate estimate starting at 1250.
-import { member } from './account.js?v=account-cloudsave-20261203-5';
+import { member } from './account.js?v=account-full-language-20261203-6';
 const PREFIX='jiho-chess-coach-elo-v1:';
 export const INITIAL_ELO=1250;
 export const GRANDMASTER_ELO=3000;
