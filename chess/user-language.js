@@ -1,5 +1,5 @@
 // Per-account language preferences. Browser-local, no backend.
-import {LOCALE_ROWS} from './full-locales.js?v=global-ui-3';
+import {LOCALE_ROWS} from './full-locales.js?v=global-ui-4';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
 const PREFIX='jiho-chess-language-v1:';
