@@ -156,7 +156,7 @@ function tap(sq){
     }else{
       heldPiece=existing;
       tool=existing;
-      notify(sq+'의 '+glyph[existing]+' 기물을 집어 들었어. 빈칸에 놓아 봐!');
+      notify(sq+' · '+glyph[existing]+' · 기물을 집어 들었어. 빈칸에 놓아 봐!');
     }
     selection=null;render();return;
   }
@@ -166,7 +166,7 @@ function tap(sq){
   board[sq]=piece;
   if(heldPiece)heldPiece=null;
   selection=null;render();
-  notify(sq+'에 '+glyph[piece]+' 기물 하나를 놓았어.');
+  notify(sq+' · '+glyph[piece]+' · 기물 하나를 놓았어.');
   return;
  }
  if(!selection){if(board[sq])selection=sq;else notify('이동할 기물을 먼저 선택해!');render();return;}
@@ -232,7 +232,7 @@ render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 �
 </script>
 <script type="module">
 import { initAccount, member, hasScenario, consumeTrial, openAccount } from './account.js?v=account-full-language-20261203-6';
-import { installGlobalTranslations } from './user-language.js?v=language-source-audit-20261203-1';
+import { installGlobalTranslations } from './user-language.js?v=language-source-audit-20261203-2';
 let wall = null;
 function updateAccess() {
   if (!wall) return;
