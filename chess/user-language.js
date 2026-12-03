@@ -1,4 +1,5 @@
 // Per-account language preferences. Browser-local, no backend.
+import {LOCALE_ROWS} from './full-locales.js?v=global-ui-1';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
@@ -35,6 +36,84 @@ export function optionsInto(select,code){
   select.append(option);
  }
  select.value=code;
+}
+// Native per-language text substitutions for the rest of the game UI.
+// Only original Korean interface strings are matched; moves, piece symbols,
+// player-entered content, and account IDs remain untouched.
+const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
+const LOCALE_EXACT=new Map(LOCALE_ROWS.map(row=>[row[0],row]));
+const LOCALE_PHRASES=[...LOCALE_ROWS].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
+export function translateGameText(text,code){
+ if(code==='ko'||!LOCALE_COLUMN[code]||typeof text!=='string'||!/[가-힣]/.test(text))return text;
+ const match=text.match(/^(\s*)([\s\S]*?)(\s*)$/);
+ const original=match?.[2]??text;
+ const single=LOCALE_EXACT.get(original);
+ if(single)return (match?.[1]||'')+single[LOCALE_COLUMN[code]]+(match?.[3]||'');
+ let next=original;
+ // Replace longer phrases first; only strings likely to be UI prose. This
+ // avoids changing chess SAN, and short fragments never match inside words.
+ for(const row of LOCALE_PHRASES){
+  if(next.includes(row[0]))next=next.split(row[0]).join(row[LOCALE_COLUMN[code]]);
+ }
+ return (match?.[1]||'')+next+(match?.[3]||'');
+}
+const SKIP_LOCALIZATION='script,style,code,pre,textarea,[data-no-translate]';
+function installDynamicTranslations(getLanguage){
+ const textRecords=new WeakMap(),attrRecords=new WeakMap();
+ function skipped(element){
+  return !!element?.closest?.(SKIP_LOCALIZATION);
+ }
+ function translateOne(node,code){
+  if(!node||node.nodeType!==3||skipped(node.parentElement))return;
+  const current=node.nodeValue??'';
+  const old=textRecords.get(node);
+  const original=old&&old.rendered===current?old.original:current;
+  const rendered=translateGameText(original,code);
+  textRecords.set(node,{original,rendered});
+  if(rendered!==current)node.nodeValue=rendered;
+ }
+ function translateAttribute(el,attribute,code){
+  if(!el?.hasAttribute?.(attribute)||skipped(el))return;
+  const current=el.getAttribute(attribute)||'';
+  let state=attrRecords.get(el);
+  if(!state){state=new Map();attrRecords.set(el,state);}
+  const previous=state.get(attribute);
+  const original=previous&&previous.rendered===current?previous.original:current;
+  const rendered=translateGameText(original,code);
+  state.set(attribute,{original,rendered});
+  if(rendered!==current)el.setAttribute(attribute,rendered);
+ }
+ function translateTree(root,code){
+  if(!root)return;
+  if(root.nodeType===3){translateOne(root,code);return;}
+  if(root.nodeType!==1&&root.nodeType!==9&&root.nodeType!==11)return;
+  if(root.nodeType===1&&skipped(root))return;
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  let node;
+  while((node=walker.nextNode()))translateOne(node,code);
+  const elements=root.nodeType===1?[root,...root.querySelectorAll('[placeholder],[title],[aria-label]')]:
+   [...root.querySelectorAll('[placeholder],[title],[aria-label]')];
+  for(const el of elements)for(const name of ['placeholder','title','aria-label'])translateAttribute(el,name,code);
+ }
+ const full=()=>translateTree(document.body,getLanguage());
+ let queued=false;
+ let changed=new Set();
+ const observer=new MutationObserver(mutations=>{
+  for(const record of mutations){
+   if(record.type==='characterData')changed.add(record.target);
+   else for(const node of record.addedNodes)changed.add(node);
+  }
+  if(queued)return;queued=true;
+  queueMicrotask(()=>{
+   queued=false;
+   const roots=changed;changed=new Set();
+   const code=getLanguage();
+   for(const root of roots)translateTree(root,code);
+  });
+ });
+ if(document.body)observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ full();
+ return {applyAll:full,disconnect:()=>observer.disconnect()};
 }
 export function installLanguageUI(getMember){
  const holder=document.getElementById('settingsBody');
@@ -92,10 +171,11 @@ export function installLanguageUI(getMember){
    }
   }finally{busy=false;}
  }
+ const localized=installDynamicTranslations(lang);
  const observer=new MutationObserver(()=>{if(!busy)queueMicrotask(apply);});
  if(holder)observer.observe(holder,{childList:true,subtree:false});
- window.addEventListener('jiho-language-changed',apply);
- window.addEventListener('jiho-account-change',apply);
- apply();
+ window.addEventListener('jiho-language-changed',()=>{apply();localized.applyAll();});
+ window.addEventListener('jiho-account-change',()=>{apply();localized.applyAll();});
+ apply();localized.applyAll();
  return {apply,language:lang};
 }
