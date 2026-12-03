@@ -177,8 +177,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 </div>
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
-<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra"><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8" selected>8 · 기본</option><option value="10">10 · 정밀</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
-<div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="rvc-toolbar"><strong>RVC · ReView Chess!</strong><button id="rvcToggle" type="button" aria-pressed="true">✨ RVC ON</button></div>
+<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra"><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
+<div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="rvc-toolbar"><strong>RVC · ReView Chess!</strong><button id="rvcToggle" type="button" aria-pressed="false">🔒 대국 종료 후 RVC</button></div>
 <p class="rvc-review-note" id="rvcDescription">기보에서 수를 선택하면 도착 칸 오른쪽 위에 평가 기호가 표시돼. RVC 평가는 Stockfish 분석을 활용한 자체 분류야.</p>
 <div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>?? 블런더</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
@@ -218,7 +218,7 @@ import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './a
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
-import { initAccount, member, hasScenario, hasPremium, hasStockfish, openAccount, isAdmin as accountIsAdmin } from './account.js';
+import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, openAccount, isAdmin as accountIsAdmin } from './account.js';
 import { initPresence } from './presence.js';
 import { installLanguageUI } from './user-language.js';
 import { installCouponControls } from './coupon-ui.js';
@@ -357,8 +357,11 @@ let settingsController=null;
 let battle=null;
 let promotionPending=null;
 let rvcEnabled=true;
+let rvcReviewReady=false;
+const rvcAllowed=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||rvcReviewReady||current().isGameOver());
+const rvcVisible=()=>rvcEnabled&&rvcAllowed();
 let customFen=null;
-let standardDepth=8;
+let standardDepth=6;
 const cache=new Map();
 const current=()=>cursor?new Chess(moves[cursor-1].fen):new Chess(customFen||undefined);
 const fenAt=i=>i?moves[i-1].fen:new Chess(customFen||undefined).fen();
@@ -390,9 +393,8 @@ function grade(i){
  return [report.symbol,report.title,report.category];
 }
 $('rvcToggle').onclick=()=>{
+ if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝나야 RVC를 시작할 수 있어. 관리자 Every time RVC는 예외야.';return;}
  rvcEnabled=!rvcEnabled;
- $('rvcToggle').textContent=rvcEnabled?'✨ RVC ON':'RVC OFF';
- $('rvcToggle').setAttribute('aria-pressed',String(rvcEnabled));
  draw();
 };
 function updateAnalysisDetails(){
@@ -406,7 +408,7 @@ function updateAnalysisDetails(){
   container.textContent='첫 수를 두면 수의 평가와 엔진 추천 수가 여기에 표시돼.';
   return;
  }
- const i=cursor-1,report=rvcEnabled?reviewReport(i):moveReport(i,moves,scores,boardAt),m=moves[i];
+ const i=cursor-1,report=rvcVisible()?reviewReport(i):moveReport(i,moves,scores,boardAt),m=moves[i];
  const best=bestMoveSan(boardAt(i),report.best);
  container.replaceChildren();
  const heading=document.createElement('h3');
@@ -480,7 +482,7 @@ function draw(){
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
  const last=cursor?moves[cursor-1]:null,choices=selected?g.moves({square:selected,verbose:true}):[],targets=new Set(choices.map(m=>m.to));
  const board=$('board');board.replaceChildren();
- const lastReport=rvcEnabled&&last?reviewReport(cursor-1):null;
+ const lastReport=rvcVisible()&&last?reviewReport(cursor-1):null;
  squares.forEach((sq,i)=>{
  const p=g.get(sq),b=document.createElement('button');
  b.className='square '+(((files.indexOf(sq[0])+Number(sq[1]))%2)?'dark':'light')+((selected===sq||last?.from===sq||last?.to===sq)?' selected':'');
@@ -511,8 +513,10 @@ function draw(){
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  const reviewText=$('rvcDescription');
+ const reviewButton=$('rvcToggle');
+ if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcEnabled?'✨ RVC ON':'RVC OFF';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
  if(reviewText){
-  reviewText.textContent=!rvcEnabled?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
+  reviewText.textContent=!rvcAllowed()?'🔒 일반 계정은 대국 종료 후 RVC를 사용할 수 있어. 관리자는 Every time RVC 가능.':!rvcEnabled?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
  }
  const list=$('moves');list.replaceChildren();
  updateAnalysisDetails();
@@ -524,10 +528,10 @@ function draw(){
      const m=moves[j];if(!m){row.append(document.createElement('span'));continue;}
      const b=document.createElement('button');b.className='move'+(cursor===j+1?' active':'');
      const title=document.createElement('b');title.textContent=m.san;
-     const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=rvcEnabled?symbol+' '+description:description;
-     if(rvcEnabled)tag.className='rvc-move-badge '+category;
-     if(!rvcEnabled&&isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
-     if(!rvcEnabled&&['??','?','?!','???'].includes(symbol))tag.className='bad';
+     const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=rvcVisible()?symbol+' '+description:'대국 진행 중';
+     if(rvcVisible())tag.className='rvc-move-badge '+category;
+     if(rvcVisible()&&isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
+     if(rvcVisible()&&['??','?','?!','???'].includes(symbol))tag.className='bad';
      b.append(title,tag);b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();if(depth>=14)schedule();};row.append(b);
    }list.append(row);
  }
@@ -612,9 +616,18 @@ function move(from,to,promotion='q',byEngine=false){
  moves.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:g.fen(),color:m.color,from:m.from,to:m.to});
  cursor=moves.length;selected=null;closePromotion();$('message').textContent='';settingsController?.resetBack();schedule();draw();battle?.afterMove();if(!byEngine)maybeElectroAnomaly();return true;
 }
+function refreshDepthOptions(){
+ const sel=$('depth'),available=availableAnalysisDepths();
+ const requested=Number(sel.value)||standardDepth;
+ sel.replaceChildren();
+ for(const d of available){const option=document.createElement('option');option.value=String(d);option.textContent=d+' · '+(d===6?'기본':d>=17?'관리자':premiumTierName());sel.append(option);}
+ standardDepth=available.includes(requested)?requested:Math.min(maxAnalysisDepth(),available.at(-1));
+ sel.value=String(standardDepth);
+}
 function applyAnalysisLevel(){
+ refreshDepthOptions();
  const flags=getAdminTools();
- const nextDepth=flags.power==='admin'?20:flags.power==='premium'?14:standardDepth;
+ const nextDepth=accountIsAdmin()&&flags.power==='admin'?20:Math.min(maxAnalysisDepth(),standardDepth);
  if(nextDepth===depth){draw();return;}
  depth=nextDepth;scores={};
  if(!battle?.isActive())startEngine();
@@ -688,7 +701,7 @@ $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length
 $('reset').onclick=()=>{battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('depth').onchange=e=>{
- standardDepth=Number(e.target.value);
+ standardDepth=Math.min(maxAnalysisDepth(),Number(e.target.value));
  applyAnalysisLevel();
 };
 $('pgn').onclick=()=>{
@@ -754,7 +767,7 @@ battle=initBattle({
  eventBots:WINTER_EVENT.bots,
  isEventOpen:winterEventOpen,
  canChallengeEventBot:botId=>botId==='winter-coach'?!!getWinterProgress(member()?.id).coachUnlocked:botId==='electro'?!getWinterProgress(member()?.id).electroPlayed:true,
- hasPremium,
+ hasPremium:hasJerry,
  canUseStockfish:hasStockfish,
  onNeedPurchase:()=>openAccount(member()?'purchases':'login'),
  hasPlayerAccount:()=>!!member(),
@@ -767,13 +780,14 @@ battle=initBattle({
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
-  customFen=null;moves=[];cursor=0;selected=null;scores={};flipped=color==='b';
+  customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;flipped=color==='b';
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
- onStop:()=>{selected=null;draw();startEngine();},
- onFinished:recordFinishedBattle,
+ onStop:()=>{if(cursor>0)rvcReviewReady=true;selected=null;draw();startEngine();},
+ onFinished:data=>{rvcReviewReady=true;recordFinishedBattle(data);draw();},
  onEventGameFinished:data=>{
+   rvcReviewReady=true;
    const id=member()?.id;
    const response=recordWinterBotWin(id,data);
    if(response.ok){
@@ -787,6 +801,7 @@ battle=initBattle({
    if(update)$('message').textContent='🤖 봇에게 졌어. 내 Elo '+update.before+' → '+update.after+' ('+(update.after-update.before)+')';
  },
  onAssessmentFinished:result=>{
+   rvcReviewReady=true;
    const update=recordEloAssessment(result);
    if(update){
      $('message').textContent='🎓 Coach Elo 평가 완료! '+update.before+' → '+update.after+' Elo ('+(update.after>=update.before?'+':'')+(update.after-update.before)+')';
