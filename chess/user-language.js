@@ -79,6 +79,19 @@ export function translateGameText(text,code){
   const token=new RegExp('(^|[^가-힣])'+row[0]+'(?=$|[^가-힣])','g');
   next=next.replace(token,(_match,prefix)=>prefix+row[LOCALE_COLUMN[code]]);
  }
+ // Dynamic counters such as "2개" and "3수" are assembled at runtime.
+ // Translate their unit as well so inventories and move counts do not remain
+ // half Korean after a language change.
+ const units={
+  개:[' items',' unidades','個',' Stück'],
+  수:[' moves',' jugadas','手',' Züge'],
+  번:[' times',' veces','回',' Mal'],
+  판:[' games',' partidas','局',' Partien'],
+  분:[' minutes',' minutos','分',' Minuten'],
+  초:[' seconds',' segundos','秒',' Sekunden']
+ };
+ const column=LOCALE_COLUMN[code]-1;
+ next=next.replace(/(\d+)\s*(개|수|번|판|분|초)(?![가-힣])/g,(_full,num,unit)=>num+units[unit][column]);
  return (match?.[1]||'')+next+(match?.[3]||'');
 }
 const SKIP_LOCALIZATION='script,style,code,pre,textarea,[data-no-translate]';
