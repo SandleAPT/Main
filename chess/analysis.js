@@ -17,6 +17,13 @@ function lossScore(before,after,color){
   }
   return Math.max(0,Math.min(800,delta));
 }
+// RVC ??? is reserved for a newly allowed forced checkmate against the
+// player who made this move. The engine mate values are WHITE-relative.
+// Ordinary material loss, even losing a queen, can never produce ???.
+function exposesForcedMate(before,after,color){
+  const enemyWinning=mate=>Number.isFinite(mate)&&(color==='w'?mate<0:mate>0);
+  return enemyWinning(after.mate)&&!enemyWinning(before.mate);
+}
 function goodSacrificeCandidate(beforeBoard,afterBoard,m,loss,best){
   if(!best||loss>15||!m||!['n','b','r','q'].includes(afterBoard.get(m.to)?.type))return false;
   // Offering an important piece to a legal capture without worsening engine evaluation.
@@ -36,7 +43,7 @@ export function moveReport(i,moves,scores,makeBoard){
   const loss=lossScore(before,after,m.color);
   let symbol='👍',title='좋은 수',category='good';
   const exact=sameMove(before.best,m.uci);
-  if(loss>=500){symbol='???';title='체스를 포기한 수';category='collapse';}
+  if(exposesForcedMate(before,after,m.color)){symbol='???';title='체스를 포기한 수';category='collapse';}
   else if(loss>=250){symbol='??';title='블런더';category='blunder';}
   else if(loss>=120){symbol='?';title='실수';category='mistake';}
   else if(loss>=60){symbol='?!';title='불확실';category='inaccuracy';}
@@ -63,7 +70,7 @@ export function moveReport(i,moves,scores,makeBoard){
   else if(category==='good')description=exact?'최선 수와 일치했지만 분석 깊이가 아직 충분하지 않아 좋은 수로 표시했어.':'형세를 크게 잃지 않은 수야.';
   else if(category==='inaccuracy')description='다른 수를 두었다면 조금 더 좋은 형세를 유지할 수 있었어.';
   else if(category==='mistake')description='이 수로 형세가 눈에 띄게 나빠졌어. 이전 위치에서 다른 수를 찾아보자.';
-  else if(category==='collapse')description='엔진 기준 약 5폰 이상의 막대한 손실이 발생했어. RVC의 특별한 ??? 등급이야.';
+  else if(category==='collapse')description='이 수를 둔 뒤 상대에게 새로 강제 체크메이트 수순이 생겼어. 퀸을 잃는 등의 단순 기물 손실과는 구별해.';
   else description='큰 형세 손실이 발생했어. 체크와 기물 위협을 다시 살펴봐.';
   return {symbol,title,category,description,loss,best:before.best||null,depth:Math.min(before.depth,after.depth),exact};
 }
