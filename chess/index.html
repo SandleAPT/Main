@@ -247,7 +247,7 @@ import { initSettings } from './settings.js?v=local-autosave-20261203-1';
 import { initBattle } from './battle.js';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
-import { initRvcSheet } from './rvc-review.js?v=rvc-sheet-1';
+import { initRvcSheet } from './rvc-review.js?v=rvc-fixes-20261203-1';
 import { installGlitchMode, refreshGlitchView, unlockGlitchByMate } from './glitch-mode.js';
 import { setupAdminTools, getAdminTools } from './admin-tools.js';
 import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './achievements.js';
@@ -443,11 +443,11 @@ function grade(i){
  const report=reviewReport(i);
  return [report.symbol,report.title,report.category];
 }
-$('rvcPostgameOpen').onclick=()=>{if(rvcAllowed())rvcSheetController?.open(lastReviewMeta);};
+$('rvcPostgameOpen').onclick=()=>{if(rvcAllowed())rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});};
 $('rvcToggle').onclick=()=>{
  if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝난 뒤 RVC 복습 화면이 나타나. 관리자만 실시간 평가 가능해.';return; }
  if(accountIsAdmin()){rvcEnabled=!rvcEnabled;draw();}
- else rvcSheetController?.open(lastReviewMeta);
+ else rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});
 };
 function updateAnalysisDetails(){
  const container=$('moveDetails');
@@ -761,7 +761,7 @@ $('back').onclick=()=>{
  cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();
 };
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
-$('reset').onclick=()=>{rvcSheetController?.close();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
+$('reset').onclick=()=>{rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('depth').onchange=e=>{
  standardDepth=Math.min(maxAnalysisDepth(),Number(e.target.value));
@@ -862,7 +862,7 @@ function setupShareMenu(){
 }
 function queueRvcSheet(meta={}){
  const accountId=member()?.id||null;
- const snapshotMeta={...meta,accountId};
+ const snapshotMeta={...meta,accountId,flipped};
  lastReviewMeta=snapshotMeta;rvcReviewReady=true;
  // Defer opening until the move callbacks have finished and the board rendered.
  setTimeout(()=>{
@@ -874,7 +874,7 @@ function queueRvcSheet(meta={}){
 function setupRvcSheet(){
  return initRvcSheet({
   Chess,
-  getSnapshot:()=>({moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
+  getSnapshot:()=>({flipped:lastReviewMeta?.flipped??flipped,moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
   getReport:i=>reviewReport(i),
   getBest:i=>({san:bestMoveSan(new Chess(fenAt(i)),scores[i]?.best),pending:!scores[i]}),
   // Event matches have a special review pass: no Diamond requirement for
@@ -899,7 +899,7 @@ settingsController=initSettings({
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
  resetView:()=>{
-  rvcSheetController?.close();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
+  rvcSheetController?.reset();lastReviewMeta=null;battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
   draw();schedule();
  },
  onAdmin:()=>{applyAnalysisLevel();draw();}
@@ -947,7 +947,7 @@ battle=initBattle({
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
-  rvcSheetController?.close();lastReviewMeta=null;
+  rvcSheetController?.reset();lastReviewMeta=null;
   customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcAuthorizedGame=false;rvcEnabled=false;flipped=color==='b';
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
@@ -1024,7 +1024,7 @@ scenarioLink.addEventListener('click', e=>{
 window.addEventListener('jiho-appearance-changed',draw);
 refreshDepthOptions();
 window.addEventListener('jiho-account-change',()=>{
- rvcSheetController?.close();lastReviewMeta=null;
+ rvcSheetController?.reset();lastReviewMeta=null;
  rvcEnabled=false;rvcAuthorizedGame=false;
  applyAnalysisLevel();draw();
 });
