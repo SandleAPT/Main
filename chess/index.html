@@ -242,7 +242,7 @@ try {
     throw new Error('chess.js failed to load: '+networkError);
   }
 }
-import { initSettings } from './settings.js?v=local-autosave-20261203-1';
+import { initSettings } from './settings.js?v=board-save-20261203-1';
 import { initBattle } from './battle.js';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
@@ -256,7 +256,7 @@ import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=cloudsave-1';
 import { initPresence } from './presence.js';
-import { installLanguageUI } from './user-language.js?v=language-coverage-20261203-4';
+import { installLanguageUI } from './user-language.js?v=language-coverage-20261203-5';
 import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
@@ -760,7 +760,7 @@ $('pgn').onclick=()=>{
  const blob=new Blob([game.pgn()],{type:'application/x-chess-pgn'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 };
-function restoreGame(uciMoves){
+function restoreGame(uciMoves,options={}){
  battle?.stop();customFen=null;
  if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
  const game=new Chess(),restored=[];
@@ -772,6 +772,8 @@ function restoreGame(uciMoves){
    restored.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:game.fen(),color:m.color,from:m.from,to:m.to});
   }
  }catch{return false;}
+ rvcSheetController?.reset();lastReviewMeta=null;rvcReviewReady=false;
+ if(typeof options.flipped==='boolean')flipped=options.flipped;
  moves=restored;cursor=moves.length;selected=null;scores={};
  closePromotion();$('message').textContent='';
  settingsController?.resetBack();draw();schedule();return true;
@@ -884,6 +886,7 @@ rvcSheetController=setupRvcSheet();
 initPresence(member);
 settingsController=initSettings({
  getMoves:()=>moves.map(m=>m.uci),
+ getFlipped:()=>flipped,
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
  resetView:()=>{
