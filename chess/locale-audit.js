@@ -1497,5 +1497,362 @@ export const AUDIT_LOCALE_ROWS=[
   "Gran pérdida de evaluación. Revisa amenazas y jaques.",
   "大きな評価損失です。チェックや駒への脅威を見直しましょう。",
   "Großer Bewertungsverlust. Prüfe Schachs und Figurendrohungen erneut."
+ ],
+ [
+  "을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!",
+  ". Win a chess match to deliver the grilled meat!",
+  ". ¡Gana una partida para entregar la carne asada!",
+  "を使うと登場します。対局に勝つと焼いた肉を渡せます！",
+  ". Gewinne eine Partie, um das gegrillte Fleisch zu übergeben!"
+ ],
+ [
+  "시작 위치",
+  "Starting position",
+  "Posición inicial",
+  "初期局面",
+  "Ausgangsstellung"
+ ],
+ [
+  "평가 손실:",
+  "Evaluation loss:",
+  "Pérdida de evaluación:",
+  "評価損失：",
+  "Bewertungsverlust:"
+ ],
+ [
+  "Stockfish 추천:",
+  "Stockfish recommends:",
+  "Stockfish recomienda:",
+  "Stockfishの推奨手：",
+  "Stockfish empfiehlt:"
+ ],
+ [
+  "원본 생성 멜로디를 WAV 파일로 내려받았어.",
+  "Original generated melody downloaded as a WAV file.",
+  "Melodía original descargada como WAV.",
+  "生成したオリジナル曲をWAVでダウンロードしました。",
+  "Erzeugte Originalmelodie als WAV heruntergeladen."
+ ],
+ [
+  "관리자 기믹! 시작 위치에서 이전 버튼을 한 번 더 누르면 일반 모드로 돌아가.",
+  "Admin shortcut! Press Back again at the starting position to return to normal mode.",
+  "¡Atajo de administrador! Pulsa Atrás otra vez en la posición inicial para volver al modo normal.",
+  "管理者ショートカット！初期局面でもう一度戻ると通常モードに戻ります。",
+  "Admin-Kürzel! Drücke in der Grundstellung erneut Zurück für den Normalmodus."
+ ],
+ [
+  "종류:",
+  "Type:",
+  "Tipo:",
+  "種類：",
+  "Typ:"
+ ],
+ [
+  "처리 완료",
+  "Resolved",
+  "Resuelto",
+  "対応完了",
+  "Erledigt"
+ ],
+ [
+  "GitHub 로그인 후 답장 작성",
+  "Sign in to GitHub to reply",
+  "Inicia sesión en GitHub para responder",
+  "GitHubにログインして返信",
+  "Bei GitHub anmelden und antworten"
+ ],
+ [
+  "답장을 적고 복사한 뒤 GitHub에서 댓글로 등록해 줘.",
+  "Write and copy your reply, then post it as a GitHub comment.",
+  "Escribe y copia tu respuesta y publícala en GitHub.",
+  "返信を書いてコピーし、GitHubでコメントとして投稿してください。",
+  "Schreibe und kopiere deine Antwort und poste sie als GitHub-Kommentar."
+ ],
+ [
+  "답장 복사",
+  "Copy reply",
+  "Copiar respuesta",
+  "返信をコピー",
+  "Antwort kopieren"
+ ],
+ [
+  "답장 복사 완료. GitHub에서 댓글로 게시해 줘.",
+  "Reply copied. Post it as a comment on GitHub.",
+  "Respuesta copiada. Publícala como comentario en GitHub.",
+  "返信をコピーしました。GitHubでコメントとして投稿してください。",
+  "Antwort kopiert. Poste sie als Kommentar auf GitHub."
+ ],
+ [
+  "복사에 실패했어. 답장 글을 길게 눌러 복사해 줘.",
+  "Copy failed. Press and hold the reply to copy it.",
+  "No se pudo copiar. Mantén pulsada la respuesta para copiarla.",
+  "コピーできませんでした。返信を長押ししてコピーしてください。",
+  "Kopieren fehlgeschlagen. Halte die Antwort zum Kopieren gedrückt."
+ ],
+ [
+  "답장 보기",
+  "View replies",
+  "Ver respuestas",
+  "返信を見る",
+  "Antworten anzeigen"
+ ],
+ [
+  "댓글을 불러오는 중…",
+  "Loading comments…",
+  "Cargando comentarios…",
+  "コメントを読み込み中…",
+  "Kommentare werden geladen…"
+ ],
+ [
+  "사용자",
+  "User",
+  "Usuario",
+  "ユーザー",
+  "Benutzer"
+ ],
+ [
+  "댓글을 읽을 수 없어:",
+  "Could not read comments:",
+  "No se pudieron leer los comentarios:",
+  "コメントを読み込めません：",
+  "Kommentare konnten nicht gelesen werden:"
+ ],
+ [
+  "GitHub Issues와 연결 중…",
+  "Connecting to GitHub Issues…",
+  "Conectando con GitHub Issues…",
+  "GitHub Issuesに接続中…",
+  "Verbindung zu GitHub Issues…"
+ ],
+ [
+  "(조회 제한일 수 있어)",
+  "(Rate limit may apply)",
+  "(Puede haber un límite de consultas)",
+  "（取得制限の可能性があります）",
+  "(Möglicherweise Abfragelimit)"
+ ],
+ [
+  "GitHub에서 확인된 제보",
+  "Reports verified on GitHub",
+  "Informes confirmados en GitHub",
+  "GitHubで確認した報告",
+  "Auf GitHub bestätigte Meldungen"
+ ],
+ [
+  "건 · 공개 저장소",
+  " reports · Public repository",
+  " informes · Repositorio público",
+  "件 · 公開リポジトリ",
+  " Meldungen · Öffentliches Repository"
+ ],
+ [
+  "아직 공개 GitHub 제보가 없어. GitHub에서 실제로 제출한 제보만 여기에 표시돼.",
+  "No public GitHub reports yet. Only reports actually submitted on GitHub appear here.",
+  "Aún no hay informes públicos. Aquí solo aparecen los enviados a GitHub.",
+  "公開GitHub報告はまだありません。GitHubに実際に投稿された報告のみ表示します。",
+  "Noch keine öffentlichen GitHub-Meldungen. Hier erscheinen nur tatsächlich eingereichte Meldungen."
+ ],
+ [
+  "GitHub 제보를 가져오지 못했어:",
+  "Could not fetch GitHub reports:",
+  "No se pudieron obtener los informes de GitHub:",
+  "GitHub報告を取得できませんでした：",
+  "GitHub-Meldungen konnten nicht abgerufen werden:"
+ ],
+ [
+  "관리자 제보함",
+  "Admin feedback inbox",
+  "Buzón de administrador",
+  "管理者報告ボックス",
+  "Admin-Meldepostfach"
+ ],
+ [
+  "저장된 대국",
+  "Saved games",
+  "Partidas guardadas",
+  "保存済み対局",
+  "Gespeicherte Partien"
+ ],
+ [
+  "내용",
+  "Content",
+  "Contenido",
+  "内容",
+  "Inhalt"
+ ],
+ [
+  "버그나 아이디어를 적어 줘. 이름, 연락처 등 개인정보는 쓰지 마!",
+  "Describe the bug or idea. Do not include personal information such as your name or contact details!",
+  "Describe el error o idea. ¡No incluyas datos personales!",
+  "バグやアイデアを書いてください。名前や連絡先などの個人情報は書かないでください！",
+  "Beschreibe den Fehler oder die Idee. Keine personenbezogenen Daten wie Namen oder Kontaktdaten angeben!"
+ ],
+ [
+  "GitHub에서 로그인한 뒤 'Submit new issue'를 눌러야 실제로 접수돼. 제보와 답장은 공개되므로 개인정보는 입력하지 마.",
+  "Sign in to GitHub and press 'Submit new issue' to send the report. Reports and replies are public; do not enter personal information.",
+  "Inicia sesión y pulsa 'Submit new issue' para enviar el informe. Los informes y respuestas son públicos; no introduzcas datos personales.",
+  "GitHubにログインして「Submit new issue」を押すと送信されます。報告と返信は公開されるため個人情報は入力しないでください。",
+  "Melde dich bei GitHub an und drücke 'Submit new issue'. Meldungen und Antworten sind öffentlich; keine personenbezogenen Daten eingeben."
+ ],
+ [
+  "GitHub에서 로그인한 뒤 Submit new issue를 눌러야 전송이 완료돼. 작성 내용은 공개돼.",
+  "Sign in to GitHub and press Submit new issue to finish submitting. Your report is public.",
+  "Inicia sesión en GitHub y pulsa Submit new issue. El informe es público.",
+  "GitHubにログインしてSubmit new issueを押すと送信完了です。内容は公開されます。",
+  "Melde dich bei GitHub an und drücke Submit new issue. Deine Meldung ist öffentlich."
+ ],
+ [
+  "이 기기의 임시 보관 제보는 없어.",
+  "No draft reports on this device.",
+  "No hay borradores de informes en este dispositivo.",
+  "この端末に一時保存された報告はありません。",
+  "Keine Entwürfe auf diesem Gerät."
+ ],
+ [
+  "이 기기에만 남는 메모",
+  "Note stored only on this device",
+  "Nota guardada solo en este dispositivo",
+  "この端末のみに保存するメモ",
+  "Notiz nur auf diesem Gerät"
+ ],
+ [
+  "로컬 메모 저장",
+  "Save local note",
+  "Guardar nota local",
+  "ローカルメモを保存",
+  "Lokale Notiz speichern"
+ ],
+ [
+  "이 기기에만 저장했어.",
+  "Saved only on this device.",
+  "Guardado solo en este dispositivo.",
+  "この端末にのみ保存しました。",
+  "Nur auf diesem Gerät gespeichert."
+ ],
+ [
+  "불러올",
+  "To load:",
+  "Para cargar:",
+  "読み込む",
+  "Zum Laden:"
+ ],
+ [
+  "수를 이 기기에 저장했어!",
+  " moves saved on this device!",
+  " jugadas guardadas en este dispositivo!",
+  "手をこの端末に保存しました！",
+  " Züge auf diesem Gerät gespeichert!"
+ ],
+ [
+  "원하는 위치를 만든 다음",
+  "Create the desired position, then",
+  "Crea la posición deseada y luego",
+  "好きな局面を作成し、",
+  "Erstelle die gewünschte Stellung, dann"
+ ],
+ [
+  "를 백 또는 흑으로 선택해. 정상적인 체스 배치라면 Stockfish가 추천하는 수를 노란 화살표로 보여줘. 첫 번째 분석은 무료 체험이고, 이후에는 구매목록 → 시나리오 리뷰 무제한에서 해금해 줘. Diamond Premium 및 관리자는 무제한이야.",
+  "— choose White or Black. In a legal position, Stockfish shows its recommended move with a yellow arrow. The first analysis is free; unlock unlimited scenario reviews in the shop afterward. Diamond Premium and admins have unlimited access.",
+  "— elige blancas o negras. En una posición legal, Stockfish muestra su jugada recomendada con una flecha amarilla. El primer análisis es gratis; desbloquea revisiones ilimitadas en la tienda. Diamond Premium y administradores tienen acceso ilimitado.",
+  "を白または黒に設定します。合法な局面ではStockfishが推奨手を黄色の矢印で示します。初回解析は無料で、以降はショップで無制限レビューを解除してください。Diamond Premiumと管理者は無制限です。",
+  "— wähle Weiß oder Schwarz. In einer legalen Stellung zeigt Stockfish den empfohlenen Zug mit einem gelben Pfeil. Die erste Analyse ist kostenlos; schalte danach unbegrenzte Szenario-Analysen im Shop frei. Diamond Premium und Admins haben unbegrenzten Zugriff."
+ ],
+ [
+  "자유로운 시나리오에서는 킹이 없거나 폰이 비정상적인 곳에 있을 수 있어. 이런 배치는 일반 체스 규칙과 Stockfish 엔진에서 처리하지 못할 수도 있어. 여기서 제공하는 '자유 플레이'는 체스 규칙 검사 없이 기물을 옮기는 샌드박스 모드야.",
+  "Custom scenarios may have missing kings or pawns on unusual squares. Standard chess rules and Stockfish may not support these positions. Free play is a sandbox that moves pieces without checking chess rules.",
+  "Los escenarios libres pueden carecer de reyes o tener peones en casillas anómalas. Stockfish y las reglas normales quizá no admitan estas posiciones. El juego libre permite mover piezas sin comprobar las reglas.",
+  "自由なシナリオではキングがなかったり、ポーンが通常と異なる位置にあったりします。通常ルールやStockfishで扱えない場合があります。自由プレイはルールを確認せず駒を動かせるサンドボックスです。",
+  "Freie Szenarien können fehlende Könige oder Bauern auf ungewöhnlichen Feldern enthalten. Normale Regeln und Stockfish unterstützen solche Stellungen möglicherweise nicht. Freies Spiel erlaubt Figurenbewegungen ohne Regelprüfung."
+ ],
+ [
+  "JSON은 배치, 이름, 차례를 모두 저장해. FEN은 배치 중심의 표준 텍스트 표현이지만, 왕이 없는 등 비정상 배치는 정식 체스 게임으로 불러올 수 없어. 자유 플레이에서는 첫 칸의 기물을 누르고 다음 칸을 누르면 이동해. 어떤 방향으로든 이동할 수 있고 상대 말을 잡을 수도 있어.",
+  "JSON stores the position, name and side to move. FEN is a standard position notation; invalid positions, such as missing kings, cannot be loaded as regular games. In free play, tap a piece and its destination to move in any direction or capture.",
+  "JSON guarda posición, nombre y turno. FEN es la notación estándar; las posiciones inválidas no se pueden cargar como partidas normales. En juego libre, toca una pieza y su destino para moverla en cualquier dirección o capturar.",
+  "JSONは配置・名前・手番を保存します。FENは標準局面表記ですが、キングがないなどの無効な配置は通常対局に読み込めません。自由プレイでは駒と移動先を押し、自由に移動や捕獲ができます。",
+  "JSON speichert Stellung, Name und Zugrecht. FEN ist eine Standardnotation; ungültige Stellungen lassen sich nicht als normale Partien laden. Tippe im freien Spiel eine Figur und das Zielfeld an, um frei zu ziehen oder zu schlagen."
+ ],
+ [
+  "총",
+  "Total",
+  "Total",
+  "合計",
+  "Gesamt"
+ ],
+ [
+  "빈칸을 누르면 기물 하나만 놓아져.",
+  "Tap an empty square to place one piece.",
+  "Toca una casilla vacía para colocar una pieza.",
+  "空きマスを押すと駒を1つ配置します。",
+  "Tippe ein leeres Feld an, um eine Figur zu platzieren."
+ ],
+ [
+  "호드 프리셋: 백 폰 36개 vs 흑 기본 진영! 원하는 대로 바꿔 봐.",
+  "Horde preset: 36 white pawns vs the standard black army! Customize it freely.",
+  "Preajuste horda: 36 peones blancos contra el ejército negro estándar. Personalízalo.",
+  "ホードプリセット：白ポーン36個対黒の通常配置！自由に変更できます。",
+  "Horde-Vorlage: 36 weiße Bauern gegen die schwarze Grundstellung! Passe sie frei an."
+ ],
+ [
+  "사기 포지션: 백 퀸 24개! 킹이 없어도 괜찮아.",
+  "Overpowered position: 24 white queens! Kings are optional.",
+  "Posición superpoderosa: 24 damas blancas. Los reyes son opcionales.",
+  "最強局面：白クイーン24個！キングなしでも大丈夫。",
+  "Übermächtige Stellung: 24 weiße Damen! Könige sind optional."
+ ],
+ [
+  "자유 플레이에서는 말이 어느 칸으로든 이동할 수 있어.",
+  "In free play, pieces can move to any square.",
+  "En juego libre, las piezas pueden ir a cualquier casilla.",
+  "自由プレイでは駒を任意のマスへ動かせます。",
+  "Im freien Spiel können Figuren auf jedes Feld ziehen."
+ ],
+ [
+  "시나리오 JSON 다운로드를 시작했어.",
+  "Scenario JSON download started.",
+  "Descarga JSON del escenario iniciada.",
+  "シナリオJSONのダウンロードを開始しました。",
+  "Szenario-JSON-Download gestartet."
+ ],
+ [
+  "FEN 파일 다운로드를 시작했어.",
+  "FEN file download started.",
+  "Descarga FEN iniciada.",
+  "FENファイルのダウンロードを開始しました。",
+  "FEN-Dateidownload gestartet."
+ ],
+ [
+  "복사할 수 없어. 아래 FEN 텍스트를 길게 눌러 복사해 줘.",
+  "Cannot copy automatically. Press and hold the FEN text below to copy it.",
+  "No se pudo copiar. Mantén pulsado el texto FEN para copiarlo.",
+  "自動コピーできません。下のFENテキストを長押ししてコピーしてください。",
+  "Automatisches Kopieren nicht möglich. Halte den FEN-Text unten zum Kopieren gedrückt."
+ ],
+ [
+  "JIHO CHESS 시나리오 파일이 아니야.",
+  "Not a JIHO CHESS scenario file.",
+  "No es un archivo de escenario JIHO CHESS.",
+  "JIHO CHESSシナリオファイルではありません。",
+  "Keine JIHO CHESS-Szenariodatei."
+ ],
+ [
+  "잘못된 기물 데이터가 있어.",
+  "Invalid piece data.",
+  "Datos de piezas no válidos.",
+  "無効な駒データがあります。",
+  "Ungültige Figurendaten."
+ ],
+ [
+  "불러온 시나리오",
+  "Loaded scenario",
+  "Escenario cargado",
+  "読み込んだシナリオ",
+  "Geladenes Szenario"
+ ],
+ [
+  "첫 무료 시나리오 다운로드를 사용했어. 다음부터는 무료 모의 구매가 필요해.",
+  "Your free scenario download has been used. A free simulated purchase is required for future downloads.",
+  "Ya usaste la descarga gratuita. Se requiere una compra simulada gratuita para futuras descargas.",
+  "初回無料ダウンロードは使用済みです。次回から無料の模擬購入が必要です。",
+  "Dein kostenloser Szenario-Download wurde genutzt. Weitere Downloads erfordern einen kostenlosen simulierten Kauf."
  ]
 ];
