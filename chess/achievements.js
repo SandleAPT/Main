@@ -1,6 +1,6 @@
 // JIHO CHESS LAB achievements v1. Public, local-only progress.
 // Achievements are not authoritative server-side rewards or payment verification.
-import {member,isAdmin,hasPremium} from './account.js?v=account-cloudsave-20261203-5';
+import {member,isAdmin,hasPremium} from './account.js?v=account-full-language-20261203-6';
 import {getPlayerElo,GRANDMASTER_ELO} from './elo-rating.js';
 import {grantAchievementToken,syncAchievementTokens,tokenWallet} from './purchase-tokens.js';
 const KEY='jiho-chess-achievements-v1:';
