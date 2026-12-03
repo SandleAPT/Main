@@ -2,7 +2,7 @@
 import {LOCALE_ROWS} from './full-locales.js?v=global-ui-6';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
-import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=source-audit-20261203-1';
+import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=source-audit-20261203-2';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
@@ -47,7 +47,7 @@ const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
 const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS,...AUDIT_LOCALE_ROWS];
 const LOCALE_EXACT=new Map(ALL_LOCALE_ROWS.map(row=>[row[0],row]));
 const LOCALE_PHRASES=[...LOCALE_EXACT.values()].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
-const SINGLE_UI_WORDS=new Set(['백','흑','불','빵','팥','킹','퀸','룩','폰']);
+const SINGLE_UI_WORDS=new Set(['백','흑','불','빵','팥','킹','퀸','룩','폰','총']);
 const LOCALE_SHORT=[...LOCALE_EXACT.values()].filter(row=>(row[0].length>=2||SINGLE_UI_WORDS.has(row[0]))&&row[0].length<4&&/^[가-힣]+$/.test(row[0])).sort((a,b)=>b[0].length-a[0].length);
 export function translateGameText(text,code){
  if(code==='ko'||!LOCALE_COLUMN[code]||typeof text!=='string'||!/[가-힣]/.test(text))return text;
@@ -94,7 +94,7 @@ export function translateGameText(text,code){
  };
  const column=LOCALE_COLUMN[code]-1;
  next=next.replace(/(\d+)\s*(개|수|번|판|분|초)(?![가-힣])/g,(_full,num,unit)=>num+units[unit][column]);
- if(code==='en')next=next.replace(/\b1 (items|moves|times|games|minutes|seconds)\b/g,(_,unit)=>'1 '+unit.slice(0,-1));
+ if(code==='en')next=next.replace(/\b1 (items|moves|times|games|minutes|seconds|Active tabs)\b/g,(_,unit)=>'1 '+unit.slice(0,-1));
  return (match?.[1]||'')+next+(match?.[3]||'');
 }
 const SKIP_LOCALIZATION='script,style,code,pre,textarea,[data-no-translate]';
