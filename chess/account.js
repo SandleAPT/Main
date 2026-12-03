@@ -124,6 +124,24 @@ export function setAvatar(data){
  if(!persist()){u.avatar=before;u.avatarLibrary=old;return false;}
  changed();return true;
 }
+export function restoreChessBackupProfile(fields){
+ const u=member();if(!u||!fields||typeof fields!=='object'||Array.isArray(fields))return false;
+ const allowed=['name','avatar','avatarLibrary','trialUsed','scenarioPurchased','scenarioReviewPurchased','scenarioReviewUsed','postgameRvcUsed','premium','platinumPremium','diamondPremium','stockfishPurchased','usedCoupons'];
+ const copy={...u};
+ for(const k of allowed){
+  if(!(k in fields))continue;
+  const value=fields[k];
+  if(k==='name'&&typeof value==='string'&&value.length>=1&&value.length<=24)copy.name=value;
+  else if(k==='avatar'&&typeof value==='string'&&value.length<=300000)copy.avatar=value;
+  else if(k==='avatarLibrary'&&Array.isArray(value)&&value.length<=10&&value.every(v=>typeof v==='string'&&v.length<=300000))copy.avatarLibrary=value;
+  else if(k==='usedCoupons'&&Array.isArray(value)&&value.length<=100&&value.every(v=>typeof v==='string'&&v.length<=80))copy.usedCoupons=value;
+  else if(!['name','avatar','avatarLibrary','usedCoupons'].includes(k)&&typeof value==='boolean')copy[k]=value;
+ }
+ const previous={...u};
+ Object.assign(u,copy);
+ if(!persist()){Object.assign(u,previous);return false;}
+ changed();return true;
+}
 export function selectAvatar(index){
  const u=member(),list=u?.avatarLibrary;
  if(!hasPremium()||!Array.isArray(list)||!list[index])return false;
@@ -185,7 +203,7 @@ function say(txt){const x=document.getElementById('accountMessage');if(x)x.textC
 function render(mode='signup'){
  if(!overlay)return;const u=member(),p=document.getElementById('accountPanel');if(!p)return;
  if(mode==='profile'&&u){
-  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><div class="account-lock"><h3>🎓 내 Elo</h3><p><strong id="profileElo">1250</strong> Elo · JIHO CHESS LAB 자체 추정치</p><p id="profileEloGames">Coach 평가 완료 대국: 0판</p><p>내 Elo는 대국 → Coach → Elo 평가에서 측정해. 공식 FIDE 레이팅은 아니야.</p></div><p>🪙 구매토큰: <b id="profileTokenBalance">0</b>개</p><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><div class="account-lock"><label for="accountUserLanguage" id="accountUserLanguageLabel">🌍 사용자 언어</label><select id="accountUserLanguage" aria-label="사용자 언어" style="width:100%;padding:11px;border:1px solid #58728c;border-radius:9px;background:#0d1a29;color:#fff"></select><p id="accountLanguageNote">언어 설정은 이 기기의 현재 계정에 저장돼.</p></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
+  p.innerHTML='<h2>👤 계정</h2><div id="accountAvatarShow" style="margin:10px 0"></div><p>이름: <b id="profileName"></b></p><p>시나리오 무료 다운로드: <b id="trialCount"></b></p><div class="account-lock"><h3>🎓 내 Elo</h3><p><strong id="profileElo">1250</strong> Elo · JIHO CHESS LAB 자체 추정치</p><p id="profileEloGames">Coach 평가 완료 대국: 0판</p><p>내 Elo는 대국 → Coach → Elo 평가에서 측정해. 공식 FIDE 레이팅은 아니야.</p></div><p>🪙 구매토큰: <b id="profileTokenBalance">0</b>개</p><p class="account-warning">이 기기에서만 사용하는 프로필이야. 실제 로그인 인증이 아니므로 다른 기기와 자동 동기화되지 않아.</p><div class="account-lock" id="premiumFields"></div><div class="account-lock"><label for="accountUserLanguage" id="accountUserLanguageLabel">🌍 사용자 언어</label><select id="accountUserLanguage" aria-label="사용자 언어" style="width:100%;padding:11px;border:1px solid #58728c;border-radius:9px;background:#0d1a29;color:#fff"></select><p id="accountLanguageNote">언어 설정은 이 기기의 현재 계정에 저장돼.</p></div><div class="account-lock"><h3>☁️ CloudSave</h3><p>내 기보·Elo·이벤트 진행 상황을 백업해. 아이폰에서는 파일 공유창에서 iCloud Drive에 저장할 수 있어. 서버 자동 동기화는 아직 지원하지 않아.</p><button id="accountCloudSave">☁️ CloudSave 저장하기</button></div><button id="accountShop">🛒 구매목록</button><button id="accountLogout">로그아웃</button><button id="accountClose">닫기</button><p id="accountMessage"></p>';
   document.getElementById('profileName').textContent=u.name;
   document.getElementById('trialCount').textContent=u.trialUsed?'사용 완료':'1회 남음';
   const eloRecord=getEloRecord();
@@ -255,6 +273,7 @@ function render(mode='signup'){
    switchButton.onclick=()=>{if(!githubStartLogin())say('GitHub 로그인을 시작하지 못했어.');};
    document.getElementById('accountShop').before(switchButton);
   }
+  document.getElementById('accountCloudSave').onclick=()=>{close();window.dispatchEvent(new Event('jiho-cloudsave-open'));};
   document.getElementById('accountShop').onclick=()=>render('purchases');
   document.getElementById('accountLogout').onclick=logout;
   document.getElementById('accountClose').onclick=close;return;
