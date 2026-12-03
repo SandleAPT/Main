@@ -1,6 +1,10 @@
 // Korean UI originals with native translations. Dynamic SAN, player names and
 // chess piece glyphs are never translated. This is not a translation of user data.
 export const LOCALE_ROWS=[
+ ['2026년 12월 한정 · 겨울간식 모먼트','December 2026 exclusive · Winter Snack Moment','Exclusivo de diciembre de 2026 · Winter Snack Moment','2026年12月限定 · ウィンタースナックモーメント','Exklusiv im Dezember 2026 · Winter-Snack-Moment'],
+ ['시나리오 에디터 새 탭에서 열기','Open scenario editor in a new tab','Abrir editor de escenarios en una pestaña nueva','シナリオエディターを新しいタブで開く','Szenarioeditor in neuem Tab öffnen'],
+ ['2026년 12월 31일 종료','Ends December 31, 2026','Finaliza el 31 de diciembre de 2026','2026年12月31日終了','Endet am 31. Dezember 2026'],
+ ['2026년 12월 한정 이벤트 · 현재 신규 참여 종료','December 2026 exclusive event · New entries closed','Evento exclusivo de diciembre de 2026 · Inscripciones cerradas','2026年12月限定イベント · 新規参加終了','Exklusives Event im Dezember 2026 · Keine neuen Teilnahmen'],
  [
   "JIHO CHESS LAB 공유",
   "Share JIHO CHESS LAB",
