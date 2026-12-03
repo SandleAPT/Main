@@ -20,7 +20,7 @@ const safe = text => String(text || '').replace(/[&<>"']/g, ch => ({
 })[ch]);
 const clampSound = n => Math.min(100, Math.max(1, Number(n) || 1));
 
-export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView, onAdmin }) {
+export function initSettings({ getMoves, getFlipped, restoreMoves, cursorAtStart, resetView, onAdmin }) {
   const settings = {...{ bgm: false, trackDownload: false, sound: 1 }, ...read(STORAGE, {})};
   let isAdmin = accountIsAdmin();
   let backCount = 0;
@@ -36,10 +36,11 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     if(!id)return false;
     const moves=getMoves();
     if(!Array.isArray(moves)||!moves.length||moves.length>5000)return false;
-    const key=AUTOSAVE+id,signature=moves.join(' ');
+    const flipped=!!getFlipped?.();
+    const key=AUTOSAVE+id,signature=moves.join(' ')+'|'+(flipped?'b':'w');
     if(read(key,null)?.signature===signature)return false;
     const time=new Date();
-    return put(key,{moves:[...moves],signature,date:time.toLocaleString('ko-KR'),savedAt:time.toISOString()});
+    return put(key,{moves:[...moves],flipped,signature,date:time.toLocaleString('ko-KR'),savedAt:time.toISOString()});
   }
   setInterval(autosave,AUTO_PERIOD);
   document.addEventListener('visibilitychange',()=>{
@@ -387,7 +388,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
       const load=(data,label)=>{
         if(!data||!Array.isArray(data.moves)){say('불러올 '+label+' 기록이 없어.',false);return;}
         if(!confirm(label+' 기록을 현재 체스판으로 복구할까?'))return;
-        if(restoreMoves(data.moves)){say(label+' 기록 복구 완료!');close();}
+        if(restoreMoves(data.moves,{flipped:data.flipped})){say(label+' 기록 복구 완료!');close();}
         else say('저장된 기보가 올바르지 않아.',false);
       };
       $('loadGame').onclick=()=>load(saved,'수동 저장');
@@ -434,7 +435,7 @@ export function initSettings({ getMoves, restoreMoves, cursorAtStart, resetView,
     $('openPurchases').onclick=()=>{close();openAccount('purchases');};
     $('saveGame').onclick=()=>{
       const current=getMoves();
-      if(!put(GAME+'-'+(member()?.id||'guest'),{moves:current,date:new Date().toLocaleString('ko-KR')})){say('기보 저장에 실패했어.',false);return;}
+      if(!put(GAME+'-'+(member()?.id||'guest'),{moves:current,flipped:!!getFlipped?.(),date:new Date().toLocaleString('ko-KR')})){say('기보 저장에 실패했어.',false);return;}
       say('기보 '+current.length+'수를 이 기기에 저장했어!');
     };
     $('savedGame').onclick=()=>nav('saved');
