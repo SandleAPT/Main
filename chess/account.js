@@ -34,7 +34,9 @@ export function startPostgameRvc(){
  if(u.postgameRvcUsed)return {ok:false,message:'첫 무료 RVC를 사용했어. Diamond Premium에서 무제한 리뷰를 해금해 줘.'};
  u.postgameRvcUsed=true;
  if(!persist()){u.postgameRvcUsed=false;return {ok:false,message:'저장 실패'};}
- changed();return {ok:true,trial:true};
+ // Spending a review trial is not an account switch: do NOT broadcast an
+ // account-change event, which would close the open RVC replay dialog.
+ return {ok:true,trial:true};
 }
 
 export const hasScenarioReviewUnlimited=()=>!!member()&&(isAdmin()||premiumTier()>=3||!!member().scenarioReviewPurchased);
