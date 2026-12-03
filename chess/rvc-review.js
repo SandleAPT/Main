@@ -77,7 +77,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   const bestText=best?.san?'\n⭐ Stockfish 추천: '+best.san:best?.pending?'\n🔍 Stockfish 최선 수 분석 중…':'\n⭐ 최선 수를 아직 확인할 수 없어.';
   const loss=Number.isFinite(r.loss)?'\n평가 손실: '+(r.loss/100).toFixed(2)+'폰':'';
   if(r.category==='blunder'||r.category==='collapse'||r.category==='mistake')
-    return '🤖 '+(i%2?'흑':'백')+'의 '+m.san+'는 '+r.title+'야! '+r.description+loss+bestText;
+    return '🤖 '+(m.color==='b'||(!m.color&&i%2)?'흑':'백')+' · '+m.san+' · '+r.title+'! '+r.description+loss+bestText;
   return '🤖 '+m.san+' · '+r.symbol+' '+r.title+'! '+r.description+loss+bestText;
  };
  const render=()=>{
