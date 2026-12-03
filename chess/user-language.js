@@ -1,6 +1,7 @@
 // Per-account language preferences. Browser-local, no backend.
 import {LOCALE_ROWS} from './full-locales.js?v=global-ui-1';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
+import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
@@ -42,13 +43,20 @@ export function optionsInto(select,code){
 // Only original Korean interface strings are matched; moves, piece symbols,
 // player-entered content, and account IDs remain untouched.
 const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
-const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS];
+const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS];
 const LOCALE_EXACT=new Map(ALL_LOCALE_ROWS.map(row=>[row[0],row]));
 const LOCALE_PHRASES=[...ALL_LOCALE_ROWS].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
 export function translateGameText(text,code){
  if(code==='ko'||!LOCALE_COLUMN[code]||typeof text!=='string'||!/[가-힣]/.test(text))return text;
  const match=text.match(/^(\s*)([\s\S]*?)(\s*)$/);
  const original=match?.[2]??text;
+ // Opening names commonly contain an English title followed by a Korean
+ // pronunciation in parentheses. Keep the international chess title when
+ // another locale is selected; do not alter SAN, custom user text or code.
+ if(/^[A-Za-zÀ-ž][^\n]{0,95}\([^\n]*[가-힣][^\n]*\)$/.test(original)&&
+    /(Gambit|Defense|Defence|Opening|Attack|Variation|Game|System|Countergambit|King|Queen|Four Knights|Three Knights|Bongcloud|Lion|Indian|Sicilian|Italian|Scandinavian|French|Caro-Kann|Budapest|Vienna|Petrov|London|Grünfeld)/i.test(original)){
+   return (match?.[1]||'')+original.replace(/\s*\([^()]*[가-힣][^()]*\)$/, '')+(match?.[3]||'');
+ }
  const single=LOCALE_EXACT.get(original);
  if(single)return (match?.[1]||'')+single[LOCALE_COLUMN[code]]+(match?.[3]||'');
  let next=original;
