@@ -1,6 +1,7 @@
 // Stockfish best-move inspector for custom scenario positions.
 // This never alters the sandbox placement or awards rated-match achievements.
 import { Chess, validateFen } from './chess-lib.js';
+import { useScenarioReview, hasScenarioReviewUnlimited, openAccount } from './account.js';
 
 const $=id=>document.getElementById(id);
 const runButton=$('scenarioAnalyze');
@@ -129,6 +130,14 @@ function analyze(){
  const fen=getFen();
  const problem=validScenario(fen);
  if(problem){status('⚠️ '+problem,true);detail.textContent='먼저 기물 배치를 수정한 뒤 다시 분석해 줘.';return;}
+ const access=useScenarioReview();
+ if(!access.ok){
+  status('🔒 '+access.message,true);
+  detail.replaceChildren();
+  const button=document.createElement('button');button.textContent='🛒 구매목록 → 시나리오 리뷰 무제한';
+  button.onclick=()=>openAccount('purchases');detail.append(button);
+  return;
+ }
  currentChess=new Chess(fen);
  analysedFen=fen;
  const id=++serial;
