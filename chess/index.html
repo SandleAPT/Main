@@ -116,6 +116,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 .battle-quick-open span{font-size:12px;color:#e2faed;font-weight:600}
 .battle-quick-open:focus-visible{outline:3px solid #ffdc69;outline-offset:3px}
 @media(max-width:760px){.battle-quick-open{font-size:17px;padding:12px 14px}.battle-quick-open span{font-size:11px}}
+[hidden]#rvcAnalysisExtra,[hidden]#rvcLegend{display:none!important}
 </style>
 <link rel="stylesheet" href="./admin-hint.css?v=1">
 </head>
@@ -180,10 +181,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 </div>
 <div class="actions"><button class="control" id="back">◀ 이전</button><button class="control" id="next">다음 ▶</button><button class="control" id="flip">⇅ 판 뒤집기</button><button class="control" id="reset">↻ 새 대국</button><a class="control scenario-cta" id="scenario" href="./scenario.html" target="_blank" rel="noopener noreferrer" aria-label="시나리오 에디터 새 탭에서 열기"><span class="scenario-cta-icon" aria-hidden="true">🧩</span><span class="scenario-cta-copy"><strong>시나리오 에디터 열기</strong><small>자유 배치 · 호드 모드 · 파일 다운로드</small></span><span class="scenario-cta-arrow" aria-hidden="true">↗</span></a></div>
 <div id="promotion" class="promote" hidden></div><p id="message" class="error"></p><div id="moveWarning" class="move-warning" role="alert" aria-live="polite"></div></section>
-<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra"><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
-<div class="panel"><div class="line"><h2>📖 기보 & 자동 평가</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="rvc-toolbar"><strong>RVC · ReView Chess!</strong><button id="rvcToggle" type="button" aria-pressed="false">🔒 대국 종료 후 RVC</button></div>
-<p class="rvc-review-note" id="rvcDescription">기보에서 수를 선택하면 도착 칸 오른쪽 위에 평가 기호가 표시돼. RVC 평가는 Stockfish 분석을 활용한 자체 분류야.</p>
-<div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>?? 블런더</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
+<aside><div class="panel"><div class="label">LIVE STOCKFISH ANALYSIS</div><div class="score" id="score">—</div><div class="muted" id="advantage">평가를 기다리는 중</div><div class="analysis-extra" id="rvcAnalysisExtra" hidden><div id="accuracySummary" class="muted">정확도 분석 대기</div><div id="moveDetails"><p>첫 수를 두면 수의 평가가 표시돼.</p></div></div><div class="openbox">🔖 오프닝 북마크<strong id="opening">시작 포지션</strong></div><label class="muted">분석 깊이 <select id="depth"><option value="6">6 · 아이폰 빠름</option><option value="8">8 · Premium</option></select></label><p class="tip">실제 Stockfish의 전후 평가 차이를 사용해. !!는 잡힐 수 있는 기물의 희생 후보를 뜻해. '정확도'는 자체 추정값으로 Chess.com 공식 정확도와 달라. 깊이가 낮으면 등급이 달라질 수 있어.</p></div>
+<div class="panel"><div class="line"><h2>📖 기보</h2><button class="control" id="pgn">PGN 저장 ↓</button></div><div class="notation" id="moves"></div><div class="legend" id="rvcLegend" hidden><span>🔖 오프닝</span><span>?? 블런더</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
 <script>
 // Fast visual safety net: show a valid starting board even before ES modules finish.
@@ -443,20 +442,11 @@ function grade(i){
  const report=reviewReport(i);
  return [report.symbol,report.title,report.category];
 }
-$('rvcPostgameOpen').onclick=()=>{if(rvcAllowed())rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});};
-$('rvcToggle').onclick=()=>{
- if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝난 뒤 RVC 복습 화면이 나타나. 관리자만 실시간 평가 가능해.';return; }
- if(accountIsAdmin()){rvcEnabled=!rvcEnabled;draw();}
- else rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});
-};
+$('rvcPostgameOpen').onclick=()=>{if(moves.length&&(lastReviewMeta||gameOverWithHistory(current())))rvcSheetController?.open(lastReviewMeta||{accountId:member()?.id||null,flipped});};
 function updateAnalysisDetails(){
  const container=$('moveDetails');
  const summary=$('accuracySummary');
- if(!rvcVisible()){
-  if(summary)summary.textContent='🔒 RVC 평가: 대국 종료 후 리뷰 시작 · 관리자만 Every time RVC 가능';
-  if(container)container.textContent='대국 중에는 RVC 수 분류를 표시하지 않아.';
-  return;
- }
+ if(!rvcVisible())return;
  if(!container||!summary)return;
  const white=accuracyFor('w',moves,scores,boardAt),black=accuracyFor('b',moves,scores,boardAt);
  summary.textContent='자체 정확도 추정 · 백 '+(white?white.percent+'% ('+white.analyzed+'/'+white.total+'수)':'—')+
@@ -569,14 +559,10 @@ function draw(){
  $('whiteBar').style.height=white+'%';$('blackBar').style.height=(100-white)+'%';
  $('score').textContent=evalString(s);$('depthInfo').textContent=s?'분석 깊이 '+s.depth:'분석 대기';
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
- const reviewText=$('rvcDescription');
- const reviewButton=$('rvcToggle');
  const postgameButton=$('rvcPostgameOpen');
- if(postgameButton){postgameButton.hidden=accountIsAdmin()||!rvcAllowed();postgameButton.textContent=rvcVisible()?'✅ RVC 리뷰 중':'🔍 대국 종료 · RVC 리뷰 시작';}
- if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcVisible()?'✨ 관리자 실시간 RVC':'🔍 RVC 복습창 열기';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
- if(reviewText){
-  reviewText.textContent=!rvcAllowed()?'🔒 대국이 끝나면 아래에서 RVC 복습 화면이 올라와. 관리자는 실시간 표시 가능.':!rvcVisible()?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
- }
+ if(postgameButton){postgameButton.hidden=!moves.length||!(lastReviewMeta||gameOverWithHistory(current()));postgameButton.textContent='🔍 대국 종료 · RVC 리뷰 시작';}
+ $('rvcAnalysisExtra').hidden=!rvcVisible();
+ $('rvcLegend').hidden=!rvcVisible();
  const list=$('moves');list.replaceChildren();
  updateAnalysisDetails();
  if(!moves.length){list.innerHTML='<p class="muted">첫 수를 두면 기보가 기록돼! ♟️</p>';return;}
@@ -587,11 +573,13 @@ function draw(){
      const m=moves[j];if(!m){row.append(document.createElement('span'));continue;}
      const b=document.createElement('button');b.className='move'+(cursor===j+1?' active':'');
      const title=document.createElement('b');title.textContent=m.san;
-     const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=rvcVisible()?symbol+' '+description:(gameOverWithHistory(current())||(rvcReviewReady&&lastReviewMeta?.resigned)?'리뷰 시작 대기':'대국 진행 중');
-     if(rvcVisible())tag.className='rvc-move-badge '+category;
-     if(rvcVisible()&&isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
-     if(rvcVisible()&&['??','?','?!','???'].includes(symbol))tag.className='bad';
-     b.append(title,tag);b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();if(depth>=14)schedule();};row.append(b);
+     b.append(title);
+     if(rvcVisible()){
+      const tag=document.createElement('small'),[symbol,description,category]=grade(j);tag.textContent=symbol+' '+description;tag.className='rvc-move-badge '+category;
+      if(isBook(j+1)){const book=document.createElement('small');book.className='book-tag';book.textContent='🔖 오프닝';b.append(book);}
+      if(['??','?','?!','???'].includes(symbol))tag.className='bad';b.append(tag);
+     }
+     b.onclick=()=>{if(battle?.isActive())return;cursor=j+1;selected=null;draw();if(depth>=14)schedule();};row.append(b);
    }list.append(row);
  }
 }
