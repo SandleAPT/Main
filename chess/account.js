@@ -4,7 +4,7 @@ import {getEloRecord} from './elo-rating.js';
 import {redeemGlitchPack} from './glitch-mode.js';
 import {redeemWinterCoachCoupon} from './winter-event.js';
 import {tokenWallet,tokenOwns,redeemPurchaseToken,grantAchievementToken} from './purchase-tokens.js';
-import {languageFor,setLanguage,optionsInto,translate} from './user-language.js?v=language-coverage-20261203-2';
+import {languageFor,setLanguage,optionsInto,translate} from './user-language.js?v=language-coverage-20261203-3';
 // This is NOT secure authentication, payment processing, or shared server storage.
 const STORE='jiho-chess-local-accounts-v1';
 const ADMIN='jiho-admin-mode-session';
