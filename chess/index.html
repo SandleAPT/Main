@@ -185,6 +185,38 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <p class="rvc-review-note" id="rvcDescription">기보에서 수를 선택하면 도착 칸 오른쪽 위에 평가 기호가 표시돼. RVC 평가는 Stockfish 분석을 활용한 자체 분류야.</p>
 <div class="notation" id="moves"></div><div class="legend"><span>🔖 오프닝</span><span>?? 블런더</span><span>? 실수</span><span>👍 좋은 수</span><span>⭐️ 최선</span><span style="color:#4aa5ff">! 참 좋은 수</span><span style="color:#55e8cd">!! 탁월</span><span>!!! 연속 희생</span><span>?! 불확실</span><span>??? 체스를 포기한 수</span></div></div></aside></main>
 <footer>체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스: <a style="color:#94cdb6" href="https://github.com/nmrugg/stockfish.js">Stockfish.js (GPL-3.0)</a>. 이 게임은 개인정보나 기보를 서버에 저장하지 않아.</footer></div>
+<script>
+// Fast visual safety net: show a valid starting board even before ES modules finish.
+// The real game replaces these squares once its chess engine initializes.
+(function(){
+ const board=document.getElementById('board'),pieceRows=['rnbqkbnr','pppppppp','........','........','........','........','PPPPPPPP','RNBQKBNR'];
+ const glyph={r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟︎',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',P:'♙'};
+ if(board&&!board.children.length){
+  const fragment=document.createDocumentFragment();
+  for(let row=0;row<8;row++)for(let col=0;col<8;col++){
+   const el=document.createElement('div'),piece=pieceRows[row][col];
+   el.className='square '+((row+col)%2?'dark':'light');
+   if(piece!=='.'){const label=document.createElement('span');label.className='piece '+(piece===piece.toUpperCase()?'pw':'pb');label.textContent=glyph[piece];el.append(label);}
+   fragment.append(el);
+  }
+  board.append(fragment);
+ }
+ function report(message){
+  if(window.__jihoAppReady)return;
+  const detail=String(message||'알 수 없는 오류').slice(0,190);
+  const status=document.getElementById('status'),note=document.getElementById('message');
+  if(status)status.textContent='⚠️ 게임 초기화 오류';
+  if(note)note.textContent='체스판을 조작할 수 없다면 이 문구를 알려줘: '+detail;
+ }
+ window.addEventListener('error',event=>{
+  if(event.error||event.message)report(event.error?.message||event.message);
+ },true);
+ window.addEventListener('unhandledrejection',event=>report(event.reason?.message||event.reason));
+ setTimeout(()=>{
+  if(!window.__jihoAppReady)report('게임 모듈이 완전히 시작되지 않았어. 페이지를 새로고침해 줘.');
+ },7000);
+})();
+</script>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
 let Chess;
@@ -892,5 +924,6 @@ applyAppearance();draw();startEngine();
 installLanguageUI(member);
 installCouponControls();
 installGlitchMode({getMember:member,isAdmin:accountIsAdmin,getFen:()=>current().fen(),isBattleActive:()=>!!battle?.isActive(),Chess});
+window.__jihoAppReady=true;
 </script>
 </body></html>
