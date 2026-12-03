@@ -2,6 +2,7 @@
 import {LOCALE_ROWS} from './full-locales.js?v=global-ui-6';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
+import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=source-audit-20261203-1';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
@@ -43,10 +44,11 @@ export function optionsInto(select,code){
 // Only original Korean interface strings are matched; moves, piece symbols,
 // player-entered content, and account IDs remain untouched.
 const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
-const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS];
+const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS,...DYNAMIC_LOCALE_ROWS,...AUDIT_LOCALE_ROWS];
 const LOCALE_EXACT=new Map(ALL_LOCALE_ROWS.map(row=>[row[0],row]));
-const LOCALE_PHRASES=[...ALL_LOCALE_ROWS].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
-const LOCALE_SHORT=[...ALL_LOCALE_ROWS].filter(row=>row[0].length>=2&&row[0].length<4&&/^[가-힣]+$/.test(row[0])).sort((a,b)=>b[0].length-a[0].length);
+const LOCALE_PHRASES=[...LOCALE_EXACT.values()].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
+const SINGLE_UI_WORDS=new Set(['백','흑','불','빵','팥','킹','퀸','룩','폰']);
+const LOCALE_SHORT=[...LOCALE_EXACT.values()].filter(row=>(row[0].length>=2||SINGLE_UI_WORDS.has(row[0]))&&row[0].length<4&&/^[가-힣]+$/.test(row[0])).sort((a,b)=>b[0].length-a[0].length);
 export function translateGameText(text,code){
  if(code==='ko'||!LOCALE_COLUMN[code]||typeof text!=='string'||!/[가-힣]/.test(text))return text;
  const match=text.match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -62,7 +64,7 @@ export function translateGameText(text,code){
  if(single)return (match?.[1]||'')+single[LOCALE_COLUMN[code]]+(match?.[3]||'');
  // Many interface labels begin with an icon, while the dictionary stores the
  // short label without that icon (for example "⚙️ 설정" or "👤 계정").
- const iconLabel=original.match(/^([^\\p{L}\\p{N}]+)([\\p{L}\\p{N}][\\s\\S]*)$/u);
+ const iconLabel=original.match(/^([^\p{L}\p{N}]+)([\p{L}\p{N}][\s\S]*)$/u);
  if(iconLabel){
   const row=LOCALE_EXACT.get(iconLabel[2]);
   if(row)return (match?.[1]||'')+iconLabel[1]+row[LOCALE_COLUMN[code]]+(match?.[3]||'');
@@ -92,6 +94,7 @@ export function translateGameText(text,code){
  };
  const column=LOCALE_COLUMN[code]-1;
  next=next.replace(/(\d+)\s*(개|수|번|판|분|초)(?![가-힣])/g,(_full,num,unit)=>num+units[unit][column]);
+ if(code==='en')next=next.replace(/\b1 (items|moves|times|games|minutes|seconds)\b/g,(_,unit)=>'1 '+unit.slice(0,-1));
  return (match?.[1]||'')+next+(match?.[3]||'');
 }
 const SKIP_LOCALIZATION='script,style,code,pre,textarea,[data-no-translate]';
@@ -137,7 +140,7 @@ function installDynamicTranslations(getLanguage){
  let changed=new Set();
  const observer=new MutationObserver(mutations=>{
   for(const record of mutations){
-   if(record.type==='characterData')changed.add(record.target);
+   if(record.type==='characterData'||record.type==='attributes')changed.add(record.target);
    else for(const node of record.addedNodes)changed.add(node);
   }
   if(queued)return;queued=true;
@@ -148,7 +151,7 @@ function installDynamicTranslations(getLanguage){
    for(const root of roots)translateTree(root,code);
   });
  });
- if(document.body)observer.observe(document.body,{subtree:true,childList:true,characterData:true});
+ if(document.body)observer.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['placeholder','title','aria-label']});
  full();
  return {applyAll:full,disconnect:()=>observer.disconnect()};
 }
