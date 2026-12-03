@@ -90,12 +90,12 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   }
   nodes.board.replaceChildren(fragment);
   nodes.help.textContent=started?'RVC ReView Chess! · '+position+'/'+moves.length+'수 · '+(last?.san||'시작 위치')
-    :state.meta.event&&state.meta.official&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId)
+    :state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId)
       ?'❄️ 이벤트 승리! 마지막 체스판이야. RVC로 끝까지 복습한 뒤 🎁 복습 완료를 누르면 이번 대국의 재료가 ×2!'
       :'대국 종료! 마지막 수의 체스판을 보고 있어. RVC 복습 시작을 눌러 줘.';
   nodes.speech.textContent=bubble();
   nodes.status.textContent=state.notice||(started?'◀ 이전 · 다음 ▶ 으로 복습해. 하이라이트를 켜면 중요한 수만 이동해.':'🤖 대국 마지막 장면을 확인해 봐!');
-  const eligibleBonus=state.meta.event&&state.meta.official&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId);
+  const eligibleBonus=state.meta.event&&state.meta.official&&!state.meta.resigned&&state.meta.result===state.meta.player&&['green-drot','angry-piga','pigarina','red-rover'].includes(state.meta.botId);
   nodes.start.hidden=started;nodes.prev.hidden=!started;nodes.next.hidden=!started;nodes.highlights.hidden=!started;nodes.finish.hidden=!started||!eligibleBonus;
   nodes.prev.disabled=!started||position===0;nodes.next.disabled=!started||position>=moves.length;
   nodes.highlights.textContent='✨ 하이라이트만 보기: '+(state.highlights?'ON':'OFF');
