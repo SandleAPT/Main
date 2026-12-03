@@ -254,7 +254,8 @@ import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './a
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
-import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-rvc-sheet-20261203-4';
+import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-cloudsave-20261203-5';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=cloudsave-1';
 import { initPresence } from './presence.js';
 import { installLanguageUI } from './user-language.js';
 import { installCouponControls } from './coupon-ui.js';
@@ -787,6 +788,77 @@ function restoreGame(uciMoves){
  closePromotion();$('message').textContent='';
  settingsController?.resetBack();draw();schedule();return true;
 }
+function setupShareMenu(){
+ const header=document.querySelector('header');
+ if(!header)return;
+ const trigger=document.createElement('button');
+ trigger.type='button';trigger.id='chessShareOpen';trigger.className='share-game-trigger';trigger.textContent='🎁 공유';
+ trigger.setAttribute('aria-label','JIHO CHESS LAB 공유와 파일 저장');
+ header.append(trigger);
+ const style=document.createElement('style');style.textContent=`
+.share-game-trigger{padding:10px 15px;color:#f8fff5;background:#29634c;border:1px solid #8ad6b3;border-radius:12px;font-size:13px;font-weight:800;cursor:pointer}
+.share-panel[hidden]{display:none!important}.share-panel{position:fixed;inset:0;z-index:100050;display:flex;justify-content:center;align-items:center;background:#020817db;padding:15px}
+.share-card{width:min(100%,440px);max-height:85dvh;overflow-y:auto;background:#1a3044;border:1px solid #7bd4ba;border-radius:19px;padding:20px;color:#f4fff8;box-shadow:0 16px 50px #000b}
+.share-card h2{margin:0 0 7px;font-size:21px}.share-card .share-slogan{font-size:18px;line-height:1.5;font-weight:850;color:#c6ffd9;background:#285b47;padding:13px;border-radius:12px;margin:8px 0 16px}
+.share-card p{font-size:12px;color:#bbd0df;line-height:1.65}.share-card button{font-size:13px;font-weight:750;padding:11px 12px;background:#315c4e;color:#fff;border:1px solid #79c9a3;border-radius:11px;margin:3px;cursor:pointer}
+.share-card .share-buttons{display:flex;gap:5px;flex-wrap:wrap}.share-card input[type=file]{max-width:100%;color:#fff;font-size:12px}
+.share-card .share-close{float:right;background:#40566b}
+.share-card .share-notice{min-height:24px;color:#e5ebff}
+`;
+ document.head.append(style);
+ const overlay=document.createElement('div');overlay.className='share-panel';overlay.hidden=true;
+ overlay.innerHTML='<div class="share-card" role="dialog" aria-modal="true" aria-label="공유 및 CloudSave">'+
+  '<button type="button" id="chessShareClose" class="share-close" aria-label="공유창 닫기">✕</button>'+
+  '<h2>♟️ JIHO CHESS LAB 공유</h2>'+
+  '<p class="share-slogan">여러분의 GitHub와 공유가 큰 힘이 됩니다!</p>'+
+  '<div class="share-buttons"><button id="chessShareLink" type="button">💚 게임 링크 공유</button><button id="chessBackupFile" type="button">📁 파일로 저장</button><button id="chessCloudBackup" type="button">☁️ CloudSave</button></div>'+
+  '<p>CloudSave는 아이폰 파일 공유창에서 iCloud Drive 등을 선택하는 방식이야. 자동 클라우드 업로드나 기기 간 동기화 기능은 아직 없어.</p>'+
+  '<label for="chessBackupImport">📥 백업 파일 불러오기</label><input id="chessBackupImport" type="file" accept=".json,application/json">'+
+  '<p class="share-notice" id="chessShareNotice" role="status" aria-live="polite"></p></div>';
+ document.body.append(overlay);
+ const el=id=>overlay.querySelector('#'+id),notice=text=>{el('chessShareNotice').textContent=text;};
+ const open=()=>{overlay.hidden=false;notice('');el('chessShareClose').focus();};
+ const close=()=>{overlay.hidden=true;};
+ const backup=()=>{
+  const u=member();if(!u){notice('먼저 설정 → 계정에서 로그인해 줘.');return null;}
+  try{return createChessBackup(u,moves.map(m=>m.uci));}catch(error){notice('⚠️ '+error.message);return null;}
+ };
+ trigger.onclick=open;
+ el('chessShareClose').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+ overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+ el('chessShareLink').onclick=async()=>{
+  try{notice(await shareChessLink());}catch(error){notice('공유에 실패했어: '+error.message);}
+ };
+ el('chessBackupFile').onclick=()=>{
+  const data=backup();if(!data)return;
+  try{downloadChessBackup(data);notice('✅ 내 체스 기록을 파일로 저장했어.');}
+  catch(error){notice('파일 저장 실패: '+error.message);}
+ };
+ el('chessCloudBackup').onclick=async()=>{
+  const data=backup();if(!data)return;
+  try{const result=await shareChessBackup(data);notice(result.message);}
+  catch(error){notice('CloudSave 파일 공유 실패: '+error.message);}
+ };
+ el('chessBackupImport').onchange=async event=>{
+  const file=event.target.files?.[0];if(!file)return;
+  event.target.value='';
+  if(file.size>2000000){notice('백업 파일이 너무 커.');return;}
+  if(!member()){notice('먼저 계정에 로그인해 줘.');return;}
+  if(!window.confirm('현재 계정의 진행 상황과 기보를 이 파일로 교체할까?'))return;
+  try{
+   const data=importChessBackup(await file.text(),member(),{
+    restoreProfile:restoreChessBackupProfile,
+    restoreMoves:restoreGame
+   });
+   notice('✅ CloudSave 백업을 불러왔어! 저장 시각: '+new Date(data.createdAt).toLocaleString('ko-KR'));
+   draw();schedule();
+  }catch(error){notice('⚠️ 불러오기 실패: '+error.message);}
+ };
+ window.addEventListener('jiho-cloudsave-open',()=>{
+  open();el('chessCloudBackup').click();
+ });
+}
 function queueRvcSheet(meta={}){
  const accountId=member()?.id||null;
  const snapshotMeta={...meta,accountId};
@@ -818,6 +890,7 @@ function setupRvcSheet(){
  });
 }
 initAccount(()=>{});
+setupShareMenu();
 rvcSheetController=setupRvcSheet();
 initPresence(member);
 settingsController=initSettings({
