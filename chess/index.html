@@ -218,7 +218,7 @@ import { initAchievements, recordFinishedBattle, evaluateGrandmaster } from './a
 import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegularBotDefeat } from './elo-rating.js';
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
-import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, openAccount, isAdmin as accountIsAdmin } from './account.js';
+import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, openAccount, isAdmin as accountIsAdmin } from './account.js';
 import { initPresence } from './presence.js';
 import { installLanguageUI } from './user-language.js';
 import { installCouponControls } from './coupon-ui.js';
@@ -356,10 +356,11 @@ let moves=[],cursor=0,selected=null,flipped=false,engine=null,ready=false,busy=n
 let settingsController=null;
 let battle=null;
 let promotionPending=null;
-let rvcEnabled=true;
+let rvcEnabled=false;
 let rvcReviewReady=false;
+let rvcAuthorizedGame=false;
 const rvcAllowed=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||rvcReviewReady||current().isGameOver());
-const rvcVisible=()=>rvcEnabled&&rvcAllowed();
+const rvcVisible=()=>!!((accountIsAdmin()&&getAdminTools().rvcLive)||(rvcEnabled&&rvcAllowed()));
 let customFen=null;
 let standardDepth=6;
 const cache=new Map();
@@ -393,7 +394,12 @@ function grade(i){
  return [report.symbol,report.title,report.category];
 }
 $('rvcToggle').onclick=()=>{
- if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝나야 RVC를 시작할 수 있어. 관리자 Every time RVC는 예외야.';return;}
+ if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝난 후 RVC가 열려. 관리자 Every time RVC만 대국 중 사용 가능해.';return;}
+ if(!accountIsAdmin()&&!rvcEnabled&&!rvcAuthorizedGame){
+  const result=startPostgameRvc();
+  if(!result.ok){$('rvcDescription').textContent='🔒 '+result.message;return;}
+  rvcAuthorizedGame=true;
+ }
  rvcEnabled=!rvcEnabled;
  draw();
 };
@@ -514,7 +520,7 @@ function draw(){
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  const reviewText=$('rvcDescription');
  const reviewButton=$('rvcToggle');
- if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcEnabled?'✨ RVC ON':'RVC OFF';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
+ if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcVisible()?'✨ RVC ON':'🔍 대국 리뷰 시작';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
  if(reviewText){
   reviewText.textContent=!rvcAllowed()?'🔒 일반 계정은 대국 종료 후 RVC를 사용할 수 있어. 관리자는 Every time RVC 가능.':!rvcEnabled?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
  }
@@ -698,7 +704,7 @@ $('back').onclick=()=>{
  cursor=Math.max(0,cursor-1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();
 };
 $('next').onclick=()=>{if(battle?.isActive())return;cursor=Math.min(moves.length,cursor+1);selected=null;settingsController?.resetBack();draw();if(depth>=14)schedule();};
-$('reset').onclick=()=>{battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;draw();schedule();};
+$('reset').onclick=()=>{battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;draw();schedule();};
 $('flip').onclick=()=>{flipped=!flipped;draw();};
 $('depth').onchange=e=>{
  standardDepth=Math.min(maxAnalysisDepth(),Number(e.target.value));
@@ -732,7 +738,7 @@ settingsController=initSettings({
  restoreMoves:restoreGame,
  cursorAtStart:()=>cursor===0,
  resetView:()=>{
-  battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};$('promotion').hidden=true;
+  battle?.stop();customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcEnabled=false;rvcAuthorizedGame=false;$('promotion').hidden=true;
   draw();schedule();
  },
  onAdmin:()=>{applyAnalysisLevel();draw();}
@@ -780,7 +786,7 @@ battle=initBattle({
   if(engine){engine.terminate();engine=null;}
   ready=false;busy=null;pending=[];
   $('status').textContent='🤖 대국 중 · 분석 일시 정지';
-  customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;flipped=color==='b';
+  customFen=null;moves=[];cursor=0;selected=null;scores={};rvcReviewReady=false;rvcAuthorizedGame=false;rvcEnabled=false;flipped=color==='b';
   closePromotion();$('message').textContent='';
   settingsController?.resetBack();draw();schedule();
  },
