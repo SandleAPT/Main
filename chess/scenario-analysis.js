@@ -1,7 +1,7 @@
 // Stockfish best-move inspector for custom scenario positions.
 // This never alters the sandbox placement or awards rated-match achievements.
 import { Chess, validateFen } from './chess-lib.js';
-import { useScenarioReview, hasScenarioReviewUnlimited, openAccount } from './account.js';
+import { useScenarioReview, hasScenarioReviewUnlimited, openAccount } from './account.js?v=account-tiers-20261203-3';
 
 const $=id=>document.getElementById(id);
 const runButton=$('scenarioAnalyze');
