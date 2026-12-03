@@ -194,6 +194,9 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     }
     refresh();
     label(result==='draw'?'🤝 무승부 · 대국 완료':result===player?'🎉 승리! · 대국 완료':activeBot?activeBot.name+' 승리 · 대국 완료':'🤖 Stockfish 승리 · 대국 완료');
+    // Free the battle Stockfish worker before starting the review analyser.
+    // The game itself remains finished; no moves can be entered after mate/draw.
+    destroyWorker();
     // Hand the finished match to the dedicated review UI, including immutable
     // event metadata. Training fallback results never receive event rewards.
     onReviewReady?.({gameId,botId:activeBot?.id||null,elo:rating(),player,result,
