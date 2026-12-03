@@ -1,6 +1,10 @@
 // Korean UI originals with native translations. Dynamic SAN, player names and
 // chess piece glyphs are never translated. This is not a translation of user data.
 export const LOCALE_ROWS=[
+["기물 SVG 디자인","SVG piece design","Diseño SVG de piezas","SVG駒デザイン","SVG-Figurendesign"],
+["첫 수를 두면 기보가 기록돼!","Your moves will be recorded after the first move!","¡Las jugadas se registrarán desde el primer movimiento!","最初の手から棋譜が記録されます！","Ab dem ersten Zug wird die Partie aufgezeichnet!"],
+["체스 이동은 chess.js로 판정하고, Stockfish 19 ASM-JS 엔진을 브라우저의 Web Worker에서 실행해. 최초 로딩 시 인터넷 연결이 필요해. 엔진 소스:","Chess moves are validated by chess.js. Stockfish 19 ASM-JS runs in a browser Web Worker. Internet access is required for initial loading. Engine source:","chess.js valida las jugadas. Stockfish 19 ASM-JS se ejecuta en un Web Worker. La carga inicial requiere Internet. Código del motor:","合法手はchess.jsで判定し、Stockfish 19 ASM-JSはブラウザーのWeb Workerで動作します。初回読み込みにはインターネット接続が必要です。エンジンソース：","chess.js prüft die Züge. Stockfish 19 ASM-JS läuft in einem Web Worker. Beim ersten Laden ist Internet erforderlich. Engine-Quellcode:"],
+["이 게임은 개인정보나 기보를 서버에 저장하지 않아.","This game does not store personal information or move records on its server.","Este juego no guarda datos personales ni partidas en su servidor.","このゲームは個人情報や棋譜をサーバーに保存しません。","Dieses Spiel speichert keine personenbezogenen Daten oder Partien auf seinem Server."],
 ["연결됨","Connected","Conectado","接続済み","Verbunden"],
 ["접속 탭","Active tabs","Pestañas activas","接続中のタブ","Aktive Tabs"],
 ["관리자 모드 · 기기 내 체험","Admin mode · Local preview","Modo administrador · Vista local","管理者モード · 端末内体験","Adminmodus · Lokale Vorschau"],
