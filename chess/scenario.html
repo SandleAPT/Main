@@ -231,7 +231,7 @@ $('load').onchange=async e=>{
 render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 만들어 봐.');
 </script>
 <script type="module">
-import { initAccount, member, hasScenario, consumeTrial, openAccount } from './account.js';
+import { initAccount, member, hasScenario, consumeTrial, openAccount } from './account.js?v=account-tiers-20261203-3';
 let wall = null;
 function updateAccess() {
   if (!wall) return;
