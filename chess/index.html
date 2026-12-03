@@ -804,7 +804,9 @@ function setupRvcSheet(){
   getSnapshot:()=>({moves:moves.map(m=>({...m})),fens:Array.from({length:moves.length+1},(_,i)=>fenAt(i))}),
   getReport:i=>reviewReport(i),
   getBest:i=>({san:bestMoveSan(new Chess(fenAt(i)),scores[i]?.best),pending:!scores[i]}),
-  beginReview:()=>accountIsAdmin()?{ok:true}:startPostgameRvc(),
+  // Event matches have a special review pass: no Diamond requirement for
+  // earning the limited-time ingredient bonus. Regular RVC still has its quota.
+  beginReview:meta=>meta?.event?{ok:true,event:true}:accountIsAdmin()?{ok:true}:startPostgameRvc(),
   completeReview:meta=>{
    if(!meta?.event||!meta.official||meta.accountId!==member()?.id)
     return {ok:false,message:'이 대국은 이벤트 재료 2배 보상 대상이 아니야.'};
