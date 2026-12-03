@@ -1,5 +1,6 @@
 // Per-account language preferences. Browser-local, no backend.
 import {LOCALE_ROWS} from './full-locales.js?v=global-ui-1';
+import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
@@ -41,8 +42,9 @@ export function optionsInto(select,code){
 // Only original Korean interface strings are matched; moves, piece symbols,
 // player-entered content, and account IDs remain untouched.
 const LOCALE_COLUMN={en:1,es:2,ja:3,de:4};
-const LOCALE_EXACT=new Map(LOCALE_ROWS.map(row=>[row[0],row]));
-const LOCALE_PHRASES=[...LOCALE_ROWS].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
+const ALL_LOCALE_ROWS=[...LOCALE_ROWS,...EXTRA_LOCALE_ROWS];
+const LOCALE_EXACT=new Map(ALL_LOCALE_ROWS.map(row=>[row[0],row]));
+const LOCALE_PHRASES=[...ALL_LOCALE_ROWS].filter(row=>row[0].length>=4).sort((a,b)=>b[0].length-a[0].length);
 export function translateGameText(text,code){
  if(code==='ko'||!LOCALE_COLUMN[code]||typeof text!=='string'||!/[가-힣]/.test(text))return text;
  const match=text.match(/^(\s*)([\s\S]*?)(\s*)$/);
@@ -178,4 +180,19 @@ export function installLanguageUI(getMember){
  window.addEventListener('jiho-account-change',()=>{apply();localized.applyAll();});
  apply();localized.applyAll();
  return {apply,language:lang};
+}
+
+// Install locale switching on pages without the main game settings toolbar,
+// such as the standalone scenario editor.
+export function installGlobalTranslations(getMember){
+ const lang=()=>languageFor(getMember()?.id);
+ const localized=installDynamicTranslations(lang);
+ const apply=()=>{
+  document.documentElement.lang=(ids[lang()]||ids.ko).html;
+  localized.applyAll();
+ };
+ window.addEventListener('jiho-language-changed',apply);
+ window.addEventListener('jiho-account-change',apply);
+ apply();
+ return localized;
 }
