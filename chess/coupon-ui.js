@@ -1,6 +1,6 @@
 // Local coupon entry overlay for the existing settings/account panel.
 // NOTE: GitHub Pages is static. This is a UI gate, not server-side authorization.
-import { member, redeemGameCoupon } from './account.js';
+import { member, redeemGameCoupon } from './account.js?v=account-tiers-20261203-3';
 export function installCouponControls(){
  const container=document.getElementById('settingsBody');
  if(!container)return;
