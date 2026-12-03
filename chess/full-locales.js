@@ -1,0 +1,1243 @@
+// Korean UI originals with native translations. Dynamic SAN, player names and
+// chess piece glyphs are never translated. This is not a translation of user data.
+export const LOCALE_ROWS=[
+ [
+  "JIHO CHESS LAB 공유",
+  "Share JIHO CHESS LAB",
+  "Compartir JIHO CHESS LAB",
+  "JIHO CHESS LABを共有",
+  "JIHO CHESS LAB teilen"
+ ],
+ [
+  "여러분의 GitHub와 공유가 큰 힘이 됩니다!",
+  "Your GitHub support and shares mean a lot!",
+  "¡Tu apoyo en GitHub y tus compartidos ayudan muchísimo!",
+  "GitHubでの応援とシェアが大きな力になります！",
+  "Eure GitHub-Unterstützung und das Teilen helfen uns sehr!"
+ ],
+ [
+  "게임 링크 공유",
+  "Share game link",
+  "Compartir enlace",
+  "ゲームのリンクを共有",
+  "Spiellink teilen"
+ ],
+ [
+  "GitHub 방문",
+  "Visit GitHub",
+  "Visitar GitHub",
+  "GitHubを見る",
+  "GitHub besuchen"
+ ],
+ [
+  "파일로 저장",
+  "Save to file",
+  "Guardar en archivo",
+  "ファイルに保存",
+  "Als Datei speichern"
+ ],
+ [
+  "백업 파일 불러오기",
+  "Import backup file",
+  "Importar archivo de copia",
+  "バックアップを読み込む",
+  "Sicherungsdatei importieren"
+ ],
+ [
+  "공유창 닫기",
+  "Close share dialog",
+  "Cerrar ventana de compartir",
+  "共有画面を閉じる",
+  "Teilen-Dialog schließen"
+ ],
+ [
+  "게임 초기화 오류",
+  "Game initialization error",
+  "Error al iniciar el juego",
+  "ゲーム初期化エラー",
+  "Spielinitialisierungsfehler"
+ ],
+ [
+  "체스판을 조작할 수 없다면 이 문구를 알려줘:",
+  "If the board doesn't respond, report this error:",
+  "Si el tablero no responde, informa de este error:",
+  "盤面を操作できない場合、このエラーを教えてね：",
+  "Wenn das Brett nicht reagiert, melde diesen Fehler:"
+ ],
+ [
+  "게임 모듈이 완전히 시작되지 않았어. 페이지를 새로고침해 줘.",
+  "Game did not finish loading. Please refresh.",
+  "El juego no terminó de cargar. Actualiza la página.",
+  "ゲームの読み込みが完了しませんでした。再読み込みしてね。",
+  "Das Spiel wurde nicht vollständig geladen. Bitte aktualisieren."
+ ],
+ [
+  "실제 엔진 분석 · 아이폰 체스 챌린지",
+  "Real engine analysis · iPhone chess challenge",
+  "Análisis real de motor · Reto de ajedrez para iPhone",
+  "本格エンジン解析・iPhoneチェスチャレンジ",
+  "Echte Engine-Analyse · iPhone-Schach"
+ ],
+ [
+  "엔진 연결 중…",
+  "Connecting engine…",
+  "Conectando el motor…",
+  "エンジンに接続中…",
+  "Engine wird verbunden…"
+ ],
+ [
+  "한정 체스봇 도전",
+  "Challenge limited-time bots",
+  "Desafiar bots por tiempo limitado",
+  "限定チェスボットに挑戦",
+  "Zeitlich begrenzte Bots herausfordern"
+ ],
+ [
+  "나뭇가지 2개로 불 피우기",
+  "Light fire with 2 branches",
+  "Encender fuego con 2 ramas",
+  "枝2本で火をおこす",
+  "Feuer mit 2 Ästen machen"
+ ],
+ [
+  "Coach 승리 후 고기 주기",
+  "Give meat after beating Coach",
+  "Dar carne tras vencer al Coach",
+  "Coachに勝って肉を渡す",
+  "Fleisch nach Sieg gegen Coach geben"
+ ],
+ [
+  "고기 굽기",
+  "Grill meat",
+  "Asar carne",
+  "肉を焼く",
+  "Fleisch grillen"
+ ],
+ [
+  "팥 넣어 호빵 완성",
+  "Fill bun with red beans",
+  "Rellenar bollo de judías rojas",
+  "あんまんを完成させる",
+  "Brötchen mit roten Bohnen füllen"
+ ],
+ [
+  "로그인 후 이벤트 진행 상황을 확인해 봐.",
+  "Sign in to view the event progress.",
+  "Inicia sesión para ver el progreso.",
+  "ログインしてイベントの進行状況を確認してね。",
+  "Melde dich an, um deinen Event-Fortschritt zu sehen."
+ ],
+ [
+  "겨울간식 모먼트",
+  "Winter Snack Moment",
+  "Momento de merienda invernal",
+  "冬のおやつタイム",
+  "Winter-Snack-Moment"
+ ],
+ [
+  "한정 체스봇",
+  "Limited-time chess bot",
+  "Bot de ajedrez temporal",
+  "期間限定チェスボット",
+  "Zeitlich begrenzter Schachbot"
+ ],
+ [
+  "시나리오 에디터 열기",
+  "Open scenario editor",
+  "Abrir editor de escenarios",
+  "シナリオエディターを開く",
+  "Szenario-Editor öffnen"
+ ],
+ [
+  "자유 배치 · 호드 모드 · 파일 다운로드",
+  "Free placement · Horde mode · File downloads",
+  "Colocación libre · Modo Horda · Descargar",
+  "自由配置・ホードモード・ダウンロード",
+  "Freie Aufstellung · Horde-Modus · Download"
+ ],
+ [
+  "체스봇 9명",
+  "9 chess bots",
+  "9 bots de ajedrez",
+  "9人のチェスボット",
+  "9 Schachbots"
+ ],
+ [
+  "12월 한정 봇",
+  "December event bots",
+  "Bots del evento de diciembre",
+  "12月限定ボット",
+  "Dezember-Event-Bots"
+ ],
+ [
+  "일반 Stockfish 대국",
+  "Normal Stockfish game",
+  "Partida normal de Stockfish",
+  "通常のStockfish対局",
+  "Normale Stockfish-Partie"
+ ],
+ [
+  "대국 설정",
+  "Game setup",
+  "Configuración de partida",
+  "対局設定",
+  "Partieeinstellungen"
+ ],
+ [
+  "체스 대국",
+  "Chess game",
+  "Partida de ajedrez",
+  "チェス対局",
+  "Schachpartie"
+ ],
+ [
+  "Stockfish 대국 시작",
+  "Start Stockfish match",
+  "Iniciar partida Stockfish",
+  "Stockfish対局を開始",
+  "Stockfish-Partie starten"
+ ],
+ [
+  "백/흑 선택",
+  "Choose White/Black",
+  "Elegir blancas/negras",
+  "白・黒を選択",
+  "Weiß/Schwarz wählen"
+ ],
+ [
+  "내 기물 색상",
+  "Your piece color",
+  "Color de tus piezas",
+  "自分の駒の色",
+  "Deine Figurenfarbe"
+ ],
+ [
+  "백으로 플레이",
+  "Play as White",
+  "Jugar con blancas",
+  "白でプレイ",
+  "Als Weiß spielen"
+ ],
+ [
+  "흑으로 플레이",
+  "Play as Black",
+  "Jugar con negras",
+  "黒でプレイ",
+  "Als Schwarz spielen"
+ ],
+ [
+  "엔진 목표 레이팅",
+  "Target engine rating",
+  "Elo objetivo del motor",
+  "エンジンの目標レート",
+  "Ziel-Elo der Engine"
+ ],
+ [
+  "숫자로 직접 입력",
+  "Enter number",
+  "Introducir número",
+  "数値を入力",
+  "Zahl eingeben"
+ ],
+ [
+  "봇 이름과 난이도를 골라 봐.",
+  "Choose a bot and difficulty.",
+  "Elige un bot y dificultad.",
+  "ボットと難易度を選んでね。",
+  "Wähle Bot und Schwierigkeit."
+ ],
+ [
+  "대결할 체스봇 고르기",
+  "Choose a chess bot",
+  "Elegir bot de ajedrez",
+  "対戦ボットを選ぶ",
+  "Schachbot wählen"
+ ],
+ [
+  "이벤트 한정 체스봇 선택",
+  "Choose event bot",
+  "Elegir bot del evento",
+  "イベントボットを選択",
+  "Event-Bot wählen"
+ ],
+ [
+  "한정 봇을 이기고 겨울 간식 재료를 모아 봐!",
+  "Beat event bots to collect winter snack ingredients!",
+  "¡Vence a bots para conseguir ingredientes!",
+  "限定ボットに勝っておやつの材料を集めよう！",
+  "Besiege Event-Bots und sammle Zutaten!"
+ ],
+ [
+  "기권 · 패배 인정",
+  "Resign · Accept defeat",
+  "Rendirse · Aceptar derrota",
+  "投了・敗北を認める",
+  "Aufgeben · Niederlage anerkennen"
+ ],
+ [
+  "대국 종료 · RVC 리뷰 시작",
+  "Game over · Start RVC review",
+  "Fin de partida · Iniciar revisión RVC",
+  "対局終了・RVCレビュー開始",
+  "Partie beendet · RVC-Analyse starten"
+ ],
+ [
+  "자유 대국 · 엔진 대결 대기",
+  "Free play · Engine match ready",
+  "Juego libre · Motor listo",
+  "フリープレイ・エンジン対局待機",
+  "Freies Spiel · Engine bereit"
+ ],
+ [
+  "자유 대국 · 엔진 대결 종료",
+  "Free play · Engine match ended",
+  "Juego libre · Partida contra motor terminada",
+  "フリープレイ・エンジン対局終了",
+  "Freies Spiel · Engine-Partie beendet"
+ ],
+ [
+  "백 차례",
+  "White to move",
+  "Turno de blancas",
+  "白の手番",
+  "Weiß am Zug"
+ ],
+ [
+  "흑 차례",
+  "Black to move",
+  "Turno de negras",
+  "黒の手番",
+  "Schwarz am Zug"
+ ],
+ [
+  "체크메이트!",
+  "Checkmate!",
+  "¡Jaque mate!",
+  "チェックメイト！",
+  "Schachmatt!"
+ ],
+ [
+  "무승부",
+  "Draw",
+  "Tablas",
+  "引き分け",
+  "Remis"
+ ],
+ [
+  "삼중 반복 · 무승부",
+  "Threefold repetition · Draw",
+  "Triple repetición · Tablas",
+  "同一局面3回・引き分け",
+  "Dreifache Stellungswiederholung · Remis"
+ ],
+ [
+  "체크!",
+  "Check!",
+  "¡Jaque!",
+  "チェック！",
+  "Schach!"
+ ],
+ [
+  "백 승리",
+  "White wins",
+  "Ganan blancas",
+  "白の勝ち",
+  "Weiß gewinnt"
+ ],
+ [
+  "흑 승리",
+  "Black wins",
+  "Ganan negras",
+  "黒の勝ち",
+  "Schwarz gewinnt"
+ ],
+ [
+  "평가를 기다리는 중",
+  "Waiting for evaluation",
+  "Esperando evaluación",
+  "評価待ち",
+  "Warten auf Bewertung"
+ ],
+ [
+  "정확도 분석 대기",
+  "Accuracy analysis pending",
+  "Análisis de precisión pendiente",
+  "精度解析待ち",
+  "Genauigkeitsanalyse ausstehend"
+ ],
+ [
+  "첫 수를 두면 수의 평가가 표시돼.",
+  "Move a piece to see the evaluation.",
+  "Haz una jugada para ver la evaluación.",
+  "指すと評価が表示されるよ。",
+  "Ziehe eine Figur, um die Bewertung zu sehen."
+ ],
+ [
+  "오프닝 북마크",
+  "Opening bookmark",
+  "Marcador de apertura",
+  "オープニングのブックマーク",
+  "Eröffnungs-Lesezeichen"
+ ],
+ [
+  "시작 포지션",
+  "Starting position",
+  "Posición inicial",
+  "開始局面",
+  "Startstellung"
+ ],
+ [
+  "기보 & 자동 평가",
+  "Move list & evaluation",
+  "Lista de jugadas y evaluación",
+  "棋譜と評価",
+  "Zugliste & Bewertung"
+ ],
+ [
+  "대국 진행 중",
+  "Game in progress",
+  "Partida en curso",
+  "対局中",
+  "Partie läuft"
+ ],
+ [
+  "리뷰 시작 대기",
+  "Ready for review",
+  "Listo para revisar",
+  "レビュー待ち",
+  "Bereit zur Analyse"
+ ],
+ [
+  "분석 대기",
+  "Awaiting analysis",
+  "Esperando análisis",
+  "解析待ち",
+  "Analyse ausstehend"
+ ],
+ [
+  "분석 중",
+  "Analyzing",
+  "Analizando",
+  "解析中",
+  "Analyse läuft"
+ ],
+ [
+  "최선의 수",
+  "Best move",
+  "Mejor jugada",
+  "最善手",
+  "Bester Zug"
+ ],
+ [
+  "좋은 수",
+  "Good move",
+  "Buena jugada",
+  "好手",
+  "Guter Zug"
+ ],
+ [
+  "참 좋은 수",
+  "Great move",
+  "Gran jugada",
+  "優秀な手",
+  "Sehr guter Zug"
+ ],
+ [
+  "탁월한 수",
+  "Brilliant move",
+  "Jugada brillante",
+  "妙手",
+  "Brillanter Zug"
+ ],
+ [
+  "블런더",
+  "Blunder",
+  "Error grave",
+  "大悪手",
+  "Patzer"
+ ],
+ [
+  "실수",
+  "Mistake",
+  "Error",
+  "ミス",
+  "Fehler"
+ ],
+ [
+  "부정확",
+  "Inaccuracy",
+  "Imprecisión",
+  "不正確",
+  "Ungenauigkeit"
+ ],
+ [
+  "불확실",
+  "Dubious",
+  "Dudosa",
+  "疑問手",
+  "Fragwürdig"
+ ],
+ [
+  "연속 희생 후보",
+  "Consecutive sacrifice candidate",
+  "Posible sacrificio consecutivo",
+  "連続サクリファイス候補",
+  "Kandidatur für Opferkette"
+ ],
+ [
+  "체스를 포기한 수",
+  "Move allowing forced mate",
+  "Jugada que permite mate forzado",
+  "強制メイトを許す手",
+  "Zug erlaubt erzwungenes Matt"
+ ],
+ [
+  "오프닝 북",
+  "Opening book",
+  "Libro de aperturas",
+  "オープニングブック",
+  "Eröffnungsbuch"
+ ],
+ [
+  "오프닝",
+  "Opening",
+  "Apertura",
+  "オープニング",
+  "Eröffnung"
+ ],
+ [
+  "기보 저장",
+  "Save PGN",
+  "Guardar PGN",
+  "棋譜を保存",
+  "PGN speichern"
+ ],
+ [
+  "시나리오 에디터",
+  "Scenario editor",
+  "Editor de escenarios",
+  "シナリオエディター",
+  "Szenario-Editor"
+ ],
+ [
+  "분석 깊이",
+  "Analysis depth",
+  "Profundidad de análisis",
+  "解析深度",
+  "Analysetiefe"
+ ],
+ [
+  "아이폰 빠름",
+  "Fast on iPhone",
+  "Rápido en iPhone",
+  "iPhone高速",
+  "Schnell auf iPhone"
+ ],
+ [
+  "기본",
+  "Basic",
+  "Básico",
+  "基本",
+  "Basis"
+ ],
+ [
+  "정밀",
+  "Deep",
+  "Profundo",
+  "精密",
+  "Gründlich"
+ ],
+ [
+  "백 우세",
+  "White is better",
+  "Ventaja de blancas",
+  "白優勢",
+  "Weiß steht besser"
+ ],
+ [
+  "흑 우세",
+  "Black is better",
+  "Ventaja de negras",
+  "黒優勢",
+  "Schwarz steht besser"
+ ],
+ [
+  "균형 잡힌 형세",
+  "Equal position",
+  "Posición equilibrada",
+  "互角",
+  "Ausgeglichene Stellung"
+ ],
+ [
+  "엔진 평가 대기",
+  "Waiting for engine evaluation",
+  "Esperando evaluación del motor",
+  "エンジン評価待ち",
+  "Warte auf Engine-Bewertung"
+ ],
+ [
+  "로그인 필요",
+  "Sign-in required",
+  "Inicia sesión",
+  "ログインが必要",
+  "Anmeldung erforderlich"
+ ],
+ [
+  "계정",
+  "Account",
+  "Cuenta",
+  "アカウント",
+  "Konto"
+ ],
+ [
+  "설정",
+  "Settings",
+  "Ajustes",
+  "設定",
+  "Einstellungen"
+ ],
+ [
+  "구매목록",
+  "Shop",
+  "Tienda",
+  "ショップ",
+  "Shop"
+ ],
+ [
+  "관리자 모드",
+  "Admin mode",
+  "Modo administrador",
+  "管理者モード",
+  "Admin-Modus"
+ ],
+ [
+  "관리자 도구",
+  "Admin tools",
+  "Herramientas de administrador",
+  "管理者ツール",
+  "Admin-Tools"
+ ],
+ [
+  "프로필 이미지 변경",
+  "Change profile picture",
+  "Cambiar foto de perfil",
+  "プロフィール画像を変更",
+  "Profilbild ändern"
+ ],
+ [
+  "프로필 사진",
+  "Profile photos",
+  "Fotos de perfil",
+  "プロフィール写真",
+  "Profilbilder"
+ ],
+ [
+  "저장된 프로필 사진",
+  "Saved profile photos",
+  "Fotos guardadas",
+  "保存したプロフィール写真",
+  "Gespeicherte Profilbilder"
+ ],
+ [
+  "이름 바꾸기",
+  "Change name",
+  "Cambiar nombre",
+  "名前を変更",
+  "Namen ändern"
+ ],
+ [
+  "이름 변경",
+  "Rename",
+  "Renombrar",
+  "名前を変更",
+  "Umbenennen"
+ ],
+ [
+  "내 Elo",
+  "My Elo",
+  "Mi Elo",
+  "自分のElo",
+  "Mein Elo"
+ ],
+ [
+  "구매토큰",
+  "Purchase tokens",
+  "Fichas de compra",
+  "購入トークン",
+  "Kauf-Token"
+ ],
+ [
+  "저장 공간이 부족해.",
+  "Not enough storage space.",
+  "No hay suficiente espacio.",
+  "保存容量が足りないよ。",
+  "Nicht genug Speicherplatz."
+ ],
+ [
+  "로그아웃",
+  "Log out",
+  "Cerrar sesión",
+  "ログアウト",
+  "Abmelden"
+ ],
+ [
+  "닫기",
+  "Close",
+  "Cerrar",
+  "閉じる",
+  "Schließen"
+ ],
+ [
+  "회원 가입 / 로그인",
+  "Register / Sign in",
+  "Registro / Iniciar sesión",
+  "登録・ログイン",
+  "Registrieren / Anmelden"
+ ],
+ [
+  "회원가입",
+  "Register",
+  "Registrarse",
+  "新規登録",
+  "Registrieren"
+ ],
+ [
+  "로그인",
+  "Sign in",
+  "Iniciar sesión",
+  "ログイン",
+  "Anmelden"
+ ],
+ [
+  "쿠폰",
+  "Coupon",
+  "Cupón",
+  "クーポン",
+  "Gutschein"
+ ],
+ [
+  "쿠폰 사용하기",
+  "Redeem coupon",
+  "Canjear cupón",
+  "クーポンを使う",
+  "Gutschein einlösen"
+ ],
+ [
+  "코치",
+  "Coach",
+  "Entrenador",
+  "コーチ",
+  "Coach"
+ ],
+ [
+  "무료 다운로드 1회 남음",
+  "1 free download remaining",
+  "Queda 1 descarga gratis",
+  "無料ダウンロード残り1回",
+  "1 Gratis-Download übrig"
+ ],
+ [
+  "무료 다운로드 1회 사용 완료",
+  "Free download used",
+  "Descarga gratuita utilizada",
+  "無料ダウンロード使用済み",
+  "Gratis-Download verwendet"
+ ],
+ [
+  "모의 구매 · 0원",
+  "Mock purchase · Free",
+  "Compra simulada · Gratis",
+  "模擬購入・無料",
+  "Testkauf · Kostenlos"
+ ],
+ [
+  "시나리오 리뷰 무제한",
+  "Unlimited scenario review",
+  "Revisión ilimitada de escenarios",
+  "シナリオレビュー無制限",
+  "Unbegrenzte Szenario-Analyse"
+ ],
+ [
+  "현재 등급",
+  "Current tier",
+  "Nivel actual",
+  "現在のランク",
+  "Aktuelle Stufe"
+ ],
+ [
+  "해금 완료",
+  "Unlocked",
+  "Desbloqueado",
+  "解放済み",
+  "Freigeschaltet"
+ ],
+ [
+  "구매 완료",
+  "Purchased",
+  "Comprado",
+  "購入済み",
+  "Gekauft"
+ ],
+ [
+  "구매",
+  "Buy",
+  "Comprar",
+  "購入",
+  "Kaufen"
+ ],
+ [
+  "내 계정 / 로그아웃",
+  "My account / Log out",
+  "Mi cuenta / Salir",
+  "マイアカウント・ログアウト",
+  "Mein Konto / Abmelden"
+ ],
+ [
+  "CloudSave 저장하기",
+  "Save with CloudSave",
+  "Guardar con CloudSave",
+  "CloudSaveで保存",
+  "Mit CloudSave speichern"
+ ],
+ [
+  "파일 저장",
+  "Save file",
+  "Guardar archivo",
+  "ファイル保存",
+  "Datei speichern"
+ ],
+ [
+  "현재 기기",
+  "This device",
+  "Este dispositivo",
+  "この端末",
+  "Dieses Gerät"
+ ],
+ [
+  "저장 기록 · 자동 저장",
+  "Saved games · Autosave",
+  "Partidas guardadas · Autoguardado",
+  "保存した対局・自動保存",
+  "Gespeicherte Partien · Autosave"
+ ],
+ [
+  "수동 저장 기록",
+  "Manual save",
+  "Guardado manual",
+  "手動保存",
+  "Manuelle Speicherung"
+ ],
+ [
+  "수동 저장 불러오기",
+  "Load manual save",
+  "Cargar guardado manual",
+  "手動保存を読み込む",
+  "Manuellen Spielstand laden"
+ ],
+ [
+  "수동 저장 삭제",
+  "Delete manual save",
+  "Borrar guardado manual",
+  "手動保存を削除",
+  "Manuellen Spielstand löschen"
+ ],
+ [
+  "자동 저장 · 5분 간격",
+  "Autosave · Every 5 minutes",
+  "Autoguardado · Cada 5 minutos",
+  "自動保存・5分ごと",
+  "Autosave · Alle 5 Minuten"
+ ],
+ [
+  "자동 저장 불러오기",
+  "Load autosave",
+  "Cargar autoguardado",
+  "自動保存を読み込む",
+  "Autosave laden"
+ ],
+ [
+  "자동 저장 삭제",
+  "Delete autosave",
+  "Borrar autoguardado",
+  "自動保存を削除",
+  "Autosave löschen"
+ ],
+ [
+  "저장된 기보가 없어.",
+  "No saved game found.",
+  "No hay partida guardada.",
+  "保存した棋譜がないよ。",
+  "Keine gespeicherte Partie vorhanden."
+ ],
+ [
+  "기보를 불러왔어!",
+  "Game loaded!",
+  "¡Partida cargada!",
+  "棋譜を読み込んだよ！",
+  "Partie geladen!"
+ ],
+ [
+  "설정으로 돌아가기",
+  "Back to settings",
+  "Volver a ajustes",
+  "設定に戻る",
+  "Zurück zu Einstellungen"
+ ],
+ [
+  "계정으로",
+  "Back to account",
+  "Volver a cuenta",
+  "アカウントに戻る",
+  "Zurück zum Konto"
+ ],
+ [
+  "선택",
+  "Select",
+  "Seleccionar",
+  "選択",
+  "Auswählen"
+ ],
+ [
+  "이전",
+  "Previous",
+  "Anterior",
+  "前へ",
+  "Zurück"
+ ],
+ [
+  "다음",
+  "Next",
+  "Siguiente",
+  "次へ",
+  "Weiter"
+ ],
+ [
+  "하이라이트만 보기",
+  "Highlights only",
+  "Solo destacados",
+  "重要な手だけ表示",
+  "Nur Highlights"
+ ],
+ [
+  "복습 완료",
+  "Review complete",
+  "Revisión completa",
+  "復習完了",
+  "Analyse abgeschlossen"
+ ],
+ [
+  "RVC 복습 시작",
+  "Start RVC review",
+  "Iniciar revisión RVC",
+  "RVCレビュー開始",
+  "RVC-Analyse starten"
+ ],
+ [
+  "RVC 복습창 열기",
+  "Open RVC review",
+  "Abrir revisión RVC",
+  "RVCレビューを開く",
+  "RVC-Analyse öffnen"
+ ],
+ [
+  "RVC 복습 화면",
+  "RVC review screen",
+  "Pantalla de revisión RVC",
+  "RVCレビュー画面",
+  "RVC-Analysebildschirm"
+ ],
+ [
+  "대국 종료 후 RVC",
+  "RVC after game",
+  "RVC tras la partida",
+  "対局後にRVC",
+  "RVC nach der Partie"
+ ],
+ [
+  "관리자 실시간 RVC",
+  "Admin live RVC",
+  "RVC en vivo (admin)",
+  "管理者リアルタイムRVC",
+  "Admin-Live-RVC"
+ ],
+ [
+  "복습 보상 확인 완료",
+  "Review reward claimed",
+  "Recompensa de revisión reclamada",
+  "復習報酬受取済み",
+  "Analysebelohnung erhalten"
+ ],
+ [
+  "대국 마지막 장면이야. RVC를 누르면 처음부터 복습할 수 있어.",
+  "This is the final position. Press RVC to review from the start.",
+  "Esta es la posición final. Pulsa RVC para revisar desde el inicio.",
+  "最後の局面だよ。RVCを押すと最初から復習できるよ。",
+  "Das ist die Endstellung. Drücke RVC für die Analyse von Beginn an."
+ ],
+ [
+  "처음 포지션이야. 다음을 누르면 첫 수부터 복습해 볼까?",
+  "This is the starting position. Tap Next for the first move!",
+  "Esta es la posición inicial. ¡Pulsa Siguiente!",
+  "開始局面だよ。次へを押して最初の手を見よう！",
+  "Das ist die Startstellung. Tippe auf Weiter!"
+ ],
+ [
+  "오늘 대국을 함께 복습해 볼까?",
+  "Ready to review this game together?",
+  "¿Repasamos esta partida juntos?",
+  "一緒に対局を振り返ろう！",
+  "Sollen wir die Partie zusammen analysieren?"
+ ],
+ [
+  "최선 수 분석 중…",
+  "Finding best move…",
+  "Buscando mejor jugada…",
+  "最善手を解析中…",
+  "Bester Zug wird gesucht…"
+ ],
+ [
+  "최선 수를 아직 확인할 수 없어.",
+  "The best move isn't available yet.",
+  "La mejor jugada aún no está disponible.",
+  "まだ最善手を確認できないよ。",
+  "Der beste Zug ist noch nicht verfügbar."
+ ],
+ [
+  "평가 손실",
+  "Evaluation loss",
+  "Pérdida de evaluación",
+  "評価損失",
+  "Bewertungsverlust"
+ ],
+ [
+  "복습할 수 있어.",
+  "You can review.",
+  "Puedes revisar.",
+  "復習できるよ。",
+  "Du kannst analysieren."
+ ],
+ [
+  "기보",
+  "Move list",
+  "Historial de jugadas",
+  "棋譜",
+  "Zugliste"
+ ],
+ [
+  "진행 상황",
+  "Progress",
+  "Progreso",
+  "進行状況",
+  "Fortschritt"
+ ],
+ [
+  "전달 완료",
+  "Delivered",
+  "Entregado",
+  "渡した",
+  "Übergeben"
+ ],
+ [
+  "획득 완료",
+  "Collected",
+  "Obtenido",
+  "獲得済み",
+  "Erhalten"
+ ],
+ [
+  "미획득",
+  "Not obtained",
+  "No obtenido",
+  "未獲得",
+  "Nicht erhalten"
+ ],
+ [
+  "도전 가능",
+  "Available",
+  "Disponible",
+  "挑戦可能",
+  "Verfügbar"
+ ],
+ [
+  "나뭇가지",
+  "Branches",
+  "Ramas",
+  "枝",
+  "Äste"
+ ],
+ [
+  "생고기",
+  "Raw meat",
+  "Carne cruda",
+  "生肉",
+  "Rohes Fleisch"
+ ],
+ [
+  "구운 고기",
+  "Grilled meat",
+  "Carne asada",
+  "焼いた肉",
+  "Gegrilltes Fleisch"
+ ],
+ [
+  "빵",
+  "Bread",
+  "Pan",
+  "パン",
+  "Brot"
+ ],
+ [
+  "팥",
+  "Red beans",
+  "Judías rojas",
+  "小豆",
+  "Rote Bohnen"
+ ],
+ [
+  "불",
+  "Fire",
+  "Fuego",
+  "火",
+  "Feuer"
+ ],
+ [
+  "행운의 보따리",
+  "Lucky bundle",
+  "Paquete de la suerte",
+  "幸運の袋",
+  "Glückspaket"
+ ],
+ [
+  "완료",
+  "Complete",
+  "Completado",
+  "完了",
+  "Fertig"
+ ],
+ [
+  "미완료",
+  "Incomplete",
+  "Incompleto",
+  "未完了",
+  "Unvollständig"
+ ],
+ [
+  "대기",
+  "Waiting",
+  "Pendiente",
+  "待機中",
+  "Wartet"
+ ],
+ [
+  "쿠폰 잠금",
+  "Locked by coupon",
+  "Bloqueado por cupón",
+  "クーポンで解放",
+  "Gutschein erforderlich"
+ ],
+ [
+  "등장 · 대국 대기",
+  "Appeared · Awaiting match",
+  "Apareció · Esperando partida",
+  "出現・対局待ち",
+  "Erschienen · Wartet auf Partie"
+ ],
+ [
+  "참가",
+  "Join",
+  "Participar",
+  "参加",
+  "Teilnehmen"
+ ],
+ [
+  "공유",
+  "Share",
+  "Compartir",
+  "共有",
+  "Teilen"
+ ],
+ [
+  "기권",
+  "Resign",
+  "Rendirse",
+  "投了",
+  "Aufgeben"
+ ],
+ [
+  "색상",
+  "Color",
+  "Color",
+  "色",
+  "Farbe"
+ ],
+ [
+  "후퇴",
+  "Undo",
+  "Deshacer",
+  "戻す",
+  "Rückgängig"
+ ],
+ [
+  "봇이 생각 중…",
+  "Bot is thinking…",
+  "El bot está pensando…",
+  "ボットが思考中…",
+  "Bot denkt nach…"
+ ],
+ [
+  "지호 차례야!",
+  "Your turn!",
+  "¡Tu turno!",
+  "君の番だよ！",
+  "Du bist dran!"
+ ],
+ [
+  "Stockfish 분석 중",
+  "Stockfish analyzing",
+  "Stockfish analizando",
+  "Stockfish解析中",
+  "Stockfish analysiert"
+ ],
+ [
+  "Stockfish 분석 다운로드 실패",
+  "Stockfish download failed",
+  "Falló descarga de Stockfish",
+  "Stockfishの取得に失敗",
+  "Stockfish-Download fehlgeschlagen"
+ ],
+ [
+  "이벤트 진행 중",
+  "Event in progress",
+  "Evento en curso",
+  "イベント開催中",
+  "Event läuft"
+ ],
+ [
+  "이벤트 한정 봇",
+  "Event bot",
+  "Bot del evento",
+  "イベント限定ボット",
+  "Event-Bot"
+ ],
+ [
+  "업적",
+  "Achievements",
+  "Logros",
+  "実績",
+  "Erfolge"
+ ],
+ [
+  "설정에서",
+  "In settings",
+  "En ajustes",
+  "設定で",
+  "In den Einstellungen"
+ ],
+ [
+  "새 대국",
+  "New game",
+  "Nueva partida",
+  "新しい対局",
+  "Neue Partie"
+ ]
+];
