@@ -37,6 +37,16 @@ function goodSacrificeCandidate(beforeBoard,afterBoard,m,loss,best){
 }
 export function moveReport(i,moves,scores,makeBoard){
   const m=moves[i],before=scores[i],after=scores[i+1];
+  // Checkmate is a rules-based fact, independent of Stockfish availability.
+  // In a terminal position the engine may never return a final score; don't
+  // leave the winning move pending or exclude it from the accuracy summary.
+  if(m?.san?.endsWith('#')&&makeBoard(i+1)?.isCheckmate()){
+    return {
+      symbol:'#',title:'체크메이트',category:'mate',
+      description:'상대 킹을 체크메이트했어! 게임이 끝났으므로 추가 엔진 분석 없이 확정할 수 있어.',
+      loss:0,best:before?.best||null,depth:before?.depth||0,exact:before?.best===m.uci
+    };
+  }
   if(!before||!after||before.depth<6||after.depth<6){
     return {symbol:'…',title:'분석 대기',category:'pending',description:'해당 수의 전후 포지션 분석이 끝나면 평가해.',loss:null,best:null};
   }
