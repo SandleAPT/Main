@@ -13,7 +13,7 @@ export const WINTER_EVENT={
  ])
 };
 const PREFIX='jiho-winter-event-v1:';
-const blank=()=>({sticks:0,fire:false,meat:0,grilled:0,coachUnlocked:false,coachWon:false,coachFed:false,bread:0,redBean:0,luckyBundle:false,electroPlayed:false,electroLost:false,completed:false,completedAt:null,gameIds:[]});
+const blank=()=>({sticks:0,fire:false,meat:0,grilled:0,coachUnlocked:false,coachWon:false,coachFed:false,bread:0,redBean:0,luckyBundle:false,electroPlayed:false,electroLost:false,completed:false,completedAt:null,gameIds:[],reviewBonusIds:[]});
 const stored=id=>{
  const data=blank();if(!id)return data;
  try{
@@ -23,6 +23,7 @@ const stored=id=>{
   for(const k of ['fire','coachUnlocked','coachWon','coachFed','luckyBundle','electroPlayed','electroLost','completed'])data[k]=raw[k]===true;
   data.completedAt=typeof raw.completedAt==='string'?raw.completedAt:null;
   data.gameIds=Array.isArray(raw.gameIds)?raw.gameIds.filter(v=>/^battle-[0-9a-f]{32}$/.test(v)).slice(-180):[];
+  data.reviewBonusIds=Array.isArray(raw.reviewBonusIds)?raw.reviewBonusIds.filter(v=>/^battle-[0-9a-f]{32}$/.test(v)).slice(-180):[];
   return data;
  }catch{return data;}
 };
@@ -81,6 +82,24 @@ export function recordWinterBotWin(id,{botId,gameId,player,result,practice=false
  if(botId==='winter-coach')state.coachWon=true;
  if(!persist(id,state))return {ok:false,message:'보상 저장에 실패했어.'};
  return {ok:true,message:botId==='winter-coach'?'🧑‍🏫 12월의 Coach를 이겼어! 이제 구운 고기를 전달할 수 있어.':bot.icon+' '+bot.name+' 승리! '+bot.reward+' 1개 획득!',state};
+}
+// Replaying a verified winning December event match grants exactly one extra
+// ingredient. The initial win already granted one, so that match yields x2 total.
+// A review can never mint a reward for a different account or repeated game ID.
+export function awardWinterReviewBonus(id,{gameId,botId,player,result,practice=false,resigned=false}={}){
+ if(!id||!winterEventOpen()||practice||resigned||!/^battle-[0-9a-f]{32}$/.test(gameId||'')){
+  return {ok:false,message:'이 대국은 이벤트 복습 보상 대상이 아니야.'};
+ }
+ if(!['w','b'].includes(player)||result!==player)return {ok:false,message:'이벤트 봇 승리 기록을 복습해야 보너스를 받을 수 있어.'};
+ const ingredient={ 'green-drot':['sticks','🌲 나뭇가지'], 'angry-piga':['meat','🥩 고기'], 'pigarina':['bread','🍞 빵'], 'red-rover':['redBean','🫘 팥']}[botId];
+ if(!ingredient)return {ok:false,message:'이 봇은 추가 재료 보상이 없어.'};
+ const state=stored(id);
+ if(!state.gameIds.includes(gameId))return {ok:false,message:'이 계정에 기록된 이벤트 승리가 아니야.'};
+ if(state.reviewBonusIds.includes(gameId))return {ok:false,message:'이 대국의 복습 2배 보상은 이미 받았어.'};
+ state[ingredient[0]]=Math.min(99,state[ingredient[0]]+1);
+ state.reviewBonusIds.push(gameId);state.reviewBonusIds=state.reviewBonusIds.slice(-180);
+ if(!persist(id,state))return {ok:false,message:'복습 보너스를 저장하지 못했어.'};
+ return {ok:true,message:'🎁 RVC 복습 완료! '+ingredient[1]+' 1개 추가 획득 · 이번 대국 재료 총 ×2!',state};
 }
 export function winterCraft(id,action){
  if(!id||!winterEventOpen())return {ok:false,message:'2026년 12월에만 이벤트를 진행할 수 있어.'};
