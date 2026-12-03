@@ -559,5 +559,523 @@ export const AUDIT_LOCALE_ROWS=[
   "Usa ◀ Atrás y Siguiente ▶. Los destacados saltan a jugadas importantes.",
   "◀前へ・次へ▶で復習します。ハイライトで重要な手だけに移動できます。",
   "Nutze ◀ Zurück und Weiter ▶. Highlights springt zu wichtigen Zügen."
+ ],
+ [
+  "이로메리스 제리를 체크메이트해야 GodMyGL을 사용할 수 있어.",
+  "Checkmate Iromeris Jerry to use GodMyGL.",
+  "Da mate a Iromeris Jerry para usar GodMyGL.",
+  "イロメリス・ジェリーをチェックメイトするとGodMyGLを使えます。",
+  "Setze Iromeris Jerry matt, um GodMyGL zu verwenden."
+ ],
+ [
+  "이미 이 계정에서 글리치 꾸미기를 해금했어.",
+  "Glitch cosmetics are already unlocked on this account.",
+  "Los aspectos Glitch ya están desbloqueados en esta cuenta.",
+  "このアカウントではグリッチ装飾が解除済みです。",
+  "Glitch-Designs sind für dieses Konto bereits freigeschaltet."
+ ],
+ [
+  "글리치 보드 · 글리치 기물 · 글리처 해금!",
+  "Glitch board, Glitch pieces and Glitcher unlocked!",
+  "¡Tablero, piezas Glitch y Glitcher desbloqueados!",
+  "グリッチ盤・駒・グリッチャー解放！",
+  "Glitch-Brett, Figuren und Glitcher freigeschaltet!"
+ ],
+ [
+  "글리처 ON · 봇 대국 중에는 추가 엔진 분석만 일시 정지해.",
+  "Glitcher ON · Only extra engine analysis pauses during bot games.",
+  "Glitcher ON · Solo se pausa el análisis adicional durante partidas contra bots.",
+  "グリッチャーON · ボット対局中は追加解析のみ一時停止します。",
+  "Glitcher AN · Bei Bot-Partien pausiert nur die zusätzliche Engine-Analyse."
+ ],
+ [
+  "글리처가 안 좋은 수를 조사하고 있어…",
+  "Glitcher is looking for poor moves…",
+  "Glitcher busca malas jugadas…",
+  "グリッチャーが悪手を調べています…",
+  "Glitcher sucht schlechte Züge…"
+ ],
+ [
+  "비교할 합법적인 수가 충분하지 않아.",
+  "Not enough legal moves to compare.",
+  "No hay suficientes jugadas legales para comparar.",
+  "比較できる合法手が足りません。",
+  "Nicht genügend legale Züge zum Vergleichen."
+ ],
+ [
+  "글리처 분석 시간 초과",
+  "Glitcher analysis timed out",
+  "Tiempo de análisis Glitcher agotado",
+  "グリッチャー解析タイムアウト",
+  "Glitcher-Analysezeit überschritten"
+ ],
+ [
+  "글리처 엔진 연결 실패",
+  "Glitcher engine connection failed",
+  "Falló la conexión del motor Glitcher",
+  "グリッチャーエンジン接続失敗",
+  "Glitcher-Engine-Verbindung fehlgeschlagen"
+ ],
+ [
+  "합법 수 전체",
+  "All legal moves",
+  "Todas las jugadas legales",
+  "全合法手",
+  "Alle legalen Züge"
+ ],
+ [
+  "분석한",
+  "Analyzed",
+  "Analizadas",
+  "解析済み",
+  "Analysiert"
+ ],
+ [
+  "개 수",
+  " moves",
+  " jugadas",
+  "手",
+  " Züge"
+ ],
+ [
+  "글리처:",
+  "Glitcher:",
+  "Glitcher:",
+  "グリッチャー：",
+  "Glitcher:"
+ ],
+ [
+  "중 가장 나쁜 수 후보는",
+  "· Worst move candidate:",
+  "· Candidato a peor jugada:",
+  "の最悪手候補：",
+  "· Schlechtester Zugkandidat:"
+ ],
+ [
+  "칸! (",
+  "! (",
+  "! (",
+  "マス！(",
+  "! ("
+ ],
+ [
+  ", 깊이",
+  ", depth",
+  ", profundidad",
+  "、深さ",
+  ", Tiefe"
+ ],
+ [
+  "비교할 수가 부족해. 다시 분석해 봐.",
+  "Too few moves to compare. Try analyzing again.",
+  "Faltan jugadas para comparar. Vuelve a analizar.",
+  "比較する手が不足しています。再解析してください。",
+  "Zu wenige Züge zum Vergleichen. Erneut analysieren."
+ ],
+ [
+  "글리처 엔진을 시작할 수 없어.",
+  "Could not start the Glitcher engine.",
+  "No se pudo iniciar el motor Glitcher.",
+  "グリッチャーエンジンを起動できません。",
+  "Glitcher-Engine konnte nicht gestartet werden."
+ ],
+ [
+  "이로메리스 제리 체크메이트 달성! 글리치 모드가 해금됐어.",
+  "Iromeris Jerry checkmated! Glitch mode unlocked.",
+  "¡Mate a Iromeris Jerry! Modo Glitch desbloqueado.",
+  "イロメリス・ジェリーをチェックメイト！グリッチモード解放。",
+  "Iromeris Jerry mattgesetzt! Glitch-Modus freigeschaltet."
+ ],
+ [
+  "레이팅 3995의 이로메리스 제리를 체크메이트하면 해금돼.",
+  "Unlock by checkmating 3995-rated Iromeris Jerry.",
+  "Desbloquea dando mate a Iromeris Jerry de 3995 Elo.",
+  "レーティング3995のイロメリス・ジェリーをチェックメイトすると解除。",
+  "Setze Iromeris Jerry mit Wertung 3995 matt, um freizuschalten."
+ ],
+ [
+  "GodMyGL 쿠폰: 글리치 보드·기물·글리처 해금",
+  "GodMyGL coupon: Glitch board, pieces and Glitcher unlocked",
+  "Cupón GodMyGL: tablero, piezas y Glitcher desbloqueados",
+  "GodMyGLクーポン：グリッチ盤・駒・グリッチャー解放",
+  "GodMyGL-Gutschein: Glitch-Brett, Figuren und Glitcher freigeschaltet"
+ ],
+ [
+  "GodMyGL 쿠폰을 사용하면 글리치 보드·글리치 기물·글리처를 받을 수 있어.",
+  "Redeem the GodMyGL coupon to get the Glitch board, pieces and Glitcher.",
+  "Canjea el cupón GodMyGL para obtener el tablero, piezas y Glitcher.",
+  "GodMyGLクーポンでグリッチ盤・駒・グリッチャーを獲得できます。",
+  "Löse den GodMyGL-Gutschein für Glitch-Brett, Figuren und Glitcher ein."
+ ],
+ [
+  "관리자 계정 기본 제공 · 쿠폰이나 보스 해금 불필요",
+  "Included for admins · No coupon or boss unlock required",
+  "Incluido para administradores · Sin cupón ni desbloqueo de jefe",
+  "管理者に標準提供 · クーポンやボス解放不要",
+  "Für Admins enthalten · Kein Gutschein oder Boss-Freischaltung nötig"
+ ],
+ [
+  "글리치 세트 ON / OFF",
+  "Glitch set ON / OFF",
+  "Set Glitch ON / OFF",
+  "グリッチセット ON / OFF",
+  "Glitch-Set AN / AUS"
+ ],
+ [
+  "코치 = 파란색 최선 수 · 글리처 = 검은색 나쁜 수 후보",
+  "Coach = blue best move · Glitcher = black poor move candidate",
+  "Coach = mejor jugada azul · Glitcher = mala jugada negra",
+  "コーチ＝青の最善手 · グリッチャー＝黒の悪手候補",
+  "Coach = blauer bester Zug · Glitcher = schwarzer schlechter Zugkandidat"
+ ],
+ [
+  "처음은 1000 Elo, 매번 생각할 때마다 레이팅이 무작위로 변경! 체크메이트하면 행운의 보따리 지급.",
+  "Starts at 1000 Elo; rating changes randomly every turn! Checkmate to earn a lucky bundle.",
+  "Empieza con 1000 Elo; cambia al azar cada turno. Gana por mate para recibir un paquete de suerte.",
+  "最初は1000 Elo、毎手ランダムに変化！チェックメイトで幸運の袋を獲得。",
+  "Startet mit 1000 Elo; die Wertung ändert sich pro Zug zufällig! Matt bringt ein Glückspaket."
+ ],
+ [
+  "12월의 Coach 등장! 대국에서 이기면 구운 고기를 전달할 수 있어.",
+  "December Coach appeared! Win a game to deliver grilled meat.",
+  "¡Apareció el Coach de diciembre! Gana una partida para entregar carne asada.",
+  "12月のコーチ登場！勝つと焼いた肉を渡せます。",
+  "Dezember-Coach erschienen! Gewinne eine Partie, um gegrilltes Fleisch zu übergeben."
+ ],
+ [
+  "매 수마다 레이팅 무작위 변경 · 체크메이트 보상: 행운의 보따리",
+  "Random rating every move · Checkmate reward: lucky bundle",
+  "Elo aleatorio cada jugada · Recompensa por mate: paquete de suerte",
+  "毎手ランダムレーティング · チェックメイト報酬：幸運の袋",
+  "Zufällige Wertung pro Zug · Mattbelohnung: Glückspaket"
+ ],
+ [
+  "대국에서 이기면 구운 고기를 전달할 수 있어!",
+  "Win the game to deliver grilled meat!",
+  "¡Gana la partida para entregar carne asada!",
+  "対局に勝つと焼いた肉を渡せます！",
+  "Gewinne die Partie, um gegrilltes Fleisch zu übergeben!"
+ ],
+ [
+  "진행 중인 체스 대국",
+  "Chess match in progress",
+  "Partida de ajedrez en curso",
+  "対局中",
+  "Schachpartie läuft"
+ ],
+ [
+  "무승부 · 대국 완료",
+  "Draw · Game complete",
+  "Tablas · Partida completada",
+  "引き分け · 対局終了",
+  "Remis · Partie beendet"
+ ],
+ [
+  "승리 · 대국 완료",
+  "Victory · Game complete",
+  "Victoria · Partida completada",
+  "勝利 · 対局終了",
+  "Sieg · Partie beendet"
+ ],
+ [
+  "Stockfish 연결 불가 · 연습용 AI 대국",
+  "Stockfish unavailable · Practice AI game",
+  "Stockfish no disponible · Partida de práctica",
+  "Stockfish接続不可 · 練習AI対局",
+  "Stockfish nicht verfügbar · Trainingspartie"
+ ],
+ [
+  "Stockfish를 불러오지 못해서 연습용 AI로 전환했어.",
+  "Stockfish failed to load, so the game switched to practice AI.",
+  "No se pudo cargar Stockfish; se cambió a la IA de práctica.",
+  "Stockfishを読み込めず、練習AIに切り替えました。",
+  "Stockfish konnte nicht geladen werden; zur Trainings-KI gewechselt."
+ ],
+ [
+  "정말 기권할까? 기권하면 패배로 기록되고 Elo가 조금 내려갈 수 있어.",
+  "Resign? This counts as a loss and may lower your Elo.",
+  "¿Rendirse? Cuenta como derrota y puede bajar tu Elo.",
+  "投了しますか？敗北として記録され、Eloが下がる場合があります。",
+  "Aufgeben? Dies zählt als Niederlage und kann dein Elo senken."
+ ],
+ [
+  "기권 · 패배로 기록됐어.",
+  "Resigned · Recorded as a loss.",
+  "Rendición · Registrada como derrota.",
+  "投了 · 敗北として記録しました。",
+  "Aufgegeben · Als Niederlage gespeichert."
+ ],
+ [
+  "기권 · 대국을 종료했어. (평가 기록 없음)",
+  "Resigned · Game ended (no rating record).",
+  "Rendición · Partida terminada (sin registro Elo).",
+  "投了 · 対局終了（評価記録なし）。",
+  "Aufgegeben · Partie beendet (keine Wertung)."
+ ],
+ [
+  "시나리오 RVC 1회 체험을 사용했어. 구매목록 → 시나리오 리뷰 무제한에서 해금해 줘.",
+  "Your free scenario RVC trial is used. Unlock unlimited scenario reviews in the shop.",
+  "Ya usaste la prueba de RVC. Desbloquea las revisiones ilimitadas en la tienda.",
+  "無料シナリオRVC体験は使用済みです。ショップで無制限レビューを解除してください。",
+  "Deine kostenlose Szenario-RVC-Probe ist verbraucht. Schalte unbegrenzte Analysen im Shop frei."
+ ],
+ [
+  "이미 구매한 상품이야.",
+  "Already purchased.",
+  "Ya comprado.",
+  "購入済みです。",
+  "Bereits gekauft."
+ ],
+ [
+  "유효하지 않은 쿠폰 코드야.",
+  "Invalid coupon code.",
+  "Código de cupón no válido.",
+  "無効なクーポンコードです。",
+  "Ungültiger Gutscheincode."
+ ],
+ [
+  "이 계정에서 이미 사용한 쿠폰이야.",
+  "This coupon has already been used on this account.",
+  "Este cupón ya se usó en esta cuenta.",
+  "このアカウントでは使用済みのクーポンです。",
+  "Dieser Gutschein wurde für dieses Konto bereits eingelöst."
+ ],
+ [
+  "쿠폰은 계정에 로그인한 뒤 사용할 수 있어.",
+  "Log in to redeem a coupon.",
+  "Inicia sesión para canjear un cupón.",
+  "ログインしてからクーポンを使用できます。",
+  "Melde dich an, um einen Gutschein einzulösen."
+ ],
+ [
+  "쿠폰 사용 전에 계정으로 로그인해 줘.",
+  "Log in before redeeming a coupon.",
+  "Inicia sesión antes de canjear el cupón.",
+  "クーポン使用前にログインしてください。",
+  "Melde dich vor dem Einlösen an."
+ ],
+ [
+  "관리자 코드",
+  "Admin code",
+  "Código de administrador",
+  "管理者コード",
+  "Admin-Code"
+ ],
+ [
+  "10MB 이하의 이미지를 선택해 줘.",
+  "Choose an image of 10 MB or less.",
+  "Elige una imagen de 10 MB o menos.",
+  "10MB以下の画像を選択してください。",
+  "Wähle ein Bild mit höchstens 10 MB."
+ ],
+ [
+  "GitHub 계정 재인증",
+  "Reauthenticate GitHub account",
+  "Volver a autenticar cuenta de GitHub",
+  "GitHubアカウントを再認証",
+  "GitHub-Konto erneut authentifizieren"
+ ],
+ [
+  "GitHub 계정으로 전환",
+  "Switch to GitHub account",
+  "Cambiar a cuenta de GitHub",
+  "GitHubアカウントに切り替え",
+  "Zum GitHub-Konto wechseln"
+ ],
+ [
+  "GitHub 로그인을 시작하지 못했어.",
+  "Could not start GitHub login.",
+  "No se pudo iniciar sesión con GitHub.",
+  "GitHubログインを開始できませんでした。",
+  "GitHub-Anmeldung konnte nicht gestartet werden."
+ ],
+ [
+  "이름을 1~24자로 입력해 줘.",
+  "Enter a name of 1–24 characters.",
+  "Introduce un nombre de 1 a 24 caracteres.",
+  "名前を1〜24文字で入力してください。",
+  "Gib einen Namen mit 1–24 Zeichen ein."
+ ],
+ [
+  "이미 등록된 이름이야. 로그인해 줘.",
+  "This name is already registered. Please log in.",
+  "Este nombre ya está registrado. Inicia sesión.",
+  "登録済みの名前です。ログインしてください。",
+  "Dieser Name ist bereits registriert. Bitte anmelden."
+ ],
+ [
+  "등록된 이름이 없어. 회원가입부터 해 줘.",
+  "Name not registered. Sign up first.",
+  "Nombre no registrado. Regístrate primero.",
+  "未登録の名前です。先に登録してください。",
+  "Name nicht registriert. Registriere dich zuerst."
+ ],
+ [
+  "계정을 저장하지 못했어.",
+  "Could not save the account.",
+  "No se pudo guardar la cuenta.",
+  "アカウントを保存できませんでした。",
+  "Konto konnte nicht gespeichert werden."
+ ],
+ [
+  "GitHub 로그인 확인 실패:",
+  "GitHub login verification failed:",
+  "Falló la verificación de GitHub:",
+  "GitHubログイン確認失敗：",
+  "GitHub-Anmeldeprüfung fehlgeschlagen:"
+ ],
+ [
+  "이미 Premium이 해금된 계정이야.",
+  "Premium is already unlocked on this account.",
+  "Premium ya está desbloqueado en esta cuenta.",
+  "このアカウントはPremium解除済みです。",
+  "Premium ist für dieses Konto bereits freigeschaltet."
+ ],
+ [
+  "구매토큰을 사용할 수 없어.",
+  "Purchase tokens cannot be used.",
+  "No se pueden usar fichas de compra.",
+  "購入トークンを使用できません。",
+  "Kauftokens können nicht verwendet werden."
+ ],
+ [
+  "업적을 보려면 먼저 로그인해 줘.",
+  "Log in to view achievements.",
+  "Inicia sesión para ver los logros.",
+  "実績を見るにはログインしてください。",
+  "Melde dich an, um Erfolge zu sehen."
+ ],
+ [
+  "사용 가능 구매토큰:",
+  "Available purchase tokens:",
+  "Fichas de compra disponibles:",
+  "利用可能な購入トークン：",
+  "Verfügbare Kauftokens:"
+ ],
+ [
+  "업적 달성!",
+  "Achievement unlocked!",
+  "¡Logro desbloqueado!",
+  "実績解除！",
+  "Erfolg freigeschaltet!"
+ ],
+ [
+  "미달성",
+  "Not achieved",
+  "No conseguido",
+  "未達成",
+  "Nicht erreicht"
+ ],
+ [
+  "스톡피쉬를 이기다",
+  "Defeat Stockfish",
+  "Derrota a Stockfish",
+  "Stockfishに勝利",
+  "Stockfish besiegen"
+ ],
+ [
+  "목표 레이팅 2950의 Stockfish를 이기기",
+  "Defeat Stockfish at target rating 2950",
+  "Derrota a Stockfish con objetivo Elo 2950",
+  "目標レーティング2950のStockfishに勝つ",
+  "Stockfish mit Zielwertung 2950 besiegen"
+ ],
+ [
+  "와, 다이아몬드다!",
+  "Wow, a diamond!",
+  "¡Vaya, un diamante!",
+  "わあ、ダイヤモンド！",
+  "Wow, ein Diamant!"
+ ],
+ [
+  "체스의 신",
+  "God of Chess",
+  "Dios del ajedrez",
+  "チェスの神",
+  "Schachgott"
+ ],
+ [
+  "Stockfish와 끝까지 진행한 대국을 20번 이상 완료하기",
+  "Complete at least 20 full matches against Stockfish",
+  "Completa al menos 20 partidas contra Stockfish",
+  "Stockfishとの対局を20回以上最後まで完了する",
+  "Mindestens 20 vollständige Partien gegen Stockfish abschließen"
+ ],
+ [
+  "그랜드 마스터",
+  "Grandmaster",
+  "Gran maestro",
+  "グランドマスター",
+  "Großmeister"
+ ],
+ [
+  "Coach 엘로 평가에서 개인 Elo 3000 도달하기",
+  "Reach a personal Elo of 3000 in Coach evaluation",
+  "Alcanza Elo personal de 3000 en la evaluación Coach",
+  "コーチ評価で個人Elo 3000に到達する",
+  "In der Coach-Bewertung persönliches Elo 3000 erreichen"
+ ],
+ [
+  "배치를 완료한 뒤 분석 버튼을 눌러 줘.",
+  "Finish the position, then press Analyze.",
+  "Completa la posición y pulsa Analizar.",
+  "配置後に解析ボタンを押してください。",
+  "Stelle die Position fertig und drücke Analysieren."
+ ],
+ [
+  "일반 체스 엔진은 한쪽에 기물이 16개를 초과하는 특수 배치를 지원하지 않아.",
+  "Standard chess engines do not support special positions with more than 16 pieces per side.",
+  "Los motores normales no admiten posiciones con más de 16 piezas por bando.",
+  "通常のチェスエンジンは片側16駒を超える特殊配置をサポートしません。",
+  "Normale Schachengines unterstützen keine Sonderstellungen mit mehr als 16 Figuren je Seite."
+ ],
+ [
+  "현재 위치는 이미 종료된 대국이야. 추천할 다음 수가 없어.",
+  "The game is already over in this position. There is no next move to recommend.",
+  "La partida ya terminó en esta posición. No hay una siguiente jugada.",
+  "この局面では対局が終了しています。推奨手はありません。",
+  "Die Partie ist in dieser Stellung bereits beendet. Kein nächster Zug verfügbar."
+ ],
+ [
+  "마지막으로 둔 쪽의 킹이 체크 상태라 정식 분석을 할 수 없어.",
+  "The side that just moved is in check, so standard analysis is unavailable.",
+  "El rey del bando que acaba de mover está en jaque; no se puede analizar.",
+  "直前に指した側のキングがチェックされているため解析できません。",
+  "Der König der zuletzt ziehenden Seite steht im Schach; reguläre Analyse nicht möglich."
+ ],
+ [
+  "정식 분석이 불가능한 배치야:",
+  "Position cannot be analyzed normally:",
+  "La posición no se puede analizar:",
+  "通常解析できない配置：",
+  "Stellung nicht regulär analysierbar:"
+ ],
+ [
+  "Stockfish가 최선의 수를 찾았어!",
+  "Stockfish found the best move!",
+  "¡Stockfish encontró la mejor jugada!",
+  "Stockfishが最善手を見つけました！",
+  "Stockfish hat den besten Zug gefunden!"
+ ],
+ [
+  "Stockfish 엔진을 불러오지 못했어. 연결을 확인해 줘.",
+  "Could not load Stockfish. Check your connection.",
+  "No se pudo cargar Stockfish. Comprueba la conexión.",
+  "Stockfishを読み込めませんでした。接続を確認してください。",
+  "Stockfish konnte nicht geladen werden. Verbindung prüfen."
+ ],
+ [
+  "최선의 수를 계산하는 중…",
+  "Calculating the best move…",
+  "Calculando la mejor jugada…",
+  "最善手を計算中…",
+  "Bester Zug wird berechnet…"
+ ],
+ [
+  "엔진 실행 오류:",
+  "Engine error:",
+  "Error del motor:",
+  "エンジン実行エラー：",
+  "Engine-Fehler:"
  ]
 ];
