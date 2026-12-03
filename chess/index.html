@@ -142,6 +142,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <button type="button" id="battleOpen" class="battle-launch">♟️ 체스 대국 <span aria-hidden="true">›</span></button>
   <div id="battleStatus" class="battle-message" role="status">자유 대국 · 엔진 대결 대기</div><div id="coachBoardOpponent" class="coach-opponent" hidden></div>
   <button type="button" id="battleResign" class="battle-resign" hidden>🏳️ 기권 · 패배 인정</button>
+  <button type="button" id="rvcPostgameOpen" class="battle-launch" hidden>🔍 대국 종료 · RVC 리뷰 시작</button>
 </div>
 <div id="battleDialog" class="battle-dialog" hidden>
   <section class="battle-dialog-card" role="dialog" aria-modal="true" aria-labelledby="battleDialogTitle">
@@ -393,6 +394,7 @@ function grade(i){
  const report=reviewReport(i);
  return [report.symbol,report.title,report.category];
 }
+$('rvcPostgameOpen').onclick=()=>{if(!$('rvcToggle').disabled){$('rvcToggle').click();if(rvcVisible())$('moves').scrollIntoView?.({behavior:'smooth',block:'start'});}};
 $('rvcToggle').onclick=()=>{
  if(!rvcAllowed()){ $('rvcDescription').textContent='대국이 끝난 후 RVC가 열려. 관리자 Every time RVC만 대국 중 사용 가능해.';return;}
  if(!accountIsAdmin()&&!rvcEnabled&&!rvcAuthorizedGame){
@@ -525,6 +527,8 @@ function draw(){
  $('advantage').textContent=!s?'엔진 평가 대기':s.cp>70?'백 우세':s.cp< -70?'흑 우세':'균형 잡힌 형세';
  const reviewText=$('rvcDescription');
  const reviewButton=$('rvcToggle');
+ const postgameButton=$('rvcPostgameOpen');
+ if(postgameButton){postgameButton.hidden=accountIsAdmin()||!rvcAllowed();postgameButton.textContent=rvcVisible()?'✅ RVC 리뷰 중':'🔍 대국 종료 · RVC 리뷰 시작';}
  if(reviewButton){reviewButton.disabled=!rvcAllowed();reviewButton.textContent=!rvcAllowed()?'🔒 대국 종료 후 RVC':rvcVisible()?'✨ RVC ON':'🔍 대국 리뷰 시작';reviewButton.setAttribute('aria-pressed',String(rvcVisible()));}
  if(reviewText){
   reviewText.textContent=!rvcAllowed()?'🔒 일반 계정은 대국 종료 후 RVC를 사용할 수 있어. 관리자는 Every time RVC 가능.':!rvcEnabled?'RVC 표시가 꺼져 있어. 버튼을 누르면 다시 켜져.':!last?'기보에서 수를 선택하거나 새로운 수를 두면 평가 표시가 나타나.':lastReport?.category==='pending'?'🔍 Stockfish 분석 중… 엔진 결과가 나오면 평가 기호가 표시돼.':'RVC · '+lastReport.title+' '+lastReport.symbol+' · '+lastReport.description;
