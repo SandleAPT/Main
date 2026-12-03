@@ -1,5 +1,5 @@
 // JIHO CHESS LAB appearance settings — browser-local, independent of game rules.
-import {member,isAdmin} from './account.js?v=account-tiers-20261203-3';
+import {member,isAdmin} from './account.js?v=account-rvc-sheet-20261203-4';
 import {getGlitchEntitlement} from './glitch-mode.js';
 // SVG piece assets: lichess-org/lila/public/piece (license notes in Lichess COPYING.md).
 const STORAGE='jiho-chess-appearance-v2';
