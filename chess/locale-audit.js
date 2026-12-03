@@ -1077,5 +1077,425 @@ export const AUDIT_LOCALE_ROWS=[
   "Error del motor:",
   "エンジン実行エラー：",
   "Engine-Fehler:"
+ ],
+ [
+  "64칸 체스 시나리오 편집판",
+  "64-square chess scenario editor",
+  "Editor de ajedrez de 64 casillas",
+  "64マスのチェスシナリオエディター",
+  "64-Felder-Schachszenario-Editor"
+ ],
+ [
+  "지우개로 칸을 비울 수 있어. 선택한 기물을 다시 누르면 그대로 유지돼.",
+  "Use the eraser to empty squares. Tapping the selected piece again keeps it selected.",
+  "Usa la goma para vaciar casillas. Tocar la pieza seleccionada mantiene la selección.",
+  "消しゴムでマスを空にできます。選択中の駒を再度押しても選択は維持されます。",
+  "Leere Felder mit dem Radierer. Erneutes Antippen der gewählten Figur behält die Auswahl."
+ ],
+ [
+  "다음 차례",
+  "Side to move",
+  "Turno siguiente",
+  "次の手番",
+  "Am Zug"
+ ],
+ [
+  "분석 시간",
+  "Analysis time",
+  "Tiempo de análisis",
+  "解析時間",
+  "Analysezeit"
+ ],
+ [
+  "기본 배치",
+  "Starting setup",
+  "Posición inicial",
+  "初期配置",
+  "Grundstellung"
+ ],
+ [
+  "파일을 저장해 두면 아이폰에서도 나중에 다시 불러올 수 있어.",
+  "Save the file to reopen it later on your iPhone.",
+  "Guarda el archivo para abrirlo después en tu iPhone.",
+  "ファイルを保存すればiPhoneでも後から読み込めます。",
+  "Speichere die Datei, um sie später auf deinem iPhone zu öffnen."
+ ],
+ [
+  "시나리오 JSON 파일 다운로드",
+  "Download scenario JSON",
+  "Descargar JSON del escenario",
+  "シナリオJSONをダウンロード",
+  "Szenario-JSON herunterladen"
+ ],
+ [
+  "JSON 불러오기",
+  "Load JSON",
+  "Cargar JSON",
+  "JSONを読み込む",
+  "JSON laden"
+ ],
+ [
+  "배치가 8줄이 아니야.",
+  "Position must have eight ranks.",
+  "La posición debe tener ocho filas.",
+  "配置は8段である必要があります。",
+  "Die Stellung muss acht Reihen haben."
+ ],
+ [
+  "올바르지 않은 FEN 배치야.",
+  "Invalid FEN position.",
+  "Posición FEN no válida.",
+  "無効なFEN配置です。",
+  "Ungültige FEN-Stellung."
+ ],
+ [
+  "FEN 가로 칸 수가 8칸이 아니야.",
+  "Each FEN rank must have eight squares.",
+  "Cada fila FEN debe tener ocho casillas.",
+  "FENの各段は8マスである必要があります。",
+  "Jede FEN-Reihe muss acht Felder haben."
+ ],
+ [
+  "빈 칸",
+  "Empty square",
+  "Casilla vacía",
+  "空きマス",
+  "Leeres Feld"
+ ],
+ [
+  "지우개",
+  "Eraser",
+  "Goma",
+  "消しゴム",
+  "Radierer"
+ ],
+ [
+  "지우개 선택!",
+  "Eraser selected!",
+  "¡Goma seleccionada!",
+  "消しゴムを選択！",
+  "Radierer ausgewählt!"
+ ],
+ [
+  "기물 선택 완료! 빈칸에 배치해 봐.",
+  "Piece selected! Place it on an empty square.",
+  "¡Pieza seleccionada! Colócala en una casilla vacía.",
+  "駒を選択しました！空きマスに配置してください。",
+  "Figur ausgewählt! Setze sie auf ein leeres Feld."
+ ],
+ [
+  "집어 든 기물:",
+  "Picked-up piece:",
+  "Pieza recogida:",
+  "持ち上げた駒：",
+  "Aufgenommene Figur:"
+ ],
+ [
+  "편집 모드: 놓인 기물을 눌러 집어 들고 빈칸을 눌러 배치해.",
+  "Edit mode: tap a placed piece to pick it up, then tap an empty square to place it.",
+  "Modo edición: toca una pieza y luego una casilla vacía para colocarla.",
+  "編集モード：配置済みの駒を押して持ち上げ、空きマスに置きます。",
+  "Bearbeiten: Tippe eine Figur zum Aufnehmen und dann ein leeres Feld zum Platzieren an."
+ ],
+ [
+  "자유 플레이: 말을 선택하고 도착 칸을 눌러 이동해. 정상 체스 이동 규칙을 적용하지 않아.",
+  "Free play: select a piece and tap its destination. Standard chess move rules do not apply.",
+  "Juego libre: selecciona una pieza y su destino. No se aplican las reglas normales.",
+  "自由プレイ：駒を選び移動先を押します。通常の移動ルールは適用されません。",
+  "Freies Spiel: Wähle eine Figur und ihr Zielfeld. Normale Zugregeln gelten nicht."
+ ],
+ [
+  "기물을 지웠어.",
+  "Piece removed.",
+  "Pieza eliminada.",
+  "駒を削除しました。",
+  "Figur entfernt."
+ ],
+ [
+  "기물을 집어 들었어. 빈칸에 놓아 봐!",
+  "Piece picked up. Place it on an empty square!",
+  "Pieza recogida. ¡Colócala en una casilla vacía!",
+  "駒を持ち上げました。空きマスに置いてください！",
+  "Figur aufgenommen. Setze sie auf ein leeres Feld!"
+ ],
+ [
+  "지우개가 선택돼 있어. 기물을 골라 줘.",
+  "The eraser is selected. Choose a piece.",
+  "La goma está seleccionada. Elige una pieza.",
+  "消しゴムが選択されています。駒を選んでください。",
+  "Der Radierer ist ausgewählt. Wähle eine Figur."
+ ],
+ [
+  "기물 하나를 놓았어.",
+  "Piece placed.",
+  "Pieza colocada.",
+  "駒を配置しました。",
+  "Figur platziert."
+ ],
+ [
+  "이동할 기물을 먼저 선택해!",
+  "Choose a piece to move first!",
+  "¡Elige primero una pieza!",
+  "先に移動する駒を選んでください！",
+  "Wähle zuerst eine Figur!"
+ ],
+ [
+  "샌드박스 이동 완료! 여기서는 일반 체스 규칙을 검사하지 않아.",
+  "Sandbox move complete! Standard chess rules are not checked here.",
+  "¡Movimiento libre completado! Aquí no se comprueban las reglas normales.",
+  "サンドボックス移動完了！通常のチェスルールは確認しません。",
+  "Sandbox-Zug abgeschlossen! Normale Schachregeln werden hier nicht geprüft."
+ ],
+ [
+  "기본 체스 배치로 변경했어.",
+  "Restored the starting position.",
+  "Posición inicial restaurada.",
+  "初期配置に戻しました。",
+  "Grundstellung wiederhergestellt."
+ ],
+ [
+  "빈 체스판으로 바꿨어.",
+  "Board cleared.",
+  "Tablero vacío.",
+  "盤を空にしました。",
+  "Brett geleert."
+ ],
+ [
+  "모든 기물을 지웠어.",
+  "All pieces removed.",
+  "Todas las piezas eliminadas.",
+  "すべての駒を削除しました。",
+  "Alle Figuren entfernt."
+ ],
+ [
+  "되돌릴 내용이 없어.",
+  "Nothing to undo.",
+  "Nada que deshacer.",
+  "元に戻す操作がありません。",
+  "Nichts rückgängig zu machen."
+ ],
+ [
+  "이전 배치로 돌아왔어.",
+  "Previous position restored.",
+  "Posición anterior restaurada.",
+  "前の配置に戻しました。",
+  "Vorherige Stellung wiederhergestellt."
+ ],
+ [
+  "FEN을 복사했어!",
+  "FEN copied!",
+  "¡FEN copiado!",
+  "FENをコピーしました！",
+  "FEN kopiert!"
+ ],
+ [
+  "파일이 너무 커.",
+  "File is too large.",
+  "El archivo es demasiado grande.",
+  "ファイルが大きすぎます。",
+  "Datei ist zu groß."
+ ],
+ [
+  "시나리오를 성공적으로 불러왔어!",
+  "Scenario loaded successfully!",
+  "¡Escenario cargado!",
+  "シナリオを読み込みました！",
+  "Szenario erfolgreich geladen!"
+ ],
+ [
+  "불러오기 실패:",
+  "Load failed:",
+  "Error al cargar:",
+  "読み込み失敗：",
+  "Laden fehlgeschlagen:"
+ ],
+ [
+  "시나리오 편집 준비 완료! 킹 없이도 자유롭게 만들어 봐.",
+  "Scenario editor ready! Create freely, even without kings.",
+  "¡Editor listo! Crea libremente, incluso sin reyes.",
+  "シナリオ編集準備完了！キングなしでも自由に作成できます。",
+  "Szenario-Editor bereit! Gestalte frei, auch ohne Könige."
+ ],
+ [
+  "계정에 로그인한 뒤 CloudSave를 사용해 줘.",
+  "Log in to use CloudSave.",
+  "Inicia sesión para usar CloudSave.",
+  "CloudSaveを使うにはログインしてください。",
+  "Melde dich an, um CloudSave zu nutzen."
+ ],
+ [
+  "백업 파일이 너무 커. 프로필 사진 개수를 줄인 뒤 다시 시도해 줘.",
+  "Backup is too large. Reduce profile photos and try again.",
+  "La copia es demasiado grande. Reduce las fotos de perfil e inténtalo de nuevo.",
+  "バックアップが大きすぎます。プロフィール写真を減らして再試行してください。",
+  "Backup zu groß. Verringere die Profilfotos und versuche es erneut."
+ ],
+ [
+  "올바른 크기의 백업 파일이 아니야.",
+  "Invalid backup file size.",
+  "Tamaño de copia no válido.",
+  "無効なバックアップサイズです。",
+  "Ungültige Backup-Dateigröße."
+ ],
+ [
+  "JSON 백업 파일을 읽을 수 없어.",
+  "Could not read JSON backup.",
+  "No se pudo leer la copia JSON.",
+  "JSONバックアップを読み込めません。",
+  "JSON-Backup konnte nicht gelesen werden."
+ ],
+ [
+  "JIHO CHESS LAB 백업 파일이 아니야.",
+  "Not a JIHO CHESS LAB backup.",
+  "No es una copia de JIHO CHESS LAB.",
+  "JIHO CHESS LABのバックアップではありません。",
+  "Kein JIHO CHESS LAB-Backup."
+ ],
+ [
+  "다른 계정의 백업이야. 저장한 계정으로 로그인해서 불러와 줘.",
+  "This backup belongs to another account. Log in to the original account to restore it.",
+  "La copia pertenece a otra cuenta. Inicia sesión en la cuenta original.",
+  "別のアカウントのバックアップです。保存したアカウントでログインしてください。",
+  "Dieses Backup gehört zu einem anderen Konto. Melde dich beim ursprünglichen Konto an."
+ ],
+ [
+  "복구할 기보에 불법 수가 있어. 백업은 적용하지 않았어.",
+  "The backup contains illegal moves. It was not applied.",
+  "La copia contiene jugadas ilegales. No se aplicó.",
+  "棋譜に不合法手があり、バックアップは適用されませんでした。",
+  "Das Backup enthält illegale Züge und wurde nicht angewendet."
+ ],
+ [
+  "공유창에서 iCloud Drive나 원하는 파일 저장 위치를 선택해 줘.",
+  "Choose iCloud Drive or another location in the share sheet.",
+  "Elige iCloud Drive u otra ubicación en el menú de compartir.",
+  "共有画面でiCloud Driveなどの保存先を選んでください。",
+  "Wähle iCloud Drive oder einen anderen Speicherort im Teilen-Menü."
+ ],
+ [
+  "공유가 취소됐어. 저장된 파일은 없어.",
+  "Sharing canceled. No file was saved.",
+  "Se canceló el uso compartido. No se guardó ningún archivo.",
+  "共有をキャンセルしました。ファイルは保存されていません。",
+  "Teilen abgebrochen. Keine Datei gespeichert."
+ ],
+ [
+  "공유를 취소했어.",
+  "Sharing canceled.",
+  "Se canceló el uso compartido.",
+  "共有をキャンセルしました。",
+  "Teilen abgebrochen."
+ ],
+ [
+  "게임 링크와 응원 문구를 복사했어!",
+  "Game link and support message copied!",
+  "¡Enlace y mensaje copiados!",
+  "ゲームリンクと応援メッセージをコピーしました！",
+  "Spiellink und Unterstützungsnachricht kopiert!"
+ ],
+ [
+  "저장된 기보가 올바르지 않아.",
+  "Invalid saved game.",
+  "Partida guardada no válida.",
+  "保存棋譜が無効です。",
+  "Ungültige gespeicherte Partie."
+ ],
+ [
+  "저장된 수:",
+  "Saved moves:",
+  "Jugadas guardadas:",
+  "保存手数：",
+  "Gespeicherte Züge:"
+ ],
+ [
+  "기록 복구 완료!",
+  "Record restored!",
+  "¡Registro restaurado!",
+  "記録を復元しました！",
+  "Eintrag wiederhergestellt!"
+ ],
+ [
+  "수동 저장",
+  "Manual save",
+  "Guardado manual",
+  "手動保存",
+  "Manuell speichern"
+ ],
+ [
+  "자동 저장",
+  "Autosave",
+  "Guardado automático",
+  "自動保存",
+  "Automatisch speichern"
+ ],
+ [
+  "수동 저장 기록을 삭제할까?",
+  "Delete the manual save?",
+  "¿Eliminar el guardado manual?",
+  "手動保存を削除しますか？",
+  "Manuellen Spielstand löschen?"
+ ],
+ [
+  "관리자 모드로 전환",
+  "Switch to admin mode",
+  "Cambiar a modo administrador",
+  "管理者モードに切り替え",
+  "Zum Adminmodus wechseln"
+ ],
+ [
+  "일반 모드로 전환했어.",
+  "Switched to normal mode.",
+  "Modo normal activado.",
+  "通常モードに切り替えました。",
+  "Zum Normalmodus gewechselt."
+ ],
+ [
+  "상대 킹을 체크메이트했어! 게임이 끝났으므로 추가 엔진 분석 없이 확정할 수 있어.",
+  "You checkmated the opposing king! The game is over, so no further engine analysis is needed.",
+  "¡Mate al rey rival! La partida terminó; no hace falta más análisis.",
+  "相手キングをチェックメイト！対局終了のため追加解析は不要です。",
+  "Du hast den gegnerischen König mattgesetzt! Die Partie ist beendet, weitere Analyse ist nicht nötig."
+ ],
+ [
+  "해당 수의 전후 포지션 분석이 끝나면 평가해.",
+  "This move will be graded once both positions have been analyzed.",
+  "Se evaluará tras analizar ambas posiciones.",
+  "前後の局面解析が終わると評価します。",
+  "Dieser Zug wird nach Analyse beider Stellungen bewertet."
+ ],
+ [
+  "엔진의 최선 수와 일치하고 형세 손실이 거의 없어.",
+  "Matches the engine's best move with almost no evaluation loss.",
+  "Coincide con la mejor jugada del motor, casi sin pérdida.",
+  "エンジンの最善手と一致し、評価損失はほぼありません。",
+  "Entspricht dem besten Engine-Zug mit nahezu keinem Bewertungsverlust."
+ ],
+ [
+  "형세를 크게 잃지 않은 수야.",
+  "A move that preserves most of the position's value.",
+  "Una jugada que conserva casi toda la ventaja.",
+  "形勢を大きく損なわない手です。",
+  "Ein Zug mit geringem Stellungsverlust."
+ ],
+ [
+  "다른 수를 두었다면 조금 더 좋은 형세를 유지할 수 있었어.",
+  "Another move could have kept a slightly better position.",
+  "Otra jugada habría mantenido una posición algo mejor.",
+  "別の手なら少し良い形勢を維持できました。",
+  "Ein anderer Zug hätte eine etwas bessere Stellung bewahrt."
+ ],
+ [
+  "이 수로 형세가 눈에 띄게 나빠졌어. 이전 위치에서 다른 수를 찾아보자.",
+  "This move noticeably worsened the position. Try finding another move from the previous position.",
+  "Esta jugada empeoró la posición. Busca otra en la posición anterior.",
+  "この手で形勢が明らかに悪化しました。前の局面で別の手を探しましょう。",
+  "Dieser Zug verschlechterte die Stellung merklich. Suche in der vorherigen Stellung einen anderen Zug."
+ ],
+ [
+  "큰 형세 손실이 발생했어. 체크와 기물 위협을 다시 살펴봐.",
+  "Major evaluation loss. Recheck threats and checks.",
+  "Gran pérdida de evaluación. Revisa amenazas y jaques.",
+  "大きな評価損失です。チェックや駒への脅威を見直しましょう。",
+  "Großer Bewertungsverlust. Prüfe Schachs und Figurendrohungen erneut."
  ]
 ];
