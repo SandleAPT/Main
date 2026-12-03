@@ -54,7 +54,9 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
  const report=i=>getReport(i);
  const important=i=>{
   const move=state.moves[i],r=report(i);
-  return ['blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
+  // Until Stockfish finishes, keep unknown moves visible instead of skipping
+  // a blunder that has not yet received its engine grade.
+  return ['pending','blunder','mistake','inaccuracy','brilliant','chain','collapse','mate','great'].includes(r.category)||move.san.includes('#')||move.san.includes('+');
  };
  const bubble=()=>{
   if(!state?.started)return '🤖 대국이 끝났어! 아래 RVC 버튼을 누르면 내가 최선의 수와 실수를 말풍선으로 설명할게!';
