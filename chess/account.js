@@ -16,10 +16,31 @@ export const member=()=>state.users.find(u=>u.id===state.current)||null;
 export const isAdmin=()=>!!member()&&localStorage.getItem(ADMIN)==='yes';
 export function setAdmin(flag){if(flag&&!member())return false;if(flag)localStorage.setItem(ADMIN,'yes');else localStorage.removeItem(ADMIN);changed();return true;}
 const changed=()=>{changeHandler?.(member());window.dispatchEvent(new Event('jiho-account-change'));};
+export const premiumTier=()=>{
+ const u=member();if(!u)return 0;
+ if(isAdmin())return 4;
+ if(u.diamondPremium)return 3;
+ if(u.platinumPremium)return 2;
+ return u.premium||tokenOwns(u.id,'premium')?1:0;
+};
+export const premiumTierName=()=>['일반','Premium','Platinum Premium','Diamond Premium','관리자 Premium'][premiumTier()];
+export const maxAnalysisDepth=()=>[6,8,12,15,20][premiumTier()];
+export const availableAnalysisDepths=()=>[6,8,12,15,20][premiumTier()]>=20?[6,8,10,12,13,15,17,20]:[6,8,10,12,13,15].filter(x=>x<=maxAnalysisDepth());
+export const avatarLimit=()=>[0,1,5,10,10][premiumTier()];
+export const hasScenarioReviewUnlimited=()=>!!member()&&(isAdmin()||premiumTier()>=3||!!member().scenarioReviewPurchased);
+export function useScenarioReview(){
+ const u=member();if(!u)return {ok:false,message:'먼저 로그인해 줘.'};
+ if(hasScenarioReviewUnlimited())return {ok:true,unlimited:true};
+ if(u.scenarioReviewUsed)return {ok:false,message:'시나리오 RVC 1회 체험을 사용했어. 구매목록 → 시나리오 리뷰 무제한에서 해금해 줘.'};
+ u.scenarioReviewUsed=true;
+ if(!persist()){u.scenarioReviewUsed=false;return {ok:false,message:'체험 기록을 저장하지 못했어.'};}
+ changed();return {ok:true,trial:true};
+}
 export const hasTrial=()=>!!member()&&!member().trialUsed;
-export const hasScenario=()=>!!member()&&(isAdmin()||!!member().scenarioPurchased||tokenOwns(member().id,'scenario')||!member().trialUsed);
-export const hasPremium=()=>!!member()&&(isAdmin()||!!member().premium||tokenOwns(member().id,'premium'));
-export const hasStockfish=()=>!!member()&&(isAdmin()||!!member().stockfishPurchased||tokenOwns(member().id,'stockfish'));
+export const hasScenario=()=>!!member()&&(premiumTier()>=1||!!member().scenarioPurchased||tokenOwns(member().id,'scenario')||!member().trialUsed);
+export const hasPremium=()=>premiumTier()>=1;
+export const hasJerry=()=>premiumTier()>=2;
+export const hasStockfish=()=>!!member()&&(premiumTier()>=1||!!member().stockfishPurchased||tokenOwns(member().id,'stockfish'));
 export const purchaseTokenBalance=()=>member()?tokenWallet(member().id).balance:0;
 export function redeemItemWithToken(kind){
  const u=member();if(!u)return {ok:false,error:'로그인 후 구매할 수 있어.'};
@@ -31,7 +52,7 @@ export function redeemItemWithToken(kind){
 }
 export function consumeTrial(){
  const u=member();if(!u)return {ok:false,message:'회원 가입이나 로그인이 필요해.'};
- if(isAdmin()||u.scenarioPurchased||tokenOwns(u.id,'scenario'))return {ok:true};
+ if(hasScenario()&&(premiumTier()>=1||u.scenarioPurchased||tokenOwns(u.id,'scenario')))return {ok:true};
  if(u.trialUsed)return {ok:false,message:'무료 다운로드 1회를 사용했어. 설정 → 구매목록에서 시나리오 에디터를 모의 구매해 줘.'};
  u.trialUsed=true;if(!persist()){u.trialUsed=false;return {ok:false,message:'체험 기록 저장 실패'};}changed();return {ok:true};
 }
@@ -65,7 +86,15 @@ export function redeemGameCoupon(code){
  return {ok:false,message:'유효하지 않은 쿠폰 코드야.'};
 }
 export function mockBuy(kind){
- const u=member();if(!u||!['scenario','premium','stockfish'].includes(kind))return false;
+ const u=member();if(!u||!['scenario','premium','stockfish','platinum','diamond','scenarioReview'].includes(kind))return false;
+ if(kind==='platinum'&&premiumTier()<1)return false;
+ if(kind==='diamond'&&premiumTier()<2)return false;
+ if(kind==='platinum')u.platinumPremium=true;
+ if(kind==='diamond'){
+  u.diamondPremium=true;
+  grantAchievementToken(u.id,'premium:diamond-once');
+ }
+ if(kind==='scenarioReview')u.scenarioReviewPurchased=true;
  if(kind==='scenario')u.scenarioPurchased=true;
  if(kind==='premium')u.premium=true;
  if(kind==='stockfish')u.stockfishPurchased=true;
@@ -73,7 +102,20 @@ export function mockBuy(kind){
 }
 export function setAvatar(data){
  const u=member();if(!u||!hasPremium()||typeof data!=='string'||!data.startsWith('data:image/png;base64,')||data.length>300000)return false;
- const before=u.avatar;u.avatar=data;if(!persist()){u.avatar=before;return false;}changed();return true;
+ const limit=avatarLimit(),collection=Array.isArray(u.avatarLibrary)?u.avatarLibrary.slice():u.avatar?[u.avatar]:[];
+ if(!collection.includes(data)){
+  if(collection.length>=limit)collection.shift();
+  collection.push(data);
+ }
+ const before=u.avatar,old=u.avatarLibrary;
+ u.avatar=data;u.avatarLibrary=collection;
+ if(!persist()){u.avatar=before;u.avatarLibrary=old;return false;}
+ changed();return true;
+}
+export function selectAvatar(index){
+ const u=member(),list=u?.avatarLibrary;
+ if(!hasPremium()||!Array.isArray(list)||!list[index])return false;
+ u.avatar=list[index];if(!persist())return false;changed();return true;
 }
 export function rename(next){
  const u=member();if(!u||!hasPremium())return 'In Premium 기능이야.';
@@ -173,7 +215,12 @@ function render(mode='signup'){
   if(u.avatar){const img=document.createElement('img');img.src=u.avatar;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
   const premium=document.getElementById('premiumFields');
   if(hasPremium()){
-   premium.innerHTML='<h3>✨ In Premium</h3><label for="avatarFile">프로필 이미지 변경</label><input id="avatarFile" type="file" accept="image/*"><label for="newNickname">이름 바꾸기</label><input id="newNickname" maxlength="24" placeholder="새 이름"><button id="renameSubmit">이름 변경</button>';
+   premium.innerHTML='<h3>✨ '+premiumTierName()+'</h3><label for="avatarFile">프로필 이미지 변경</label><input id="avatarFile" type="file" accept="image/*"><label for="newNickname">이름 바꾸기</label><input id="newNickname" maxlength="24" placeholder="새 이름"><button id="renameSubmit">이름 변경</button>';
+   const av=document.createElement('p');av.textContent='저장된 프로필 사진 '+(u.avatarLibrary?.length||+(!!u.avatar))+'/'+avatarLimit()+'개';
+   premium.append(av);
+   for(const [i,data] of (u.avatarLibrary|| (u.avatar?[u.avatar]:[])).entries()){
+    const button=document.createElement('button');button.textContent='사진 '+(i+1)+' 사용';button.onclick=()=>{if(selectAvatar(i))render('profile');};premium.append(button);
+   }
    document.getElementById('renameSubmit').onclick=()=>{const e=rename(document.getElementById('newNickname').value);if(e)say(e);else render('profile');};
    document.getElementById('avatarFile').onchange=e=>{
     const f=e.target.files?.[0];if(!f)return;
@@ -224,7 +271,21 @@ function render(mode='signup'){
   s.disabled=!!u.scenarioPurchased||tokenOwns(u.id,'scenario');s.onclick=()=>{if(mockBuy('scenario'))render('purchases');else say('저장에 실패했어.');};
   v.textContent=hasPremium()?'✅ Premium 구매 완료':'🤑 Premium 무료 모의 구매';
   v.disabled=hasPremium();v.onclick=()=>{if(mockBuy('premium'))render('purchases');else say('저장에 실패했어.');};
-  document.getElementById('purchaseBack').onclick=()=>render('profile');
+  const extras=document.createElement('div');extras.className='account-lock';
+  extras.innerHTML='<h3>👑 Premium 단계 업그레이드</h3><p>Premium: 시나리오 에디터 · 이름/프로필 변경 · 분석 8</p><p>Platinum Premium: 사진 5개 · 제리 · 분석 10, 12</p><p>Diamond Premium: 사진 10개 · 분석 13, 15 · RVC 무제한 · 구매토큰 1개</p><p>관리자 Premium: 모든 구매 항목 · 글리치 세트 · 분석 17, 20 · 관리자 도구</p><p id="tierCurrent"></p><button id="buyPlatinum"></button><button id="buyDiamond"></button><h3>🔍 시나리오 리뷰 무제한</h3><p>기본 1회 체험 후 무제한 분석을 해금해. Diamond Premium 및 관리자는 자동 포함이야.</p><button id="buyScenarioReview"></button>';
+  document.getElementById('purchaseBack').before(extras);
+  document.getElementById('tierCurrent').textContent='현재 등급: '+premiumTierName();
+  for(const [key,kind,level,label] of [['buyPlatinum','platinum',2,'Platinum Premium'],['buyDiamond','diamond',3,'Diamond Premium']]){
+   const btn=document.getElementById(key);
+   btn.disabled=premiumTier()>=level||premiumTier()<level-1;
+   btn.textContent=premiumTier()>=level?'✅ '+label+' 해금 완료:':premiumTier()<level-1?'🔒 이전 Premium부터 해금':'🛒 '+label+' 모의 구매 · 0원';
+   btn.onclick=()=>{if(mockBuy(kind))render('purchases');else say('선행 등급이 필요하거나 저장하지 못했어.');};
+  }
+  const reviewBtn=document.getElementById('buyScenarioReview');
+  reviewBtn.disabled=hasScenarioReviewUnlimited();
+  reviewBtn.textContent=hasScenarioReviewUnlimited()?'✅ 시나리오 RVC 무제한 해금 완료':'🛒 시나리오 RVC 무제한 모의 구매 · 0원';
+  reviewBtn.onclick=()=>{if(mockBuy('scenarioReview'))render('purchases');else say('저장 실패');};
+    document.getElementById('purchaseBack').onclick=()=>render('profile');
   document.getElementById('accountClose').onclick=close;return;
  }
  if(githubAuthEnabled()){
