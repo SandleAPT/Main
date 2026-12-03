@@ -1,6 +1,6 @@
 // JIHO CHESS LAB — local admin playground and chess advice UI.
 // All controls are cosmetic/local client actions. Admin mode is not server-secure.
-import {isAdmin,hasPremium} from './account.js';
+import {isAdmin,hasPremium} from './account.js?v=account-tiers-20261203-3';
 import {installAdminGlitchControls} from './glitch-mode.js';
 const KEY='jiho-chess-admin-tools-v1';
 let saved={cheats:false,coach:false,rvcLive:true,power:'normal'};
