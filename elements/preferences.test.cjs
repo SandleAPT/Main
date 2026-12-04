@@ -35,6 +35,19 @@ function verify(makePreferences,boot){
  nodes.clear.fire("click");fav("mud").fire("click");card("water").children[0].fire("click");assert(!nodes.combine.disabled,"mix favorite and collection");
  card("mud").children[1].fire("click");assert(!fav("mud"),"unpin");assert(!nodes.combine.disabled,"unpin keeps selection");
  nodes.reset.fire("click");assert(JSON.parse(stored).discovered.includes("steam"),"cancel reset");
+ // Regression: two filled slots must not trap the first ingredient.
+ fav("air").fire("click");card("mud").children[0].fire("click");
+ eq([nodes.slot0.children[1].textContent,nodes.slot1.children[1].textContent],["공기","진흙"],"new pair");
+ fav("water").fire("click");
+ eq([nodes.slot0.children[1].textContent,nodes.slot1.children[1].textContent],["물","원소 2"],"third tap resets pair");
+ assert(nodes.combine.disabled,"incomplete fresh pair");
+ card("earth").children[0].fire("click");
+ eq([nodes.slot0.children[1].textContent,nodes.slot1.children[1].textContent],["물","흙"],"reported bug regression");
+ // Explicit slot removal still fills the vacant slot.
+ nodes.slot0.fire("click");fav("fire").fire("click");
+ eq([nodes.slot0.children[1].textContent,nodes.slot1.children[1].textContent],["불","흙"],"fill vacant slot");
+ nodes.clear.fire("click");fav("fire").fire("click");fav("fire").fire("click");
+ assert(!nodes.combine.disabled,"same element twice");
  const saved=JSON.parse(stored);assert(saved.history.length===2&&saved.attempts===4&&saved.sort==="favorites"&&saved.favorites.includes("steam"),"old save and new prefs persisted");
  // Recreate DOM on reload.
  for(const id of Object.keys(nodes))nodes[id]=new E("div");

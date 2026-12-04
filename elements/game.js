@@ -1,4 +1,4 @@
-/* ELEMENT ATLAS v0.4.0 */
+/* CREL v0.4.2 */
 function boot(root){
  "use strict";
  const {data,makeEngine}=root.ElementAtlas,engine=makeEngine(data),prefsApi=root.ElementAtlasPreferences.makePreferences(data),doc=root.document,$=id=>doc.getElementById(id),key="element-atlas:save:v1",total=Object.keys(data.elements).length;
@@ -30,7 +30,11 @@ function boot(root){
  }
  function choose(id,i){
    if(!state.discovered.includes(id))return;
-   if(i===undefined)i=slots[0]===null?0:1;
+   if(i===undefined){
+     // A third tap starts a fresh pair; explicit drag-and-drop still targets its slot.
+     if(slots.every(Boolean))slots=[null,null];
+     i=slots[0]===null?0:1;
+   }
    slots[i]=id;last=null;renderSlots();
    if(slots.every(Boolean))message("준비 완료! 조합하기를 눌러 봐.");else message(label(id)+" 선택 · 원소를 하나 더 골라 봐.");
  }
