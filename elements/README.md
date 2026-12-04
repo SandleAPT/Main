@@ -1,5 +1,5 @@
-# ELEMENT ATLAS v0.1.0
+# ELEMENT ATLAS v0.2.0
 
-Standalone Korean-language element-discovery game. 70 elements (4 initial), 75 unique unordered recipes. Choose two known elements and combine. Same-element recipes supported. Hints identify available undiscovered recipes. Progress and journal are stored only in the browser using the isolated key `element-atlas:save:v1`. No server or account. Fictional recipes are not scientific experiments. Temporary title; no assets from Doodle God.
+487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
-Run `node elements/engine.test.cjs` and `node --check elements/game.js` from the repository root. Serve with `python -m http.server 8000` and open /elements/. Confirm touch selection, same element, new/known/miss, hints, filters, search, reset cancel, reload save and narrow viewport.
+Data: catalog.js. Engine: elements.js. UI: game.js. Run `node elements/engine.test.cjs`, `node --check elements/game.js`, and `node --check elements/catalog.js`. Serve repository with `python -m http.server 8000`, open /elements/, and verify touch selection, filters, search, hints and save reload.
