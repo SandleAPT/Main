@@ -2,7 +2,11 @@
 
 ### ELEMENT-20261204-02 — 원소 도감 확장
 
-- GPT, 상태: `in_progress`, 시작: 2026-12-04 13:04:25 KST. 범위: `elements/` 및 이 항목만. 사용자 지정 8개 조합 반영, 원소 확장, 기존 저장 호환 검증. 기존 포털·체스 변경 없음.
+- GPT, 상태: `done` (구현·핵심 로직 검증, Pages 실기기 미확인), 완료: 2026-12-04 13:12:58 KST.
+- 사용자 지정 8개 조합 전부 적용. 원소 70→487종, 조합 75→504개, 분류 5→9개, 탐험가 등급 확장. 구름+물은 비로 변경; 얼음은 물+추위 및 눈+눈. 구버전 얼음 발견 및 기록 보존, 전체 기존 ID·저장 키 유지, 기록 한도 500.
+- 변경: `elements/catalog.js` 신규(데이터 분리), `elements/elements.js`, `elements/game.js`, `elements/index.html`, `elements/engine.test.cjs`, `elements/README.md`. 캐시 v020. 기존 포털·체스 변경 없음.
+- 검증: 실제 작성한 데이터/엔진 함수에서 중복 조합 충돌 검사, 사용자 8개 순서/역순 조합, 487종 전체 도달, 잠긴 원소·반복·실패, 저장 왕복 및 구버전 얼음 기록 보존 통과. main 커밋 `2e4269be972609c9c22fa10f759c196d2873e4f8`. 실제 브라우저/모바일 확인 미실행.
+- 다음: 공개 `/elements/?v=020` 반영 및 모바일 확인. 재현 `node elements/engine.test.cjs`, `node --check elements/game.js`, `node --check elements/catalog.js`.
 
 ### ELEMENT-20261203-01 — 원소 조합 게임 MVP
 
