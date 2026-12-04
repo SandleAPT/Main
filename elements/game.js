@@ -1,13 +1,23 @@
-/* ELEMENT ATLAS v0.3.0 */
+/* ELEMENT ATLAS v0.4.0 */
 function boot(root){
  "use strict";
  const {data,makeEngine}=root.ElementAtlas,engine=makeEngine(data),prefsApi=root.ElementAtlasPreferences.makePreferences(data),doc=root.document,$=id=>doc.getElementById(id),key="element-atlas:save:v1",total=Object.keys(data.elements).length;
  let raw=null;
  try{raw=JSON.parse(root.localStorage.getItem(key)||"null");}catch{}
+ const synth=root.ElementAtlasSynthesis?.synthesis(data);if(synth)synth.restore(raw?.generatedRecipes);
+ let settings={theme:raw?.theme==="light"?"light":"dark",purchased:raw?.purchased===true,infinite:raw?.purchased===true&&raw?.infinite===true};
  let state=engine.normalize(raw),prefs=prefsApi.normalize(raw,state),slots=[null,null],last=null,filter="전체",book=false;
  function save(){
-   try{root.localStorage.setItem(key,JSON.stringify({...state,...prefs}));$("saveStatus").textContent="이 기기에 자동 저장 · 계정 불필요";}
+   try{root.localStorage.setItem(key,JSON.stringify({...state,...prefs,...settings,generatedRecipes:synth?synth.records:[]}));$("saveStatus").textContent="이 기기에 자동 저장 · 계정 불필요";}
    catch{$("saveStatus").textContent="저장 공간을 사용할 수 없어. 이 탭을 닫으면 기록이 사라질 수 있어.";}
+ }
+ function renderSettings(){
+   if(!$("theme"))return;
+   doc.documentElement.dataset.theme=settings.theme;$("theme").value=settings.theme;
+   doc.querySelector('meta[name="theme-color"]')?.setAttribute("content",settings.theme==="light"?"#f4f7fb":"#101d2d");
+   $("mockBuy").disabled=settings.purchased;$("mockBuy").textContent=settings.purchased?"✓ 모의 구매 완료":"모의 구매 · 무료";
+   $("infinite").disabled=!settings.purchased;$("infinite").checked=settings.infinite;
+   $("modeStatus").textContent=settings.infinite?"무한 모드 ON · 실제 결제 없음":settings.purchased?"무한 모드 OFF · 생성한 원소는 유지돼.":"모의 구매 후 활성화할 수 있어.";
  }
  function node(tag,cls,txt){const el=doc.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
  function label(id){const e=data.elements[id];return e.icon+" "+e.name;}
@@ -62,15 +72,15 @@ function boot(root){
    for(const b of $("filters").children)b.setAttribute("aria-pressed",String(b.textContent===filter));
  }
  function renderAll(){
-   const n=state.discovered.length;$("count").textContent=n+" / "+total;$("progress").value=n;$("progress").max=total;$("rank").textContent=n===total?"✦ 세계의 창조자":n>=300?"세계 설계자":n>=200?"우주 탐험가":n>=100?"문명 설계자":n>=30?"원소 연구자":n>=15?"견습 연구자":"초보 탐험가";$("attempts").textContent=state.attempts+"회 시도";$("book").setAttribute("aria-pressed",String(book));$("book").textContent=book?"발견 원소만":"전체 도감";
+   const n=synth?state.discovered.filter(id=>synth.baseIds.has(id)).length:state.discovered.length;$("count").textContent=n+" / "+total;$("progress").value=n;$("progress").max=total;if($("aiCount"))$("aiCount").textContent="AI 원소 "+(state.discovered.length-n)+"종"+(settings.infinite?" · 무한 모드 ON":"");$("rank").textContent=n===total?"✦ 세계의 창조자":n>=300?"세계 설계자":n>=200?"우주 탐험가":n>=100?"문명 설계자":n>=30?"원소 연구자":n>=15?"견습 연구자":"초보 탐험가";$("attempts").textContent=state.attempts+"회 시도";$("book").setAttribute("aria-pressed",String(book));$("book").textContent=book?"발견 원소만":"전체 도감";
    $("sort").value=prefs.sort;renderFavorites();renderCollection();renderSlots();const history=$("history");history.replaceChildren();
    if(!state.history.length)history.append(node("p","muted","아직 발견 기록이 없어. 첫 원소를 만들어 봐!"));
    for(const h of state.history.slice(0,12)){const line=node("div","historyrow");line.append(node("span","",label(h.a)+" + "+label(h.b)),node("strong","","→ "+label(h.result)));history.append(line);}
  }
  function combine(){
    if(!slots.every(Boolean))return;
-   const out=engine.combine(state,slots[0],slots[1]);state=out.state;last=out.result;
-   if(out.status==="new")message("✦ 새로운 발견! "+label(last)+(state.discovered.length===total?" · 모든 원소를 발견했어! 축하해!":""),true);
+   const out=synth?synth.combine(engine,state,slots[0],slots[1],settings.infinite):engine.combine(state,slots[0],slots[1]);state=out.state;last=out.result;
+   if(out.status==="new")message((data.elements[last].generated?"✨ AI 창작! ":"✦ 새로운 발견! ")+label(last)+(state.discovered.filter(id=>!synth||synth.baseIds.has(id)).length===total&&!data.elements[last].generated?" · 모든 원소를 발견했어! 축하해!":""),true);
    else if(out.status==="known")message(label(last)+"은 이미 발견한 원소야. 다른 조합을 시도해 봐.");
    else message("아직 이 두 원소의 조합법은 없어. 다른 조합을 시도해 봐.");
    save();renderAll();
@@ -80,11 +90,18 @@ function boot(root){
  $("clear").addEventListener("click",()=>{slots=[null,null];last=null;message("원소를 선택해서 새 조합을 시작해!");renderSlots();});
  $("combine").addEventListener("click",combine);
  $("reuse").addEventListener("click",()=>{if(last){slots=[last,null];last=null;message("새로운 재료를 하나 더 선택해 봐.");renderSlots();}});
- $("hint").addEventListener("click",()=>{const h=engine.hint(state);message(h?"💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해!":"모든 원소를 발견했어!",true);});
+ $("hint").addEventListener("click",()=>{const h=engine.hint(state);message(h?"💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해!":settings.infinite?"기본 도감 완성! 새로운 조합으로 AI 원소를 만들어 봐.":"모든 기본 원소를 발견했어!",true);});
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
- $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save();message("새로운 세계가 열렸어!");renderAll();});
- renderAll();save();
+ $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save();message("새로운 세계가 열렸어!");renderAll();});
+ if($("settingsOpen")){
+   $("settingsOpen").addEventListener("click",()=>{$("settingsDialog").showModal();});
+   $("settingsClose").addEventListener("click",()=>{$("settingsDialog").close();});
+   $("theme").addEventListener("change",()=>{settings.theme=$("theme").value==="light"?"light":"dark";renderSettings();save();});
+   $("mockBuy").addEventListener("click",()=>{if(settings.purchased)return;if(!root.confirm("무료 모의 구매를 진행할까? 실제 결제는 발생하지 않아."))return;settings.purchased=true;settings.infinite=true;renderSettings();renderAll();save();});
+   $("infinite").addEventListener("change",()=>{settings.infinite=settings.purchased&&$("infinite").checked;renderSettings();renderAll();save();});
+ }
+ renderSettings();renderAll();save();
 }
 if(typeof module==='object'&&module.exports)module.exports={boot};else boot(globalThis);
