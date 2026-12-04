@@ -1,4 +1,4 @@
-# CREL (크렐) — Craft Elementals World v0.9.0
+# CREL (크렐) — Craft Elementals World v0.9.1
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -39,3 +39,6 @@ v0.8.0: Chapter 4 after both revolution and civilization, including old complete
 
 
 v0.9.0: chapters 5–6, medical technology goal, network discovery and fictional rune-link puzzle, Greyders reveal, dual magic guard and titanium goal. Chapter 4 continuation and dismissed-save migration. New vector placeholder scenes; three added fixed elements, no weapon construction or real network intrusion. 998 fixed elements / 2054 recipes.
+
+
+v0.9.1: in-game essential recipe guide: 87 verified fixed recipes, 86 unique discovery targets, seven sections, actual discovery progress, category and undiscovered filters. All listed results reachable using only guide recipes. No changes to existing combinations or save format. `node elements/guide.test.cjs`.
