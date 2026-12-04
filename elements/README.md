@@ -1,4 +1,4 @@
-# CREL (크렐) — Craft Elementals World v0.5.0
+# CREL (크렐) — Craft Elementals World v0.6.1
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -21,3 +21,6 @@ v0.5.0: 549 base elements, 712 fixed recipes. User recipes fire+fire→energy, e
 
 
 v0.6.0: Korean comic-style campaign from credits/start through Chapter 3; story save is separate (`crel:story:v1`), existing discoveries trigger gates automatically, replay is non-destructive. Three touch targets and AND goal revolution/civilization. Placeholder emoji/CSS artwork; chosen generated credit image not yet transferred. Test `node elements/story.test.cjs`.
+
+
+v0.6.1: generated credits and all 18 cropped comic illustrations included as local WebP assets. Auto-advance 4.2–6.5 seconds per caption, scene-dependent synthesized chimes, mute, pause, manual next/skip, visibility pause, stops at discovery gates. Sound requires browser user gesture; no network, paid audio, or music files. Test `node elements/story-autoplay.test.cjs` (mock UI).
