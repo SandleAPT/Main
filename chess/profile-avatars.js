@@ -10,11 +10,12 @@ const shopDesigns=[
 export const uploadLimitForTier=tier=>[0,15,15,15,20][tier]??0;
 export const defaultAvatarCount=tier=>[0,3,5,5,10][tier]??0;
 export const availableAvatarIds=(tier,ownsPack=false)=>[
- ...designs.slice(0,defaultAvatarCount(tier)).map(d=>'default:'+d[0]),
+ ...(tier===4?Array.from({length:10},(_,i)=>'admin:'+(i+1)):designs.slice(0,defaultAvatarCount(tier)).map(d=>'default:'+d[0])),
  ...(ownsPack||tier===4?shopDesigns.map(d=>'pack:'+d[0]):[])
 ];
 export function avatarArt(id){
  const [group,key]=String(id||'').split(':');
+ if(group==='admin'&&/^(?:[1-9]|10)$/.test(key))return './avatars/admin-'+key+'.webp?v=20261204-1';
  const d=(group==='default'?designs:group==='pack'?shopDesigns:[]).find(x=>x[0]===key);
  if(!d)return '';
  const [,glyph,bg,fg]=d;
@@ -24,6 +25,8 @@ export function avatarArt(id){
 export function resolveAvatar(user,tier,ownsPack=false){
  const ids=availableAvatarIds(tier,ownsPack);
  if(ids.includes(user?.avatarPreset))return avatarArt(user.avatarPreset);
+ // Preserve the old built-in selection for administrators when migrating to image artwork.
+ if(tier===4&&typeof user?.avatarPreset==='string'&&user.avatarPreset.startsWith('default:')){const i=designs.findIndex(d=>'default:'+d[0]===user.avatarPreset);if(i>=0)return avatarArt('admin:'+(i+1));}
  if(typeof user?.avatar==='string'&&user.avatar.startsWith('data:image/png;base64,'))return user.avatar;
  return avatarArt(ids[0]);
 }
