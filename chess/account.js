@@ -1,6 +1,7 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
 import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
 import {getEloRecord} from './elo-rating.js';
+import {uploadLimitForTier,availableAvatarIds,avatarArt,resolveAvatar,uploadedAvatars,canAppendAvatar} from './profile-avatars.js?v=1';
 import {redeemGlitchPack} from './glitch-mode.js';
 import {redeemWinterCoachCoupon} from './winter-event.js';
 import {tokenWallet,tokenOwns,redeemPurchaseToken,grantAchievementToken} from './purchase-tokens.js';
@@ -26,7 +27,9 @@ export const premiumTier=()=>{
 export const premiumTierName=()=>['일반','Premium','Platinum Premium','Diamond Premium','관리자 Premium'][premiumTier()];
 export const maxAnalysisDepth=()=>[6,8,12,15,20][premiumTier()];
 export const availableAnalysisDepths=()=>[6,8,12,15,20][premiumTier()]>=20?[6,8,10,12,13,15,17,20]:[6,8,10,12,13,15].filter(x=>x<=maxAnalysisDepth());
-export const avatarLimit=()=>[0,1,5,10,10][premiumTier()];
+export const avatarLimit=()=>uploadLimitForTier(premiumTier());
+const ownsAvatarPack=()=>!!member()&&(!!member().avatarPackPurchased||isAdmin());
+const avatarChoices=()=>availableAvatarIds(premiumTier(),ownsAvatarPack());
 export const hasPostgameRvcUnlimited=()=>premiumTier()>=3;
 export function startPostgameRvc(){
  const u=member();if(!u)return {ok:false,message:'로그인이 필요해.'};
@@ -98,7 +101,13 @@ export function redeemGameCoupon(code){
  return {ok:false,message:'유효하지 않은 쿠폰 코드야.'};
 }
 export function mockBuy(kind){
- const u=member();if(!u||!['scenario','premium','stockfish','platinum','diamond','scenarioReview'].includes(kind))return false;
+ const u=member();if(!u||!['scenario','premium','stockfish','platinum','diamond','scenarioReview','avatarPack'].includes(kind))return false;
+ if(kind==='avatarPack'){
+  if(ownsAvatarPack())return false;
+  const previous=u.avatarPackPurchased;u.avatarPackPurchased=true;
+  if(!persist()){if(previous===undefined)delete u.avatarPackPurchased;else u.avatarPackPurchased=previous;return false;}
+  changed();return true;
+ }
  if(kind==='platinum'&&premiumTier()<1)return false;
  if(kind==='diamond'&&premiumTier()<2)return false;
  if(kind==='platinum')u.platinumPremium=true;
@@ -114,28 +123,27 @@ export function mockBuy(kind){
 }
 export function setAvatar(data){
  const u=member();if(!u||!hasPremium()||typeof data!=='string'||!data.startsWith('data:image/png;base64,')||data.length>300000)return false;
- const limit=avatarLimit(),collection=Array.isArray(u.avatarLibrary)?u.avatarLibrary.slice():u.avatar?[u.avatar]:[];
- if(!collection.includes(data)){
-  if(collection.length>=limit)collection.shift();
-  collection.push(data);
- }
- const before=u.avatar,old=u.avatarLibrary;
- u.avatar=data;u.avatarLibrary=collection;
- if(!persist()){u.avatar=before;u.avatarLibrary=old;return false;}
+ const collection=uploadedAvatars(u).slice();
+ if(!canAppendAvatar(u,premiumTier(),data))return false;
+ if(!collection.includes(data))collection.push(data);
+ const before=u.avatar,old=u.avatarLibrary,oldPreset=u.avatarPreset;
+ u.avatar=data;u.avatarLibrary=collection;u.avatarPreset='';
+ if(!persist()){u.avatar=before;u.avatarLibrary=old;u.avatarPreset=oldPreset;return false;}
  changed();return true;
 }
 export function restoreChessBackupProfile(fields){
  const u=member();if(!u||!fields||typeof fields!=='object'||Array.isArray(fields))return false;
- const allowed=['name','avatar','avatarLibrary','trialUsed','scenarioPurchased','scenarioReviewPurchased','scenarioReviewUsed','postgameRvcUsed','premium','platinumPremium','diamondPremium','stockfishPurchased','usedCoupons'];
+ const allowed=['name','avatar','avatarLibrary','avatarPreset','avatarPackPurchased','trialUsed','scenarioPurchased','scenarioReviewPurchased','scenarioReviewUsed','postgameRvcUsed','premium','platinumPremium','diamondPremium','stockfishPurchased','usedCoupons'];
  const copy={...u};
  for(const k of allowed){
   if(!(k in fields))continue;
   const value=fields[k];
   if(k==='name'&&typeof value==='string'&&value.length>=1&&value.length<=24)copy.name=value;
   else if(k==='avatar'&&typeof value==='string'&&value.length<=300000)copy.avatar=value;
-  else if(k==='avatarLibrary'&&Array.isArray(value)&&value.length<=10&&value.every(v=>typeof v==='string'&&v.length<=300000))copy.avatarLibrary=value;
+  else if(k==='avatarLibrary'&&Array.isArray(value)&&value.length<=20&&value.every(v=>typeof v==='string'&&v.length<=300000))copy.avatarLibrary=value;
+  else if(k==='avatarPreset'&&typeof value==='string'&&(value===''||availableAvatarIds(4,true).includes(value)))copy.avatarPreset=value;
   else if(k==='usedCoupons'&&Array.isArray(value)&&value.length<=100&&value.every(v=>typeof v==='string'&&v.length<=80))copy.usedCoupons=value;
-  else if(!['name','avatar','avatarLibrary','usedCoupons'].includes(k)&&typeof value==='boolean')copy[k]=value;
+  else if(!['name','avatar','avatarLibrary','avatarPreset','usedCoupons'].includes(k)&&typeof value==='boolean')copy[k]=value;
  }
  const previous={...u};
  Object.assign(u,copy);
@@ -143,9 +151,15 @@ export function restoreChessBackupProfile(fields){
  changed();return true;
 }
 export function selectAvatar(index){
- const u=member(),list=u?.avatarLibrary;
- if(!hasPremium()||!Array.isArray(list)||!list[index])return false;
- u.avatar=list[index];if(!persist())return false;changed();return true;
+ const u=member(),list=uploadedAvatars(u);
+ if(!u||!hasPremium()||!list[index])return false;
+ const old=u.avatar,oldPreset=u.avatarPreset;u.avatar=list[index];u.avatarPreset='';
+ if(!persist()){u.avatar=old;u.avatarPreset=oldPreset;return false;}changed();return true;
+}
+export function selectPresetAvatar(id){
+ const u=member();if(!u||!avatarChoices().includes(id))return false;
+ const previous=u.avatarPreset;u.avatarPreset=id;
+ if(!persist()){u.avatarPreset=previous;return false;}changed();return true;
 }
 export function rename(next){
  const u=member();if(!u||!hasPremium())return 'In Premium 기능이야.';
@@ -242,18 +256,20 @@ function render(mode='signup'){
   const tokenLabel=document.getElementById('profileTokenBalance')?.parentElement;
   if(tokenLabel?.firstChild?.nodeType===3)tokenLabel.firstChild.textContent=words.token;
   const avatar=document.getElementById('accountAvatarShow');
-  if(u.avatar){const img=document.createElement('img');img.src=u.avatar;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
+  const image=resolveAvatar(u,premiumTier(),ownsAvatarPack());
+  if(image){const img=document.createElement('img');img.src=image;img.alt='프로필 이미지';img.style.cssText='width:70px;height:70px;border-radius:50%;object-fit:cover';avatar.append(img);}
   const premium=document.getElementById('premiumFields');
   if(hasPremium()){
    premium.innerHTML='<h3>✨ '+premiumTierName()+'</h3><label for="avatarFile">프로필 이미지 변경</label><input id="avatarFile" type="file" accept="image/*"><label for="newNickname">이름 바꾸기</label><input id="newNickname" maxlength="24" placeholder="새 이름"><button id="renameSubmit">이름 변경</button>';
-   const av=document.createElement('p');av.textContent='저장된 프로필 사진 '+(u.avatarLibrary?.length||+(!!u.avatar))+'/'+avatarLimit()+'개';
+   const av=document.createElement('p');av.textContent='저장된 프로필 사진 '+uploadedAvatars(u).length+'/'+avatarLimit()+'개';
    premium.append(av);
-   for(const [i,data] of (u.avatarLibrary|| (u.avatar?[u.avatar]:[])).entries()){
+   for(const [i,data] of uploadedAvatars(u).entries()){
     const button=document.createElement('button');button.textContent='사진 '+(i+1)+' 사용';button.onclick=()=>{if(selectAvatar(i))render('profile');};premium.append(button);
    }
    document.getElementById('renameSubmit').onclick=()=>{const e=rename(document.getElementById('newNickname').value);if(e)say(e);else render('profile');};
    document.getElementById('avatarFile').onchange=e=>{
     const f=e.target.files?.[0];if(!f)return;
+    if(uploadedAvatars(u).length>=avatarLimit()){say('프로필 사진 등록 한도에 도달했어.');return;}
     if(!f.type.startsWith('image/')||f.size>10000000){say('10MB 이하의 이미지를 선택해 줘.');return;}
     const img=new Image(),url=URL.createObjectURL(f);
     img.onload=()=>{
@@ -267,6 +283,13 @@ function render(mode='signup'){
     img.onerror=()=>{URL.revokeObjectURL(url);say('이미지를 읽을 수 없어.');};img.src=url;
    };
   }else premium.innerHTML='<h3>✨ In Premium 🔒</h3><p>이름 바꾸기와 이미지 업로드는 구매목록에서 Premium을 모의 구매하면 열려.</p>';
+  const choices=avatarChoices();
+  if(choices.length){
+   const gallery=document.createElement('div');gallery.className='account-lock';gallery.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
+   const heading=document.createElement('h3');heading.textContent='기본 및 구매 프로필 사진';heading.style.width='100%';gallery.append(heading);
+   for(const id of choices){const button=document.createElement('button');button.type='button';button.style.padding='4px';button.setAttribute('aria-label','프로필 사진 선택 '+id.split(':')[1]);button.setAttribute('aria-pressed',String(u.avatarPreset===id));const thumb=document.createElement('img');thumb.src=avatarArt(id);thumb.alt='';thumb.style.cssText='display:block;width:48px;height:48px;border-radius:50%';button.append(thumb);button.onclick=()=>{if(selectPresetAvatar(id))render('profile');else say('저장에 실패했어.');};gallery.append(button);}
+   premium.after(gallery);
+  }
   if(githubAuthEnabled()){
    const switchButton=document.createElement('button');
    switchButton.textContent=u.id.startsWith('github-')?'🐙 GitHub 계정 재인증':'🐙 GitHub 계정으로 전환';
@@ -303,8 +326,12 @@ function render(mode='signup'){
   v.textContent=hasPremium()?'✅ Premium 구매 완료':'🤑 Premium 무료 모의 구매';
   v.disabled=hasPremium();v.onclick=()=>{if(mockBuy('premium'))render('purchases');else say('저장에 실패했어.');};
   const extras=document.createElement('div');extras.className='account-lock';
-  extras.innerHTML='<h3>👑 Premium 단계 업그레이드</h3><p>Premium: 시나리오 에디터 · 이름/프로필 변경 · 분석 8</p><p>Platinum Premium: 사진 5개 · 제리 · 분석 10, 12</p><p>Diamond Premium: 사진 10개 · 분석 13, 15 · RVC 무제한 · 구매토큰 1개</p><p>관리자 Premium: 모든 구매 항목 · 글리치 세트 · 분석 17, 20 · 관리자 도구</p><p id="tierCurrent"></p><button id="buyPlatinum"></button><button id="buyDiamond"></button><h3>🔍 시나리오 리뷰 무제한</h3><p>기본 1회 체험 후 무제한 분석을 해금해. Diamond Premium 및 관리자는 자동 포함이야.</p><button id="buyScenarioReview"></button>';
+  extras.innerHTML='<h3>👑 Premium 단계 업그레이드</h3><p>Premium: 기본 사진 3장 · 사진 등록 15장 · 시나리오 에디터 · 이름 변경 · 분석 8</p><p>Platinum Premium: 기본 사진 5장 · 사진 등록 15장 · 제리 · 분석 10, 12</p><p>Diamond Premium: 기본 사진 5장 · 사진 등록 15장 · 분석 13, 15 · RVC 무제한 · 구매토큰 1개</p><p>관리자 Premium: 기본 사진 10장 · 사진 등록 20장 · 모든 구매 항목 · 글리치 세트 · 분석 17, 20 · 관리자 도구</p><p id="tierCurrent"></p><button id="buyPlatinum"></button><button id="buyDiamond"></button><h3>🔍 시나리오 리뷰 무제한</h3><p>기본 1회 체험 후 무제한 분석을 해금해. Diamond Premium 및 관리자는 자동 포함이야.</p><button id="buyScenarioReview"></button>';
   document.getElementById('purchaseBack').before(extras);
+  const pack=document.createElement('div');pack.className='account-lock';
+  const packTitle=document.createElement('h3');packTitle.textContent='프로필 사진 세트 · 7장';pack.append(packTitle);
+  const packNote=document.createElement('p');packNote.textContent='일반 회원도 구매 후 전용 사진 7장을 사용할 수 있어. 직접 사진 등록은 Premium부터 가능해.';pack.append(packNote);
+  const packBuy=document.createElement('button');packBuy.textContent=ownsAvatarPack()?'프로필 사진 세트 구매 완료':'프로필 사진 세트 무료 모의 구매';packBuy.disabled=ownsAvatarPack();packBuy.onclick=()=>{if(mockBuy('avatarPack'))render('purchases');else say('저장에 실패했어.');};pack.append(packBuy);extras.before(pack);
   document.getElementById('tierCurrent').textContent='현재 등급: '+premiumTierName();
   for(const [key,kind,level,label] of [['buyPlatinum','platinum',2,'Platinum Premium'],['buyDiamond','diamond',3,'Diamond Premium']]){
    const btn=document.getElementById(key);
