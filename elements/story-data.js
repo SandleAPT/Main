@@ -175,7 +175,7 @@
   },
   "ending": {
     "title": "3장 · 카운터!",
-    "next": "done",
+    "next": "chapter4Intro",
     "panels": [
       [
         "castle",
@@ -184,20 +184,108 @@
       ],
       [
         "idea",
-        "다음 장에서 계속…",
+        "하지만 그레이더스의 그림자는 아직 사라지지 않았다…",
         "chapter3-5"
       ]
     ]
+  },
+  "c4intro": {
+    "title": "4-1장 · 최후의 에너지",
+    "next": "challengePower",
+    "panels": [
+      [
+        "dark",
+        "그 많은 군대도 침입자들을 완전히 막아 내지는 못했다. 방 밖으로 겨우 몰아냈지만 곧 돌아올 것이다.",
+        "c4-siege"
+      ],
+      [
+        "desk",
+        "아이디어… 아이디어… 아! 원자력이 있었지! 왕국을 지킬 에너지를 확보해야 해!",
+        "c4-workshop"
+      ],
+      [
+        "electric",
+        "제한 시간 안에 주어진 원소로 원자력을 완성하자!",
+        "c4-workshop"
+      ]
+    ]
+  },
+  "c4seal": {
+    "title": "4-2장 · 일촉즉발",
+    "next": "challengeSeal",
+    "panels": [
+      [
+        "electric",
+        "원자력을 확보했다! 하지만 문 밖의 마법 장벽이 흔들린다. 일촉즉발의 상황!",
+        "c4-workshop"
+      ],
+      [
+        "desk",
+        "30초 안에 크렐의 고대 마법 봉인을 완성해야 해!",
+        "c4-seal"
+      ]
+    ]
+  },
+  "c4activate": {
+    "title": "4-3장 · 돌이킬 수 없는 실수",
+    "next": "activate",
+    "panels": [
+      [
+        "dark",
+        "마법 봉인이 완성되었다. 하지만 불안정한 마법의 힘이 온 왕국으로 퍼지고 있다.",
+        "c4-seal"
+      ],
+      [
+        "desk",
+        "이제 봉인을 작동시킬 차례다.",
+        "c4-seal"
+      ]
+    ]
+  },
+  "c4ending": {
+    "title": "4-3장 · 돌이킬 수 없는 실수",
+    "next": "chapter4Done",
+    "panels": [
+      [
+        "dark",
+        "봉인이 무너지며 거대한 마법 폭풍이 왕국을 휩쓸었다.",
+        "c4-ruin"
+      ],
+      [
+        "castle",
+        "하지만… 왕국은 멸망하였다. 앞으로의 일은…?",
+        "c4-ruin"
+      ],
+      [
+        "idea",
+        "여러분의 공유로 뒷이야기가 나옵니다!",
+        "c4-shadow"
+      ]
+    ]
   }
-},goals={"human":["인간"],"wizard":["마법사"],"idea":["아이디어"],"electricity":["전기"],"circuitModule":["회로 모듈"],"laser":["레이저"],"counter":["마법 표적 3개"],"both":["혁명","문명"],"done":["3장 완료"]};
-function storyCore(scenes,goals){
- const allowed=["credits","human","wizard","idea","electricity","circuitModule","laser","counter","both","done"];
- const transitions={human:"human",wizard:"wizard",idea:"idea",electricity:"electricity",circuitModule:"module",laser:"laser",both:"ending"};
- function normalize(raw){const v=raw&&typeof raw==="object"?raw:{};return {stage:allowed.includes(v.stage)?v.stage:"credits",scene:Object.hasOwn(scenes,v.scene||"")?v.scene:null,index:Number.isInteger(v.index)&&v.index>=0?v.index:0,hits:Math.max(0,Math.min(3,Number.isInteger(v.hits)?v.hits:0))};}
- function advance(s,discovered){if(s.scene||!transitions[s.stage])return s;const ready=s.stage==="both"?["revolution","civilization"].every(x=>discovered.includes(x)):discovered.includes(s.stage);return ready?{...s,scene:transitions[s.stage],index:0}:s;}
- function start(s){return {...s,scene:"intro",index:0};}
- function next(s){if(!s.scene)return s;const scene=scenes[s.scene];if(s.index+1<scene.panels.length)return {...s,index:s.index+1};return {...s,stage:scene.next,scene:null,index:0};}
- function hit(s){if(s.scene||s.stage!=="counter")return s;const hits=Math.min(3,s.hits+1);return {...s,hits,scene:hits===3?"counter":null,index:0};}
- return {normalize,advance,start,next,hit,goals};
+},goals={"human":["인간"],"wizard":["마법사"],"idea":["아이디어"],"electricity":["전기"],"circuitModule":["회로 모듈"],"laser":["레이저"],"counter":["마법 표적 3개"],"both":["혁명","문명"],"done":["3장 완료"],"chapter4Intro":["4장 시작"],"challengePower":["원자력"],"challengeSeal":["고대 마법 봉인"],"activate":["봉인 작동"],"chapter4Done":["4장 완료 · 5장: 그레이더스의 그림자"]};
+function challengeSpec(stage){
+ if(stage==="challengePower")return {title:"4-1장 · 원자력 도전",target:"nuclearPower",initial:["knowledge","tool","energy","water","light"],recipes:{"knowledge+tool":"science","energy+science":"nuclearPower"},elements:{knowledge:["🧠","지식"],tool:["🔨","도구"],energy:["⚡","에너지"],water:["💧","물"],light:["✨","빛"],science:["🔬","과학"],nuclearPower:["⚛️","원자력"]}};
+ if(stage==="challengeSeal")return {title:"4-2장 · 마법 봉인 도전",target:"ancientSeal",initial:["rune","moonRune","starRune","petal"],recipes:{"moonRune+rune":"moonGlyph","starRune+moonGlyph":"ancientSeal","moonGlyph+starRune":"ancientSeal"},elements:{rune:["🔮","마법 룬"],moonRune:["🌙","달의 룬"],starRune:["⭐","별의 룬"],petal:["🌸","꽃잎"],moonGlyph:["🪄","달의 문양"],ancientSeal:["🛡️","고대 마법 봉인"]}};
+ return null;
 }
-const api={scenes,goals,storyCore};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrelStoryData=api;})(globalThis);
+function challengeCore(){
+ function start(stage,now,random){const spec=challengeSpec(stage);if(!spec)return null;const limit=stage==="challengePower"?300+Math.floor(Math.max(0,Math.min(.999999,random))*61):30;return {stage,limit,deadline:now+limit*1000,known:[...spec.initial],status:"running"};}
+ function normalize(raw,stage){const spec=challengeSpec(stage);if(!spec||!raw||raw.stage!==stage||!Number.isFinite(raw.deadline)||!Number.isInteger(raw.limit))return null;const limit=stage==="challengePower"?Math.min(360,Math.max(300,raw.limit)):30;return {stage,limit,deadline:raw.deadline,known:[...new Set([...spec.initial,...(Array.isArray(raw.known)?raw.known:[])].filter(x=>Object.hasOwn(spec.elements,x)))],status:["running","failed","won"].includes(raw.status)?raw.status:"running"};}
+ function tick(c,now){if(!c||c.status!=="running")return c;return now>=c.deadline?{...c,status:"failed"}:c;}
+ function combine(c,a,b,now){c=tick(c,now);if(!c||c.status!=="running"||!c.known.includes(a)||!c.known.includes(b))return {state:c,result:null};const spec=challengeSpec(c.stage),result=spec.recipes[[a,b].sort().join("+")]||null;if(!result)return {state:c,result:null};return {state:{...c,known:[...new Set([...c.known,result])],status:result===spec.target?"won":"running"},result};}
+ return {start,normalize,tick,combine};
+}
+function storyCore(scenes,goals){
+ const allowed=["credits","human","wizard","idea","electricity","circuitModule","laser","counter","both","done","chapter4Intro","challengePower","challengeSeal","activate","chapter4Done"];
+ const transitions={human:"human",wizard:"wizard",idea:"idea",electricity:"electricity",circuitModule:"module",laser:"laser",both:"ending",chapter4Intro:"c4intro"};
+ function normalize(raw){const v=raw&&typeof raw==="object"?raw:{};let stage=allowed.includes(v.stage)?v.stage:"credits";if(stage==="done")stage="chapter4Intro";return {stage,scene:Object.hasOwn(scenes,v.scene||"")?v.scene:null,index:Number.isInteger(v.index)&&v.index>=0?v.index:0,hits:Math.max(0,Math.min(3,Number.isInteger(v.hits)?v.hits:0)),challenge:challengeCore().normalize(v.challenge,stage),finalDismissed:v.finalDismissed===true};}
+ function advance(s,discovered){if(s.scene||!transitions[s.stage])return s;const ready=s.stage==="chapter4Intro"|| (s.stage==="both"?["revolution","civilization"].every(x=>discovered.includes(x)):discovered.includes(s.stage));return ready?{...s,scene:transitions[s.stage],index:0}:s;}
+ function start(s){return {...s,scene:"intro",index:0};}
+ function next(s){if(!s.scene)return s;const scene=scenes[s.scene];if(s.index+1<scene.panels.length)return {...s,index:s.index+1};return {...s,stage:scene.next,scene:null,index:0,challenge:null};}
+ function hit(s){if(s.scene||s.stage!=="counter")return s;const hits=Math.min(3,s.hits+1);return {...s,hits,scene:hits===3?"counter":null,index:0};}
+ function completeChallenge(s){if(s.scene||s.challenge?.status!=="won")return s;const scene=s.stage==="challengePower"?"c4seal":s.stage==="challengeSeal"?"c4activate":null;return scene?{...s,scene,index:0,challenge:null}:s;}
+ function activate(s){return !s.scene&&s.stage==="activate"?{...s,scene:"c4ending",index:0}:s;}
+ return {normalize,advance,start,next,hit,completeChallenge,activate,goals};
+}
+const api={scenes,goals,storyCore,challengeSpec,challengeCore};if(typeof module==='object'&&module.exports)module.exports=api;else root.CrelStoryData=api;})(globalThis);

@@ -1,4 +1,4 @@
-/* CREL v0.7.2 */
+/* CREL v0.8.0 */
 function installShortcuts(root){
  const doc=root.document;
  if(!doc||typeof doc.addEventListener!=="function")return;
@@ -46,7 +46,7 @@ function boot(root){
  const synth=root.ElementAtlasSynthesis?.synthesis(data);if(synth)synth.restore(raw?.generatedRecipes);
  let settings={theme:raw?.theme==="light"?"light":"dark",purchased:raw?.purchased===true,infinite:raw?.purchased===true&&raw?.infinite===true};
  let state=engine.normalize(raw),prefs=prefsApi.normalize(raw,state),slots=[null,null],last=null,filter="전체",book=false;
- const story=root.CrelStoryUI&&$("storyDialog")?root.CrelStoryUI(root):null;
+ const story=root.CrelStoryUI&&$("storyDialog")?root.CrelStoryUI(root,ids=>{const next=ids.filter(id=>Object.hasOwn(data.elements,id)&&!state.discovered.includes(id));if(next.length){state={...state,discovered:[...state.discovered,...next]};save();renderAll();}}):null;
  function save(){
    try{root.localStorage.setItem(key,JSON.stringify({...state,...prefs,...settings,generatedRecipes:synth?synth.records:[]}));$("saveStatus").textContent="이 기기에 자동 저장 · 계정 불필요";}
    catch{$("saveStatus").textContent="저장 공간을 사용할 수 없어. 이 탭을 닫으면 기록이 사라질 수 있어.";}
