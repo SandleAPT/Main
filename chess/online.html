@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JIHO CHESS LAB · 온라인 대국실</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1623;color:#eaf4ff;font:16px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:18px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:23px;margin:8px 0}h2{font-size:19px;margin:0 0 10px}p{line-height:1.55}a{color:#a4e8d0}button{font:inherit;color:#fff;background:#285b49;border:1px solid #78bfaa;border-radius:10px;padding:10px 14px;cursor:pointer}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ffdb78;outline-offset:2px}.panel{background:#18283a;border:1px solid #3f5a71;border-radius:16px;padding:16px;margin:14px 0}.muted{color:#bacbdc;font-size:14px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;padding:9px;background:#22384c;border-radius:10px}.actions{display:flex;gap:8px;flex-wrap:wrap}.status{color:#9de5c6;min-height:24px}.error{color:#ffd18b}.board{width:min(100%,500px);display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #56798f;margin:14px auto;aspect-ratio:1;overflow:hidden;border-radius:6px}.square{padding:0;border:0;border-radius:0;position:relative;display:grid;place-items:center;aspect-ratio:1;font-family:"DejaVu Sans","Segoe UI Symbol",serif;font-size:clamp(24px,8vw,52px);line-height:1}.light{background:#d5e8e9}.dark{background:#6b96aa}.square.white{color:#fff;text-shadow:0 1px 3px #182334,1px 0 #26384a,-1px 0 #26384a}.square.black{color:#1a2030;text-shadow:0 1px 1px #fff8}.square.selected{box-shadow:inset 0 0 0 4px #f4d059}.square.target:after{content:"";position:absolute;inset:35%;border-radius:100%;background:#236746b0;pointer-events:none}.coord{font:10px system-ui;color:#253b4a;position:absolute;top:2px;left:3px}.notation{max-height:110px;overflow:auto;font-family:monospace;line-height:1.7}#promotion[hidden],[hidden]{display:none!important}#promotion{display:flex;gap:6px;flex-wrap:wrap}.notice{padding:12px;border-radius:10px;background:#3e3424;color:#ffe1ac}.playerName{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<main>
+<header><h1>♞ JIHO CHESS LAB · 온라인 대국실</h1><a href="./">← 체스랩으로 돌아가기</a></header>
+<section class="panel">
+<p class="muted">실제로 다른 기기와 대국하는 시험용 온라인 모드야. 참여하면 임의의 게임용 별칭만 공개돼. 채팅, 사진 전송, 실제 이름 공개는 없어. 기존 Elo와 구매 기록에는 반영되지 않아.</p>
+<p id="connection" role="status">서버 연결 확인 중…</p>
+<div class="actions"><button id="join" type="button" disabled>온라인 대국실 입장</button><button id="leave" type="button" hidden>나가기</button></div>
+<p id="message" class="error" role="alert"></p>
+</section>
+<section class="panel" id="lobby" hidden>
+<h2>🟢 접속 중인 플레이어 <span id="onlineCount">0</span>명</h2>
+<p id="me" class="muted"></p><div id="players"></div>
+<h2 style="margin-top:20px">대국 신청</h2><div id="invites"></div>
+</section>
+<section class="panel" id="game" hidden>
+<h2 id="matchTitle">대국</h2><p id="turn" class="status" role="status"></p>
+<div id="board" class="board" aria-label="온라인 체스판"></div>
+<div id="promotion" hidden aria-label="승격 기물 선택"></div>
+<div id="notation" class="notation"></div>
+<div class="actions"><button id="resign" type="button">기권</button><button id="dismiss" type="button" hidden>대국 종료 · 대기실로</button></div>
+</section>
+</main>
+<script type="module" src="./online.js?v=20261204-1"></script>
+</body></html>
