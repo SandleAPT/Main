@@ -2,7 +2,10 @@
 
 ### ELEMENT-20261204-03 — 아이폰 세로 화면 너비 보정
 
-- GPT, 상태: `in_progress`, 시작: 2026-12-04 15:58:48 KST. 범위: `elements/style.css`, `elements/index.html` 및 이 항목. 모바일 화면만 컴팩트하게 조정, 원소·저장·PC 레이아웃 유지.
+- GPT, 상태: `done` (CSS 구현·Chromium 모의 레이아웃 검증, 실제 iPhone Safari 및 Pages 미확인), 완료: 2026-12-04 16:01:28 KST.
+- 모바일 너비 760px 이하 컨테이너 최소 너비·그리드·safe-area 보정, 세로 480px 이하 여백/카드/헤더 압축, 360~480px 원소 4열·359px 이하 3열, 검색창 16px 및 주요 버튼 44px 이상. PC 기존 CSS·게임 로직·487종 원소 및 저장 키 유지.
+- 검증: 기존 CSS와 동일 DOM 구조의 로컬 fixture에 487개 샘플 카드·긴 이름·기록 12개를 표시한 Chromium Playwright 검사, 320/359/360/375/390/402/414/430/440/480/760/1024/1280px에서 문서 scrollWidth=viewport 및 검사한 요소 이탈 0. 실제 브라우저 게임 전체 상호작용 및 iPhone Safari는 미검증. 파일 URL이 차단되어 fixture HTML을 직접 로드해 검증함.
+- 변경 `elements/style.css`, `elements/index.html` CSS 캐시 v021, 화면 버전 v0.2.1. 다음: 공개 `/elements/?v=021`에서 iPhone 세로·검색창·카드 선택 검증. 기존 포털·체스 변경 없음.
 
 ### ELEMENT-20261204-02 — 원소 도감 확장
 
