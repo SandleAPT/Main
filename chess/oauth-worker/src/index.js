@@ -1,3 +1,4 @@
+export { ChessLobby } from './online-lobby.js';
 // Cloudflare Worker: server-side GitHub OAuth for JIHO CHESS LAB.
 // Requires secrets GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SESSION_SECRET.
 // SESSION_SECRET must be a random high-entropy value. Never publish secrets.
@@ -40,6 +41,24 @@ export default {
    const url=new URL(req.url);
    const path=url.pathname;
    const callback=url.origin+'/auth/callback';
+   if(path==='/online/lobby'){
+    if(req.headers.get('Origin')!==FRONTEND)return json({ok:false,error:'invalid_origin'},403);
+    if(req.method==='OPTIONS')return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':FRONTEND,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Max-Age':'600','Vary':'Origin'}});
+    if(req.method!=='POST')return json({ok:false,error:'bad_request'},405);
+    if(!env.CHESS_LOBBY)return json({ok:false,error:'online_not_configured'},503);
+    const authorization=req.headers.get('Authorization')||'';
+    if(!authorization.startsWith('Bearer '))return json({ok:false,error:'unauthorized'},401);
+    let session;
+    try{session=await unseal(env,'github-session',authorization.slice(7));}catch{return json({ok:false,error:'invalid_session'},401);}
+    if(!session?.token||!Number.isSafeInteger(session.userId)||session.userId<=0||!Number.isFinite(session.expires)||Date.now()>=session.expires)return json({ok:false,error:'expired_session'},401);
+    if(Number(req.headers.get('Content-Length')||0)>4096)return json({ok:false,error:'bad_request'},413);
+    const raw=await req.text();
+    if(raw.length>4096)return json({ok:false,error:'bad_request'},413);
+    let body;try{body=JSON.parse(raw);}catch{return json({ok:false,error:'bad_request'},400);}
+    const lobby=env.CHESS_LOBBY.get(env.CHESS_LOBBY.idFromName('global-v1'));
+    const response=await lobby.fetch('https://internal/lobby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actor:String(session.userId),body})});
+    return json(await response.json(),response.status);
+   }
    if(req.method==='OPTIONS'&&path==='/auth/me'){
     if(req.headers.get('Origin')!==FRONTEND)return new Response(null,{status:403});
     return new Response(null,{status:204,headers:{'Access-Control-Allow-Origin':FRONTEND,'Access-Control-Allow-Methods':'GET, OPTIONS','Access-Control-Allow-Headers':'Authorization','Access-Control-Max-Age':'600','Vary':'Origin'}});
