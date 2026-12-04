@@ -1,6 +1,6 @@
 // JIHO CHESS LAB — explicit player-controlled backup and sharing.
 // No remote persistence: iOS users can choose iCloud Drive in the native Files/share sheet.
-const PROFILE_FIELDS=['name','avatar','avatarLibrary','trialUsed','scenarioPurchased','scenarioReviewPurchased','scenarioReviewUsed','postgameRvcUsed','premium','platinumPremium','diamondPremium','stockfishPurchased','usedCoupons'];
+const PROFILE_FIELDS=['name','avatar','avatarLibrary','avatarPreset','avatarPackPurchased','trialUsed','scenarioPurchased','scenarioReviewPurchased','scenarioReviewUsed','postgameRvcUsed','premium','platinumPremium','diamondPremium','stockfishPurchased','usedCoupons'];
 const ACCOUNT_KEY='jiho-chess-local-accounts-v1';
 const perProfile=[
  ['coachElo','jiho-chess-coach-elo-v1:'],
