@@ -1,7 +1,7 @@
 // Browser-local membership and NO-MONEY mock shop for JIHO CHESS LAB.
 import {githubAuthEnabled,githubStartLogin,githubRestoreSession,githubLogout} from './github-auth.js';
 import {getEloRecord} from './elo-rating.js';
-import {uploadLimitForTier,availableAvatarIds,avatarArt,resolveAvatar,uploadedAvatars,canAppendAvatar} from './profile-avatars.js?v=1';
+import {uploadLimitForTier,availableAvatarIds,avatarArt,resolveAvatar,uploadedAvatars,canAppendAvatar} from './profile-avatars.js?v=admin-20261204-1';
 import {redeemGlitchPack} from './glitch-mode.js';
 import {redeemWinterCoachCoupon} from './winter-event.js';
 import {tokenWallet,tokenOwns,redeemPurchaseToken,grantAchievementToken} from './purchase-tokens.js';
@@ -141,7 +141,7 @@ export function restoreChessBackupProfile(fields){
   if(k==='name'&&typeof value==='string'&&value.length>=1&&value.length<=24)copy.name=value;
   else if(k==='avatar'&&typeof value==='string'&&value.length<=300000)copy.avatar=value;
   else if(k==='avatarLibrary'&&Array.isArray(value)&&value.length<=20&&value.every(v=>typeof v==='string'&&v.length<=300000))copy.avatarLibrary=value;
-  else if(k==='avatarPreset'&&typeof value==='string'&&(value===''||availableAvatarIds(4,true).includes(value)))copy.avatarPreset=value;
+  else if(k==='avatarPreset'&&typeof value==='string'&&(value===''||[...availableAvatarIds(4,true),...availableAvatarIds(3)].includes(value)))copy.avatarPreset=value;
   else if(k==='usedCoupons'&&Array.isArray(value)&&value.length<=100&&value.every(v=>typeof v==='string'&&v.length<=80))copy.usedCoupons=value;
   else if(!['name','avatar','avatarLibrary','avatarPreset','usedCoupons'].includes(k)&&typeof value==='boolean')copy[k]=value;
  }
