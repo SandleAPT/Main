@@ -15,7 +15,7 @@ function readJson(key){
  try{const data=localStorage.getItem(key);return data===null?null:JSON.parse(data);}catch{return null;}
 }
 const limit=2000000;
-export function createChessBackup(user,moves=[]){
+export function createChessBackup(user,moves=[],{flipped}={}){
  if(!user?.id||typeof user.id!=='string')throw Error('계정에 로그인한 뒤 CloudSave를 사용해 줘.');
  const profile={};for(const key of PROFILE_FIELDS)if(user[key]!==undefined)profile[key]=user[key];
  const entries={};for(const [kind,prefix] of perProfile)entries[kind]=readJson(prefix+user.id);
@@ -23,7 +23,7 @@ export function createChessBackup(user,moves=[]){
  const backup={
   format:'jiho-chess-lab-backup',version:1,accountId:user.id,createdAt:new Date().toISOString(),
   profile,progress:entries,preferences:global,
-  game:{moves:Array.isArray(moves)?moves.filter(m=>typeof m==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)).slice(0,5000):[]}
+  game:{moves:Array.isArray(moves)?moves.filter(m=>typeof m==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)).slice(0,5000):[],...(typeof flipped==='boolean'?{flipped}:{})}
  };
  const content=JSON.stringify(backup,null,2);
  if(content.length>limit)throw Error('백업 파일이 너무 커. 프로필 사진 개수를 줄인 뒤 다시 시도해 줘.');
@@ -38,6 +38,8 @@ export function validateChessBackup(text,expectedId){
  if(!data.progress||typeof data.progress!=='object'||Array.isArray(data.progress))throw Error('진행 정보 형식이 잘못됐어.');
  if(!data.game||!Array.isArray(data.game.moves)||data.game.moves.length>5000||
     !data.game.moves.every(m=>typeof m==='string'&&/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)))throw Error('백업 기보 형식이 잘못됐어.');
+ // Version 1 backups without orientation remain valid. An explicit value must be boolean.
+ if(Object.prototype.hasOwnProperty.call(data.game,'flipped')&&typeof data.game.flipped!=='boolean')throw Error('백업 체스판 방향 형식이 잘못됐어.');
  return data;
 }
 export function importChessBackup(text,user,{restoreProfile,restoreMoves}={}){
@@ -45,7 +47,7 @@ export function importChessBackup(text,user,{restoreProfile,restoreMoves}={}){
  if(typeof restoreMoves!=='function'||typeof restoreProfile!=='function')throw Error('현재 게임이 복원을 지원하지 않아.');
  // Validate chess moves before applying any saved profile or rewards.
  // Caller returns false on illegal moves, preventing corrupted restore.
- if(!restoreMoves(data.game.moves))throw Error('복구할 기보에 불법 수가 있어. 백업은 적용하지 않았어.');
+ if(!restoreMoves(data.game.moves,typeof data.game.flipped==='boolean'?{flipped:data.game.flipped}:{}))throw Error('복구할 기보에 불법 수가 있어. 백업은 적용하지 않았어.');
  const restored={};for(const [kind,prefix] of perProfile){
   const value=data.progress[kind];
   if(value!==null&&value!==undefined&&typeof value==='object'&&!Array.isArray(value)){
