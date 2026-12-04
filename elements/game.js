@@ -1,4 +1,4 @@
-/* CREL v0.6.0 */
+/* CREL v0.7.0 */
 function boot(root){
  "use strict";
  const {data,makeEngine}=root.ElementAtlas,engine=makeEngine(data),prefsApi=root.ElementAtlasPreferences.makePreferences(data),doc=root.document,$=id=>doc.getElementById(id),key="element-atlas:save:v1",total=Object.keys(data.elements).length;
@@ -88,7 +88,7 @@ function boot(root){
    const out=synth?synth.combine(engine,state,slots[0],slots[1],settings.infinite):engine.combine(state,slots[0],slots[1]);state=out.state;last=out.result;
    if(out.status==="new")message((data.elements[last].generated?"✨ AI 창작! ":"✦ 새로운 발견! ")+label(last)+(state.discovered.filter(id=>!synth||synth.baseIds.has(id)).length===total&&!data.elements[last].generated?" · 모든 원소를 발견했어! 축하해!":""),true);
    else if(out.status==="known")message(label(last)+"은 이미 발견한 원소야. 다른 조합을 시도해 봐.");
-   else message("아직 이 두 원소의 조합법은 없어. 다른 조합을 시도해 봐.");
+   else message(settings.infinite?"두 원소에서 자연스러운 새 결과를 찾지 못했어. 다른 조합을 시도해 봐.":"아직 이 두 원소의 조합법은 없어. 다른 조합을 시도해 봐.");
    save();renderAll();
  }
  for(const g of ["전체",...data.groups]){const b=node("button","",g);b.type="button";b.addEventListener("click",()=>{filter=g;renderCollection();});$("filters").append(b);}
