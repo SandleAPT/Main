@@ -1856,5 +1856,14 @@ export const AUDIT_LOCALE_ROWS=[
   "Dein kostenloser Szenario-Download wurde genutzt. Weitere Downloads erfordern einen kostenlosen simulierten Kauf."
  ],
 ["미분류 오프닝","Unclassified opening","Apertura sin clasificar","未分類のオープニング","Nicht klassifizierte Eröffnung"],
-["체스 게임 설정","Chess game settings","Ajustes del juego de ajedrez","チェスゲーム設定","Schachspieleinstellungen"]
+["체스 게임 설정","Chess game settings","Ajustes del juego de ajedrez","チェスゲーム設定","Schachspieleinstellungen"],
+["프로필 사진 등록 한도에 도달했어.","Profile photo upload limit reached.","Has alcanzado el límite de fotos.","プロフィール写真の登録上限に達しました。","Limit für Profilbilder erreicht."],
+["기본 및 구매 프로필 사진","Default and purchased profile pictures","Fotos de perfil incluidas y compradas","標準・購入済みプロフィール画像","Standard- und gekaufte Profilbilder"],
+["프로필 사진 선택","Select profile picture","Elegir foto de perfil","プロフィール画像を選択","Profilbild auswählen"],
+["프로필 사진 세트 · 7장","Profile picture pack · 7 images","Paquete de fotos de perfil · 7 imágenes","プロフィール画像セット・7枚","Profilbildpaket · 7 Bilder"],
+["일반 회원도 구매 후 전용 사진 7장을 사용할 수 있어. 직접 사진 등록은 Premium부터 가능해.","Regular members can use seven exclusive pictures after purchase. Uploading your own photos requires Premium.","Los miembros normales pueden usar siete imágenes exclusivas tras la compra. Subir fotos propias requiere Premium.","一般会員も購入後に専用画像7枚を使用できます。画像のアップロードにはPremiumが必要です。","Normale Mitglieder können nach dem Kauf sieben exklusive Bilder nutzen. Eigene Bilder erfordern Premium."],
+["프로필 사진 세트 구매 완료","Profile picture pack purchased","Paquete de fotos comprado","プロフィール画像セット購入済み","Profilbildpaket gekauft"],
+["프로필 사진 세트 무료 모의 구매","Free simulated profile picture pack purchase","Compra simulada gratuita del paquete de fotos","プロフィール画像セットの無料模擬購入","Kostenloser simulierter Profilbildpaket-Kauf"],
+["기본 사진","Default pictures","Imágenes incluidas","標準画像","Standardbilder"],
+["사진 등록","Photo uploads","Subida de fotos","画像登録","Bild-Uploads"]
 ];
