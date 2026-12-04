@@ -18,3 +18,6 @@ v0.4.2: selecting a third element by tap/click begins a fresh pair instead of re
 
 
 v0.5.0: 549 base elements, 712 fixed recipes. User recipes fire+fire→energy, energy+fire→plasma, energy+plant/animal→life, life+animal→human. Prior light/human discovery records and old generated elements remain valid; fixed recipes override old generated pairs. New science-inspired recipes are fictional game rules.
+
+
+v0.6.0: Korean comic-style campaign from credits/start through Chapter 3; story save is separate (`crel:story:v1`), existing discoveries trigger gates automatically, replay is non-destructive. Three touch targets and AND goal revolution/civilization. Placeholder emoji/CSS artwork; chosen generated credit image not yet transferred. Test `node elements/story.test.cjs`.

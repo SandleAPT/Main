@@ -1,4 +1,4 @@
-/* CREL v0.4.2 */
+/* CREL v0.6.0 */
 function boot(root){
  "use strict";
  const {data,makeEngine}=root.ElementAtlas,engine=makeEngine(data),prefsApi=root.ElementAtlasPreferences.makePreferences(data),doc=root.document,$=id=>doc.getElementById(id),key="element-atlas:save:v1",total=Object.keys(data.elements).length;
@@ -7,6 +7,7 @@ function boot(root){
  const synth=root.ElementAtlasSynthesis?.synthesis(data);if(synth)synth.restore(raw?.generatedRecipes);
  let settings={theme:raw?.theme==="light"?"light":"dark",purchased:raw?.purchased===true,infinite:raw?.purchased===true&&raw?.infinite===true};
  let state=engine.normalize(raw),prefs=prefsApi.normalize(raw,state),slots=[null,null],last=null,filter="전체",book=false;
+ const story=root.CrelStoryUI&&$("storyDialog")?root.CrelStoryUI(root):null;
  function save(){
    try{root.localStorage.setItem(key,JSON.stringify({...state,...prefs,...settings,generatedRecipes:synth?synth.records:[]}));$("saveStatus").textContent="이 기기에 자동 저장 · 계정 불필요";}
    catch{$("saveStatus").textContent="저장 공간을 사용할 수 없어. 이 탭을 닫으면 기록이 사라질 수 있어.";}
@@ -80,6 +81,7 @@ function boot(root){
    $("sort").value=prefs.sort;renderFavorites();renderCollection();renderSlots();const history=$("history");history.replaceChildren();
    if(!state.history.length)history.append(node("p","muted","아직 발견 기록이 없어. 첫 원소를 만들어 봐!"));
    for(const h of state.history.slice(0,12)){const line=node("div","historyrow");line.append(node("span","",label(h.a)+" + "+label(h.b)),node("strong","","→ "+label(h.result)));history.append(line);}
+   if(story)story.update(state.discovered);
  }
  function combine(){
    if(!slots.every(Boolean))return;
@@ -98,7 +100,7 @@ function boot(root){
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
- $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save();message("새로운 세계가 열렸어!");renderAll();});
+ $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();if(story)story.reset();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save();message("새로운 세계가 열렸어!");renderAll();});
  if($("settingsOpen")){
    $("settingsOpen").addEventListener("click",()=>{$("settingsDialog").showModal();});
    $("settingsClose").addEventListener("click",()=>{$("settingsDialog").close();});

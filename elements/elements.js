@@ -1,7 +1,7 @@
 /* ELEMENT ATLAS v0.2.0 */
 (function(root){
 function makeData(raw,extra,groups){
- const elements=Object.create(null),recipes=Object.create(null),initial=["fire","water","earth","air"],legacyRecipes={"cloud+water":"ice","energy+fire":"light","animal+energy":"human"};
+ const elements=Object.create(null),recipes=Object.create(null),initial=["fire","water","earth","air"],legacyRecipes={"cloud+water":"ice","energy+fire":"light","animal+energy":"human","energy+human":"life"};
  const key=(a,b)=>[a,b].sort().join("+");
  function add(a,b,id){let k=key(a,b);if(recipes[k]&&recipes[k]!==id)throw Error("duplicate "+k+": "+recipes[k]+" / "+id);recipes[k]=id;}
  for(const row of raw.trim().split("\n")){const [id,name,icon,group,a,b]=row.split("|");if(elements[id]||!groups.includes(group)||!name||!icon)throw Error("bad element "+id);elements[id]={id,name,icon,group};if(a&&b)add(a,b,id);}
