@@ -44,13 +44,24 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
  document.body.append(overlay);
  const find=id=>overlay.querySelector('#'+id),nodes={board:find('rvcReplayBoard'),help:find('rvcReplayHelp'),speech:find('rvcReplaySpeech'),status:find('rvcReplayStatus'),start:find('rvcReplayStart'),prev:find('rvcReplayPrev'),next:find('rvcReplayNext'),highlights:find('rvcReplayHighlights'),finish:find('rvcReplayFinish')};
  const pieceGlyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
- let state=null;
+ let state=null, saved=null, previousFocus=null;
+ const blocked=new Map();
+ const release=()=>{for(const [el,value] of blocked)el.inert=value;blocked.clear();};
+ const focusables=()=>Array.from(overlay.querySelectorAll('button, a[href], input, select, textarea, [tabindex]')).filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length);
+ const identity=(snap,meta)=>JSON.stringify([meta?.accountId??null,meta?.gameId??null,snap.fens]);
  const open=meta=>{
   const snap=getSnapshot();if(!snap?.moves?.length)return false;
-  state={...snap,meta:meta||{},position:snap.moves.length,started:false,highlights:false,reachedEnd:false,finished:false,notice:''};
-  overlay.hidden=false;render();find('rvcReplayClose').focus();return true;
+  const id=identity(snap,meta);
+  if(!overlay.hidden&&state?.id===id)return true;
+  if(!overlay.hidden)close();
+  state=saved?.id===id?{...saved,...snap,meta:meta||{}}:{...snap,id,meta:meta||{},position:snap.moves.length,started:false,highlights:false,reachedEnd:false,finished:false,notice:''};
+  previousFocus=document.activeElement;
+  overlay.hidden=false;
+  for(const el of document.body.children)if(el!==overlay&&!['SCRIPT','STYLE'].includes(el.tagName)){blocked.set(el,el.inert);el.inert=true;}
+  render();find('rvcReplayClose').focus();return true;
  };
- const close=()=>{overlay.hidden=true;state=null};
+ const close=()=>{if(overlay.hidden)return;if(state?.started)saved={...state};overlay.hidden=true;state=null;release();if(previousFocus?.isConnected)previousFocus.focus();previousFocus=null;};
+ const reset=()=>{close();saved=null;};
  const report=i=>getReport(i);
  const important=i=>{
   const move=state.moves[i],r=report(i);
@@ -66,7 +77,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   const bestText=best?.san?'\n⭐ Stockfish 추천: '+best.san:best?.pending?'\n🔍 Stockfish 최선 수 분석 중…':'\n⭐ 최선 수를 아직 확인할 수 없어.';
   const loss=Number.isFinite(r.loss)?'\n평가 손실: '+(r.loss/100).toFixed(2)+'폰':'';
   if(r.category==='blunder'||r.category==='collapse'||r.category==='mistake')
-    return '🤖 '+(i%2?'흑':'백')+'의 '+m.san+'는 '+r.title+'야! '+r.description+loss+bestText;
+    return '🤖 '+(m.color==='b'||(!m.color&&i%2)?'흑':'백')+' · '+m.san+' · '+r.title+'! '+r.description+loss+bestText;
   return '🤖 '+m.san+' · '+r.symbol+' '+r.title+'! '+r.description+loss+bestText;
  };
  const render=()=>{
@@ -76,7 +87,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   const board=new Chess(fens[position]);
   const fragment=document.createDocumentFragment();
   for(let row=0;row<8;row++)for(let col=0;col<8;col++){
-   const sq='abcdefgh'[col]+(8-row),piece=board.get(sq);
+   const sq='abcdefgh'[state.flipped?7-col:col]+(state.flipped?row+1:8-row),piece=board.get(sq);
    const square=document.createElement('div');square.className='rvc-replay-cell '+((row+col)%2?'dark':'light');
    if(started&&last?.from===sq)square.classList.add('from');
    if(started&&last?.to===sq)square.classList.add('to');
@@ -100,7 +111,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   nodes.prev.disabled=!started||position===0;nodes.next.disabled=!started||position>=moves.length;
   nodes.highlights.textContent='✨ 하이라이트만 보기: '+(state.highlights?'ON':'OFF');
   nodes.finish.disabled=!state.reachedEnd||state.finished;
-  if(state.finished)nodes.finish.textContent='✅ 복습 보상 확인 완료';
+  nodes.finish.textContent=state.finished?'✅ 복습 보상 확인 완료':'🎁 복습 완료';
  };
  const step=direction=>{
   if(!state?.started)return;
@@ -118,7 +129,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
   const access=beginReview?.(state.meta);
   if(access&&!access.ok){state.notice='🔒 '+access.message;render();return;}
   state.started=true;state.position=0;state.notice='🤖 첫 수부터 차근차근 복습해 보자!';
-  onNeedAnalysis?.();render();
+  onNeedAnalysis?.();render();(nodes.next.disabled?find('rvcReplayClose'):nodes.next).focus();
  };
  nodes.prev.onclick=()=>step(-1);nodes.next.onclick=()=>step(1);
  nodes.highlights.onclick=()=>{if(!state)return;state.highlights=!state.highlights;render();};
@@ -131,6 +142,7 @@ export function initRvcSheet({Chess,getSnapshot,getReport,getBest,beginReview,co
  };
  find('rvcReplayClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
- overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
- return {open,close,isOpen:()=>!overlay.hidden,refresh:render};
+ overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();return;}if(e.key==='Tab'){const items=focusables(),first=items[0],last=items[items.length-1];if(!first){e.preventDefault();return;}if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});
+ document.addEventListener('focusin',e=>{if(!overlay.hidden&&!overlay.contains(e.target))find('rvcReplayClose').focus();});
+ return {open,close,reset,isOpen:()=>!overlay.hidden,refresh:render};
 }
