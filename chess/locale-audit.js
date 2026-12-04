@@ -1854,5 +1854,7 @@ export const AUDIT_LOCALE_ROWS=[
   "Ya usaste la descarga gratuita. Se requiere una compra simulada gratuita para futuras descargas.",
   "初回無料ダウンロードは使用済みです。次回から無料の模擬購入が必要です。",
   "Dein kostenloser Szenario-Download wurde genutzt. Weitere Downloads erfordern einen kostenlosen simulierten Kauf."
- ]
+ ],
+["미분류 오프닝","Unclassified opening","Apertura sin clasificar","未分類のオープニング","Nicht klassifizierte Eröffnung"],
+["체스 게임 설정","Chess game settings","Ajustes del juego de ajedrez","チェスゲーム設定","Schachspieleinstellungen"]
 ];
