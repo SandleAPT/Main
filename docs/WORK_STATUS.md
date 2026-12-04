@@ -1,5 +1,9 @@
 # 공동 작업 현황
 
+### ELEMENT-20261204-06 — CREL 공식 이름
+
+- GPT, 상태: `done` (HTML 문구 검증, Pages 미확인), 2026-12-04 16:30:11 KST. 사용자 지정 이름 CREL (크렐): Craft Elementals World. 홈페이지 제목·상단·README 반영, v0.4.1. 기존 /elements/ 주소 및 저장 키, 게임 로직 유지.
+
 ### ELEMENT-20261204-05 — 무료 원소 생성 및 테마
 
 - GPT, 상태: `done` (핵심 생성 로직 검증; 실제 브라우저 UI/Pages 미검증). 완료: 2026-12-04 16:25:41 KST.

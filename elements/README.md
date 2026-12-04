@@ -1,4 +1,4 @@
-# ELEMENT ATLAS v0.4.0
+# CREL (크렐) — Craft Elementals World v0.4.1
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -9,3 +9,6 @@ v0.3.0: always-visible favorite strip immediately above combination slots. The f
 
 
 v0.4.0: settings dialog, Dark/Light, free simulated purchase (no payment), offline procedural synthesis for missing pairs when enabled. Existing recipes win, generated results are reusable and persist as ordered recipe records, even after switching mode off. Base progress remains /487. Settings are retained on game reset; generated discoveries are cleared. Browser storage is finite. No network or LLM. Test `node elements/synthesis.test.cjs` and existing tests.
+
+
+Official name selected by the user: CREL (크렐), Craft Elementals World. Keep /elements/ and the existing localStorage key for compatibility.
