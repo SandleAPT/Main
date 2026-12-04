@@ -1,7 +1,7 @@
 /* ELEMENT ATLAS v0.2.0 */
 (function(root){
 function makeData(raw,extra,groups){
- const elements=Object.create(null),recipes=Object.create(null),initial=["fire","water","earth","air"],legacyRecipes={"cloud+water":"ice"};
+ const elements=Object.create(null),recipes=Object.create(null),initial=["fire","water","earth","air"],legacyRecipes={"cloud+water":"ice","energy+fire":"light","animal+energy":"human"};
  const key=(a,b)=>[a,b].sort().join("+");
  function add(a,b,id){let k=key(a,b);if(recipes[k]&&recipes[k]!==id)throw Error("duplicate "+k+": "+recipes[k]+" / "+id);recipes[k]=id;}
  for(const row of raw.trim().split("\n")){const [id,name,icon,group,a,b]=row.split("|");if(elements[id]||!groups.includes(group)||!name||!icon)throw Error("bad element "+id);elements[id]={id,name,icon,group};if(a&&b)add(a,b,id);}
@@ -11,7 +11,7 @@ function makeData(raw,extra,groups){
 }
 function makeEngine(data){
  const key=(a,b)=>[a,b].sort().join("+");
- function normalize(value){const obj=value&&typeof value==="object"?value:{};const discovered=[...new Set([...data.initial,...(Array.isArray(obj.discovered)?obj.discovered:[])].filter(id=>typeof id==="string"&&Object.hasOwn(data.elements,id)))];const history=(Array.isArray(obj.history)?obj.history:[]).filter(h=>h&&typeof h.a==="string"&&typeof h.b==="string"&&(data.recipes[key(h.a,h.b)]===h.result||data.legacyRecipes[key(h.a,h.b)]===h.result)&&[h.a,h.b,h.result].every(x=>discovered.includes(x))).slice(0,500);return {discovered,history,attempts:Number.isSafeInteger(obj.attempts)&&obj.attempts>=0?obj.attempts:0};}
+ function normalize(value){const obj=value&&typeof value==="object"?value:{};const discovered=[...new Set([...data.initial,...(Array.isArray(obj.discovered)?obj.discovered:[])].filter(id=>typeof id==="string"&&Object.hasOwn(data.elements,id)))];const history=(Array.isArray(obj.history)?obj.history:[]).filter(h=>h&&typeof h.a==="string"&&typeof h.b==="string"&&(data.recipes[key(h.a,h.b)]===h.result||data.legacyRecipes[key(h.a,h.b)]===h.result||data.legacyGenerated?.[key(h.a,h.b)]?.has(h.result))&&[h.a,h.b,h.result].every(x=>discovered.includes(x))).slice(0,500);return {discovered,history,attempts:Number.isSafeInteger(obj.attempts)&&obj.attempts>=0?obj.attempts:0};}
  function combine(state,a,b){if(!state.discovered.includes(a)||!state.discovered.includes(b))return {state,status:"locked",result:null};const result=data.recipes[key(a,b)]||null,status=!result?"miss":state.discovered.includes(result)?"known":"new";const next={...state,attempts:state.attempts+1};if(status==="new"){next.discovered=[...state.discovered,result];next.history=[{a,b,result},...state.history].slice(0,500);}return {state:next,status,result};}
  function hint(state){const known=new Set(state.discovered);for(const [k,result] of Object.entries(data.recipes)){const [a,b]=k.split("+");if(known.has(a)&&known.has(b)&&!known.has(result))return {a,b};}return null;}
  return {normalize,combine,hint};

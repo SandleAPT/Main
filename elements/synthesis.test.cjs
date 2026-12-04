@@ -9,6 +9,7 @@ function verify(synthesis){
  assert(s.generate("music","moon")===id&&s.records.length===1,"reverse stable");
  const id2=s.generate(id,"fire");assert(data.elements[id2].generated,"recursive");const saved=JSON.parse(JSON.stringify(s.records));
  s.clear();assert(JSON.stringify(data.elements)===original,"clear");s.restore(saved);assert(data.elements[id2]&&s.generate("moon","music")===id,"restore");assert(s.combine(engine,state,"moon","music",false).result===id,"existing stays off");
+ const legacy=s.generate("fire","fire"),child=s.generate(legacy,"water"),legacyRecords=JSON.parse(JSON.stringify(s.records));s.clear();data.elements.energy={id:"energy",name:"에너지",icon:"⚡"};data.recipes["fire+fire"]="energy";s.restore(legacyRecords);assert(data.recipes["fire+fire"]==="energy","new fixed recipe wins");assert(data.elements[legacy]?.name==="태양 불꽃"&&data.elements[child],"old AI elements retained");assert(data.legacyGenerated["fire+fire"].has(legacy),"legacy AI history");s.clear();assert(data.recipes["fire+fire"]==="energy","reset preserves new base recipe");
  return "PASS offline synthesis fixed precedence, off, locked, symmetry, recursive, restore/reset";
 }
 const {synthesis}=require('./synthesis.js');console.log(verify(synthesis));
