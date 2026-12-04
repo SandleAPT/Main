@@ -217,7 +217,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 })();
 </script>
 <script type="importmap">
-{"imports":{"./account.js?v=account-cloudsave-20261203-5":"./account.js?v=account-full-language-20261203-6"}}
+{"imports":{"./account.js?v=account-cloudsave-20261203-5":"./account.js?v=avatar-packs-20261204-1","./account.js?v=account-full-language-20261203-6":"./account.js?v=avatar-packs-20261204-1","./account.js":"./account.js?v=avatar-packs-20261204-1"}}
 </script>
 <script type="module">
 // Load chess rules from our own site first, then try a CDN as backup.
@@ -257,9 +257,9 @@ import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegu
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
-import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=cloudsave-1';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=avatar-packs-20261204-1';
 import { initPresence } from './presence.js';
-import { installLanguageUI } from './user-language.js?v=language-source-audit-20261204-3';
+import { installLanguageUI } from './user-language.js?v=language-avatar-pack-20261204-1';
 import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
