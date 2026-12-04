@@ -303,11 +303,14 @@ function render(mode='signup'){
    const authButton=document.createElement('button');
    const authLabels={ko:['비밀번호 설정','비밀번호 변경'],en:['Set password','Change password'],es:['Configurar contraseña','Cambiar contraseña'],ja:['パスワード設定','パスワード変更'],de:['Passwort festlegen','Passwort ändern']}[languageText]||['비밀번호 설정','비밀번호 변경'];
    authButton.textContent='🔑 '+authLabels[+!!u.auth];authButton.dataset.noTranslate='true';
+   const authInfo=document.createElement('p');authInfo.dataset.noTranslate='true';
+   const idLabel={ko:'로그인 아이디',en:'Login ID',es:'ID de acceso',ja:'ログインID',de:'Anmelde-ID'}[languageText]||'로그인 아이디';
+   authInfo.textContent=idLabel+': '+localLoginId(u);document.getElementById('accountShop').before(authInfo);
    authButton.onclick=()=>render('setup');document.getElementById('accountShop').before(authButton);
   }
   document.getElementById('accountCloudSave').onclick=()=>{close();window.dispatchEvent(new Event('jiho-cloudsave-open'));};
   document.getElementById('accountShop').onclick=()=>render('purchases');
-  document.getElementById('accountLogout').onclick=logout;
+  document.getElementById('accountLogout').onclick=()=>{if(isLocalProfile(u)&&!u.auth){render('setup');return;}logout();};
   document.getElementById('accountClose').onclick=close;return;
  }
  if(mode==='purchases'&&u){
@@ -386,7 +389,7 @@ export function initAccount(handler){
   const oauthCallback=/(?:^#|&)(?:gh_session|gh_error)=/.test(location.hash);
   const startingAccount=state.current;
   githubRestoreSession().then(profile=>{
-   if(profile&&(oauthCallback||(!isLocalProfile(member())&&state.current===startingAccount)))connectGithubProfile(profile);
+   if(profile&&state.current===startingAccount&&(oauthCallback||!isLocalProfile(member())))connectGithubProfile(profile);
    else if(!member()&&state.current===startingAccount&&profile)render('login');
   }).catch(error=>{
    if(!member()&&state.current===startingAccount)say('GitHub 로그인 확인 실패: '+error.message);
