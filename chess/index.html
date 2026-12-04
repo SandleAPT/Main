@@ -257,7 +257,7 @@ import { getEloRecord, getAssessmentOpponentElo, recordEloAssessment, recordRegu
 import { makePiece, applyAppearance, connectAppearanceToSettings } from './appearance.js';
 import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
-import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=cloudsave-1';
+import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=cloudsave-orientation-20261204-1';
 import { initPresence } from './presence.js';
 import { installLanguageUI } from './user-language.js?v=language-source-audit-20261203-2';
 import { installCouponControls } from './coupon-ui.js';
@@ -764,7 +764,6 @@ $('pgn').onclick=()=>{
  a.href=url;a.download='jiho-stockfish-game.pgn';a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);
 };
 function restoreGame(uciMoves,options={}){
- battle?.stop();customFen=null;
  if(!Array.isArray(uciMoves)||uciMoves.length>5000)return false;
  const game=new Chess(),restored=[];
  try{
@@ -775,6 +774,7 @@ function restoreGame(uciMoves,options={}){
    restored.push({san:m.san,uci:m.from+m.to+(m.promotion||''),fen:game.fen(),color:m.color,from:m.from,to:m.to});
   }
  }catch{return false;}
+ battle?.stop();customFen=null;
  rvcSheetController?.reset();lastReviewMeta=null;rvcReviewReady=false;
  if(typeof options.flipped==='boolean')flipped=options.flipped;
  moves=restored;cursor=moves.length;selected=null;scores={};
@@ -814,7 +814,7 @@ function setupShareMenu(){
  const close=()=>{overlay.hidden=true;};
  const backup=()=>{
   const u=member();if(!u){notice('먼저 설정 → 계정에서 로그인해 줘.');return null;}
-  try{return createChessBackup(u,moves.map(m=>m.uci));}catch(error){notice('⚠️ '+error.message);return null;}
+  try{return createChessBackup(u,moves.map(m=>m.uci),{flipped});}catch(error){notice('⚠️ '+error.message);return null;}
  };
  trigger.onclick=open;
  el('chessShareClose').onclick=close;
