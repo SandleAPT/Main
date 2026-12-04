@@ -1,4 +1,43 @@
-/* CREL v0.7.0 */
+/* CREL v0.7.2 */
+function installShortcuts(root){
+ const doc=root.document;
+ if(!doc||typeof doc.addEventListener!=="function")return;
+ const actions={"1":"clear","2":"reuse","0":"settingsOpen"};
+ const held=new Set();let shiftCandidate=null;
+ const code=e=>e.code||e.key;
+ const editable=el=>!!el&&(el.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/i.test(el.tagName||"")||!!el.closest?.("input,textarea,select,[contenteditable]:not([contenteditable='false']),[role='textbox'],[role='combobox'],[role='spinbutton']"));
+ const blocked=e=>e.defaultPrevented||e.isComposing||e.keyCode===229||editable(e.target)||editable(doc.activeElement)||!!doc.querySelector?.("dialog[open]")||doc.hidden===true;
+ const modified=e=>e.ctrlKey||e.altKey||e.metaKey;
+ function trigger(id,e){
+  const b=doc.getElementById(id);if(!b||b.disabled||typeof b.click!=="function")return;
+  e.preventDefault();b.click();
+ }
+ function reset(){held.clear();shiftCandidate=null;}
+ function down(e){
+  const k=code(e);
+  if(e.key==="Shift"){
+   if(e.repeat)return;
+   if(shiftCandidate!==null||held.size||blocked(e)||modified(e))shiftCandidate=null;
+   else shiftCandidate=k;
+   held.add(k);return;
+  }
+  shiftCandidate=null;held.add(k);
+  if(e.repeat||blocked(e)||modified(e)||e.shiftKey)return;
+  const id=actions[e.key];if(id)trigger(id,e);
+ }
+ function up(e){
+  const k=code(e);held.delete(k);
+  if(e.key!=="Shift")return;
+  const solo=shiftCandidate===k;shiftCandidate=null;
+  if(solo&&!held.size&&!blocked(e)&&!modified(e)&&!e.shiftKey)trigger("hint",e);
+ }
+ doc.addEventListener("keydown",down);
+ doc.addEventListener("keyup",up);
+ doc.addEventListener("pointerdown",()=>{shiftCandidate=null;});
+ doc.addEventListener("compositionstart",reset);
+ doc.addEventListener("visibilitychange",reset);
+ root.addEventListener?.("blur",reset);
+}
 function boot(root){
  "use strict";
  const {data,makeEngine}=root.ElementAtlas,engine=makeEngine(data),prefsApi=root.ElementAtlasPreferences.makePreferences(data),doc=root.document,$=id=>doc.getElementById(id),key="element-atlas:save:v1",total=Object.keys(data.elements).length;
@@ -108,6 +147,7 @@ function boot(root){
    $("mockBuy").addEventListener("click",()=>{if(settings.purchased)return;if(!root.confirm("무료 모의 구매를 진행할까? 실제 결제는 발생하지 않아."))return;settings.purchased=true;settings.infinite=true;renderSettings();renderAll();save();});
    $("infinite").addEventListener("change",()=>{settings.infinite=settings.purchased&&$("infinite").checked;renderSettings();renderAll();save();});
  }
+ installShortcuts(root);
  renderSettings();renderAll();save();
 }
-if(typeof module==='object'&&module.exports)module.exports={boot};else boot(globalThis);
+if(typeof module==='object'&&module.exports)module.exports={boot,installShortcuts};else boot(globalThis);
