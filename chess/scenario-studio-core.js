@@ -35,6 +35,25 @@ export function repetitionKey(fen,Chess){
  if(fields[3]!=='-'&&!g.moves({verbose:true}).some(m=>m.flags.includes('e')))fields[3]='-';
  return fields.slice(0,4).join(' ');
 }
+// Shared termination policy for both legal play and analysis.
+// FEN alone does not contain repetition history; use the editor's current trail.
+export function scenarioOutcome(chess,positionTrail=[],Chess=chess.constructor){
+ if(chess.isCheckmate())return {ended:true,reason:'checkmate',text:'체크메이트!'};
+ if(chess.isStalemate())return {ended:true,reason:'stalemate',text:'스테일메이트 · 무승부'};
+ const key=repetitionKey(chess.fen(),Chess);
+ let repeats=0;
+ for(const fen of positionTrail){
+  if(repetitionKey(fen,Chess)===key&&++repeats>=3)return {ended:true,reason:'threefold',text:'삼중 반복 · 무승부'};
+ }
+ if(chess.isDrawByFiftyMoves())return {ended:true,reason:'fifty-move',text:'50수 규칙 · 무승부'};
+ if(chess.isInsufficientMaterial())return {ended:true,reason:'insufficient',text:'기물 부족 · 무승부'};
+ if(chess.isDraw())return {ended:true,reason:'draw',text:'무승부'};
+ return {ended:false,reason:null,text:(chess.turn()==='w'?'백 차례':'흑 차례')+(chess.isCheck()?' · 체크!':'')};
+}
+// Distinguish undo/redo or reloading the exact same FEN with a different history.
+export function scenarioPositionKey({fen,positionTrail=[]}){
+ return JSON.stringify([fen,positionTrail]);
+}
 export function presetFen(p,Chess){if(p.fen)return p.fen;const g=new Chess();for(const m of p.moves)g.move(m);return g.fen();}
 export function parseStudioFen(value){
  const fields=String(value||'').trim().split(/\s+/);
