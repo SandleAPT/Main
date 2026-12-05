@@ -101,6 +101,7 @@ function comicSound(root){
  }
  return {unlock,play,stop,setEnabled(v){enabled=!!v;if(!enabled)stop();}};
 }
+function storyArtPath(art){return "story-art/"+art+(/^c4-/.test(art)?".svg?v=080":/^c[56]-/.test(art)?".webp?v=094":".webp?v=061");}
 function storyUI(root,onReward=()=>{}){
  const {scenes,goals,storyCore,challengeSpec,challengeCore}=root.CrelStoryData,api=storyCore(scenes,goals),ch=challengeCore?.(),doc=root.document,$=id=>doc.getElementById(id);
  const store="crel:story:v1",soundStore="crel:story:sound:v1";let s=api.normalize(null),discovered=[],replay=null;
@@ -166,7 +167,7 @@ function storyUI(root,onReward=()=>{}){
   if(active.scene){
    close(targetDialog);close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);stopChallengeTimer();const scene=scenes[active.scene],i=Math.min(active.index,scene.panels.length-1),[visual,caption,art]=scene.panels[i];const k=(replay?"replay:":"story:")+active.scene+":"+i;
    $("storyTitle").textContent=scene.title;$("storyNumber").textContent=(i+1)+" / "+scene.panels.length;$("storyCaption").textContent=caption;$("storyNext").textContent=i+1===scene.panels.length?"계속":"다음 ▶";$("storyCredits").hidden=true;$("storyComic").hidden=false;show(dialog);
-   if(k!==activeKey){sound.stop();activeKey=k;const img=doc.createElement("img");img.alt=caption;img.src="story-art/"+art+(/^c[456]-/.test(art)?".svg?v=080":".webp?v=061");img.decoding="async";pic.dataset.scene=visual;pic.replaceChildren(img);if(!muted&&!doc.hidden)sound.play(sceneCue(active.scene,i));schedule(caption);}
+   if(k!==activeKey){sound.stop();activeKey=k;const img=doc.createElement("img");img.alt=caption;img.src=storyArtPath(art);img.decoding="async";pic.dataset.scene=visual;pic.replaceChildren(img);if(!muted&&!doc.hidden)sound.play(sceneCue(active.scene,i));schedule(caption);}
   }else if(s.stage==="credits"&&!replay){stopTimer();sound.stop();activeKey="";$("storyTitle").textContent="CREL · 크렐";$("storyNumber").textContent="";$("storyCredits").hidden=false;$("storyComic").hidden=true;show(dialog);}
   else {stopTimer();if(activeKey)sound.stop();activeKey="";close(dialog);if(s.stage==="counter"){show(targetDialog);renderTarget();}else close(targetDialog);if(challengeSpec?.(s.stage)&&challengeDialog){close(activationDialog);close(finalDialog);renderChallenge();}else{stopChallengeTimer();close(challengeDialog);if(s.stage==="activate"&&activationDialog)show(activationDialog);else close(activationDialog);if(s.stage==="chapter4Done"&&finalDialog&&!s.finalDismissed)show(finalDialog);else close(finalDialog);if(s.stage==="networkPuzzle"&&networkDialog){show(networkDialog);renderNetwork();}else close(networkDialog);}}
  }
@@ -191,4 +192,4 @@ function storyUI(root,onReward=()=>{}){
  for(const d of [dialog,targetDialog,challengeDialog,activationDialog,finalDialog,networkDialog].filter(Boolean))d.addEventListener("cancel",ev=>ev.preventDefault());
  return {update(ids){discovered=[...ids];evaluate();},reset(){stopTimer();stopChallengeTimer();close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);selection=[];challengeMessage="";sound.stop();replay=null;s=api.normalize(null);activeKey="";auto=true;save();render();}};
 }
-if(typeof module==='object'&&module.exports)module.exports={storyUI,comicSound,sceneCue};else window.CrelStoryUI=storyUI;
+if(typeof module==='object'&&module.exports)module.exports={storyUI,comicSound,sceneCue,storyArtPath};else window.CrelStoryUI=storyUI;
