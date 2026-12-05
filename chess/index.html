@@ -125,6 +125,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <section class="winter-event" aria-label="12월 겨울간식 모먼트">
   <h2>❄️ 2026년 12월 한정 · 겨울간식 모먼트</h2>
   <p id="winterCountdown">2026년 12월 동안만 신규 대국과 제작이 가능해.</p>
+  <div id="decemberOpeningNotice" hidden style="border:1px solid #91cfe9;border-radius:10px;padding:10px;margin:10px 0"><strong>🎄 December Exclusive · Clear Defense</strong><p class="winter-items">1. d4 d5 2. e3 c5 3. Bb5+</p><p class="winter-items">Main Line: 3...Bd7 · Zett Variation: 3...Nc6</p></div>
   <p id="winterProgress" class="winter-items">로그인 후 이벤트 진행 상황을 확인해 봐.</p>
   <div class="buttons">
     <button id="winterOpenBots" type="button">♟️ 한정 체스봇 도전</button>
@@ -282,6 +283,13 @@ const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 // Only identify a named variation after its defining moves have actually been played.
 // '*' accepts any legal White reply between 3...Nbd7 and 4...e5 in the Risky Lion.
+// Custom December 2026 openings authored for JIHO CHESS LAB.
+const decemberOpeningLines = [
+ ["Clear Defense",["d4","d5","e3","c5","Bb5+"]],
+ ["Clear Defense - Main Line",["d4","d5","e3","c5","Bb5+","Bd7"]],
+ ["Clear Defense - Zett Variation",["d4","d5","e3","c5","Bb5+","Nc6"]]
+];
+const activeOpeningLines=()=>winterEventOpen()?[...decemberOpeningLines,...openingLines]:openingLines;
 const openingLines = [
   ["Clemenz Opening (클레멘즈 오프닝)",["h3"]],
   ["Grob Attack (그롭 어택)",["g4"]],
@@ -455,14 +463,14 @@ const openingMatches = (pattern, sans) =>
   pattern.length <= sans.length && pattern.every((move, i) => move === '*' || sans[i] === move);
 function openingAt(n){
   const sans = moves.slice(0, n).map(m => m.san);
-  const confirmed = openingLines
+  const confirmed = activeOpeningLines()
     .filter(([, pattern]) => openingMatches(pattern, sans))
     .sort((a, b) => b[1].length - a[1].length);
   return confirmed.length ? confirmed[0][0] : '미분류 오프닝';
 }
 function isBook(n) {
   const sans = moves.slice(0, n).map(m => m.san);
-  return openingLines.some(([, pattern]) =>
+  return activeOpeningLines().some(([, pattern]) =>
     sans.length <= pattern.length && sans.every((move, i) => pattern[i] === '*' || pattern[i] === move));
 }
 function material(g,color){const values={p:1,n:3,b:3,r:5,q:9,k:0};return g.board().flat().reduce((s,p)=>s+(p&&p.color===color?values[p.type]:0),0);}
@@ -1011,6 +1019,7 @@ function renderWinterEvent(){
  const currentMember=member(),id=currentMember?.id;
  const p=getWinterProgress(id),open=winterEventOpen();
  const progress=$('winterProgress'),countdown=$('winterCountdown');
+ $('decemberOpeningNotice').hidden=!open;
  countdown.textContent=open?'⛄ 이벤트 진행 중 · 2026년 12월 31일 종료':'📅 2026년 12월 한정 이벤트 · 현재 신규 참여 종료';
  progress.textContent=!id?'🔒 로그인한 뒤 이벤트를 시작할 수 있어.':p.completed
   ?'🏆 겨울간식 모먼트 완성! 호빵 제작 성공 · 완료일 '+new Date(p.completedAt).toLocaleDateString('ko-KR')+' · 🎁 행운의 보따리 '+(p.luckyBundle?'획득 완료':'미획득')+' · ⚡ 일렉트로 '+(p.electroPlayed?'떠남':'도전 가능')
