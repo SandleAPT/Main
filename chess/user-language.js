@@ -2,7 +2,7 @@
 import {LOCALE_ROWS} from './full-locales.js?v=global-ui-6';
 import {EXTRA_LOCALE_ROWS} from './locale-extra.js?v=full-language-1';
 import {DYNAMIC_LOCALE_ROWS} from './locale-dynamic.js?v=locale-dynamic-1';
-import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=avatar-pack-20261204-1';
+import {AUDIT_LOCALE_ROWS} from './locale-audit.js?v=alien-20261205-1';
 const PREFIX='jiho-chess-language-v1:';
 export const LANGUAGES=[
  {code:'en',label:'En · English',html:'en'},
