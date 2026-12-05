@@ -101,7 +101,7 @@ function comicSound(root){
  }
  return {unlock,play,stop,setEnabled(v){enabled=!!v;if(!enabled)stop();}};
 }
-function storyArtPath(art){return "story-art/"+art+(/^c4-/.test(art)?".svg?v=080":/^c[56]-/.test(art)?".webp?v=094":".webp?v=061");}
+function storyArtPath(art){return "story-art/"+art+(/^c[456]-/.test(art)?".webp?v=095":".webp?v=061");}
 function storyUI(root,onReward=()=>{}){
  const {scenes,goals,storyCore,challengeSpec,challengeCore}=root.CrelStoryData,api=storyCore(scenes,goals),ch=challengeCore?.(),doc=root.document,$=id=>doc.getElementById(id);
  const store="crel:story:v1",soundStore="crel:story:sound:v1";let s=api.normalize(null),discovered=[],replay=null;
