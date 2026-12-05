@@ -1,5 +1,9 @@
 # 공동 작업 현황
 
+### ELEMENT-20261205-08 — 힌트 충전
+
+- GPT, `in_progress`, 2026-12-05 19:25:10 KST. elements/ 힌트 보유량 및 일일 충전, 탭 간 차감 직렬화. 기존 저장·스토리 유지.
+
 ### ELEMENT-20261205-07 — 4장 도전 타이머 패치 배포
 
 - GPT, 2026-12-05 19:17:33 KST. v0.9.8. 사용자 후속 배포 요청에 따라 이전 미배포 challenge-timer.patch를 main의 일치하는 원본 블록에 적용. 250ms 시계 갱신과 버튼 갱신 분리, 버튼 노드 유지, 시간 초과·재도전·타이머 epoch. 기존 로컬 Node 모의 fixture 12/12 재실행 통과, 원본 블록 일치 및 역패치 검사 통과. 수정 경로 elements/story-ui.js, index.html, README.md 및 작업현황. story-data.js/도감/저장 형식 변경 없음. 실제 모바일/Chromium 및 Pages 반영 미확인. 다음 확인: 두 도전에서 긴 터치·재도전·새로고침·5장 진입 실기기 검증.
