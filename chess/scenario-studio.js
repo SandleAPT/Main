@@ -1,7 +1,7 @@
 import {Chess,validateFen} from './chess-lib.js';
 import {member,openAccount,premiumTierName} from './account.js?v=account-full-language-20261203-6';
 import {mountAppearanceSettings,makePiece,applyAppearance,glitchAllowed} from './appearance.js';
-import {PRESETS,presetFen,parseStudioFen,legalPosition,normalizePrefs,DEFAULT_PREFS,SLOT_COUNT,validSlot} from './scenario-studio-core.js?v=20261205-1';
+import {PRESETS,availablePresets,repetitionKey,presetFen,parseStudioFen,legalPosition,normalizePrefs,DEFAULT_PREFS,SLOT_COUNT,validSlot} from './scenario-studio-core.js?v=20261205-1';
 const $=id=>document.getElementById(id),studio=window.scenarioStudio;
 const PREF='jiho-scenario-studio-prefs-v2',SLOTS='jiho-scenario-studio-slots-v2';
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};
@@ -18,24 +18,27 @@ function legalGame(){
  if(reason)return null;
  return new Chess(fen);
 }
+function repeated(g){const trail=studio.get().positionTrail;const key=repetitionKey(g.fen(),Chess);return trail.filter(f=>repetitionKey(f,Chess)===key).length>=3;}
+function ended(g){return g.isGameOver()||repeated(g);}
 function legalStatus(){
  const g=legalGame();if(!g)return '정식 규칙으로 플레이할 수 없는 배치야.';
  if(g.isCheckmate())return '체크메이트!';
  if(g.isStalemate())return '스테일메이트 · 무승부';
+ if(repeated(g))return '삼중 반복 · 무승부';
  if(g.isDraw())return '무승부';
  return (g.turn()==='w'?'백 차례':'흑 차례')+(g.isCheck()?' · 체크!':'');
 }
 function closePromotion(){$('studioPromotion').hidden=true;$('studioPromotion').replaceChildren();promotionFen='';}
 function applyLegal(uci,expected){
  if(expected&&studio.get().fen!==expected)return false;
- const g=legalGame();if(!g||g.isGameOver())return false;
+ const g=legalGame();if(!g||ended(g))return false;
  const move=g.moves({verbose:true}).find(m=>m.from+m.to+(m.promotion||'')===uci);
  if(!move)return false;
  g.move({from:move.from,to:move.to,promotion:move.promotion});
  closePromotion();studio.play(parseStudioFen(g.fen()),move.san);studio.notify(legalStatus());return true;
 }
 function legalTap(sq){
- const g=legalGame(),state=studio.get();if(!g||g.isGameOver())return;
+ const g=legalGame(),state=studio.get();if(!g||ended(g))return;
  if(promotionFen)return;
  const piece=g.get(sq);
  if(piece?.color===g.turn()){studio.select(state.selection===sq?null:sq);return;}
@@ -52,7 +55,7 @@ function target(sq){
  const st=studio.get();
  if(!prefs.targets||st.mode!=='legal'||!st.selection)return false;
  const key=st.fen+':'+st.selection;
- if(key!==targetCache.key){const g=legalGame();targetCache={key,squares:new Set(g&&!g.isGameOver()?g.moves({verbose:true}).filter(m=>m.from===st.selection).map(m=>m.to):[])};}
+ if(key!==targetCache.key){const g=legalGame();targetCache={key,squares:new Set(g&&!ended(g)?g.moves({verbose:true}).filter(m=>m.from===st.selection).map(m=>m.to):[])};}
  return targetCache.squares.has(sq);
 }
 studio.hooks({
@@ -97,17 +100,18 @@ $('studioSignup').onclick=()=>openAccount('signup');
 $('studioLogin').onclick=()=>{openAccount('login');document.getElementById('tabLogin')?.click();};
 $('studioShop').onclick=()=>openAccount(member()?'purchases':'signup');
 window.addEventListener('jiho-account-change',accountUI);
-const groups=[...new Set(PRESETS.map(p=>p.group))];
+const groups=[...new Set(availablePresets().map(p=>p.group))];
+$('studioPresetCount').textContent=String(availablePresets().length);
 for(const group of groups){const o=document.createElement('option');o.value=group;o.textContent=group;$('studioPresetGroup').append(o);}
 function refreshPresets(){
  const group=$('studioPresetGroup').value,select=$('studioPreset');select.replaceChildren();
- for(const p of PRESETS.filter(p=>group==='all'||p.group===group)){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;select.append(o);}
+ for(const p of availablePresets().filter(p=>group==='all'||p.group===group)){const o=document.createElement('option');o.value=p.id;o.textContent=p.name;select.append(o);}
  presetHint();
 }
 function presetHint(){const p=PRESETS.find(x=>x.id===$('studioPreset').value);$('studioPresetHint').textContent=p?p.group+' · '+(p.moves?p.moves.join(' '):p.fen.split(' ')[0]):'';}
 $('studioPresetGroup').onchange=refreshPresets;$('studioPreset').onchange=presetHint;
 function loadPreset(id){
- const p=PRESETS.find(x=>x.id===id);if(!p)return;
+ const p=availablePresets().find(x=>x.id===id);if(!p)return;
  try{closePromotion();studio.load(parseStudioFen(presetFen(p,Chess)),p.name);studio.notify(p.name+' 프리셋 적용 완료!');}catch(e){studio.notify('프리셋 불러오기 실패: '+e.message);}
 }
 $('studioLoadPreset').onclick=()=>loadPreset($('studioPreset').value);
