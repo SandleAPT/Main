@@ -1,7 +1,7 @@
 // Stockfish best-move inspector for custom scenario positions.
 // This never alters the sandbox placement or awards rated-match achievements.
 import { Chess, validateFen } from './chess-lib.js';
-import {legalPosition} from './scenario-studio-core.js?v=20261205-1';
+import {legalPosition,scenarioOutcome,scenarioPositionKey} from './scenario-studio-core.js?v=terminal-fix-20261205';
 import { useScenarioReview, hasScenarioReviewUnlimited, openAccount, member } from './account.js?v=account-full-language-20261203-6';
 
 const $=id=>document.getElementById(id);
@@ -12,7 +12,9 @@ const info=$('scenarioAnalysisStatus');
 const depthInput=$('scenarioAnalyzeTime');
 const stage=$('board');
 const applyButton=$('scenarioApplyBest'),multiInput=$('scenarioMultiPV');
-let variants=new Map(),chosenMove=null,reviewMemberId=null,reviewCharged=false,observedFen=$('fen').textContent.trim();
+const getPosition=()=>window.scenarioStudio.get();
+let variants=new Map(),chosenMove=null,reviewMemberId=null,reviewCharged=false,observedKey=scenarioPositionKey(getPosition());
+let analysedKey='';
 let engine=null;
 let timer=null;
 let serial=0;
@@ -31,6 +33,8 @@ function dismissArrow(){
  if(previous)previous.remove();
 }
 function closeEngine(){
+ // Invalidate queued messages even after a failed or successful Worker closes.
+ serial++;
  if(timer!==null){clearTimeout(timer);timer=null;}
  if(engine){engine.terminate();engine=null;}
  stopButton.disabled=true;
@@ -40,7 +44,7 @@ function resetAnalysis(){
  closeEngine();
  dismissArrow();
  currentChess=null;
- analysedFen='';
+ analysedFen='';analysedKey='';
  bestPv='';
  evaluatedScore=null;
  achievedDepth=0;variants.clear();chosenMove=null;reviewMemberId=null;reviewCharged=false;applyButton.disabled=true;
@@ -48,10 +52,10 @@ function resetAnalysis(){
  status('아직 분석하지 않았어.');
  runButton.disabled=false;
 }
-function getFen(){return $('fen').textContent.trim();}
-function validScenario(fen){
+function validScenario(position){
+ const {fen,positionTrail}=position;
  const problem=legalPosition(fen,Chess,validateFen);if(problem)return problem;
- try{const g=new Chess(fen);if(g.isGameOver())return '현재 위치는 이미 종료된 대국이야. 추천할 다음 수가 없어.';return null;}
+ try{const g=new Chess(fen),outcome=scenarioOutcome(g,positionTrail,Chess);if(outcome.ended)return outcome.text+' · 종료된 대국이라 추천할 다음 수가 없어.';return null;}
  catch(error){return '정식 분석이 불가능한 배치야: '+error.message;}
 }
 function findMove(chess,uci){
@@ -121,9 +125,9 @@ function displayBest(move,analysis){
 }
 function analyze(){
  resetAnalysis();
- const fen=getFen();
- const problem=validScenario(fen);
- if(problem){status('⚠️ '+problem,true);detail.textContent='먼저 기물 배치를 수정한 뒤 다시 분석해 줘.';return;}
+ const position=getPosition(),fen=position.fen;
+ const problem=validScenario(position);
+ if(problem){status('⚠️ '+problem,true);detail.textContent='기물 배치를 수정하거나 실행 취소한 뒤 다시 분석해 줘. 무료 체험권은 사용하지 않았어.';return;}
  const user=member();
  if(!user||(!hasScenarioReviewUnlimited()&&user.scenarioReviewUsed)){
   status('🔒 '+(!user?'먼저 로그인해 줘.':'시나리오 RVC 1회 체험을 사용했어.'),true);
@@ -133,7 +137,7 @@ function analyze(){
   return;
  }
  currentChess=new Chess(fen);
- analysedFen=fen;reviewMemberId=user.id;
+ analysedFen=fen;analysedKey=scenarioPositionKey(position);reviewMemberId=user.id;
  const id=++serial;
  runButton.disabled=true;
  stopButton.disabled=false;
@@ -153,7 +157,7 @@ function analyze(){
    status('⚠️ Stockfish 엔진을 불러오지 못했어. 연결을 확인해 줘.',true);
   };
   engine.onmessage=event=>{
-   if(id!==serial||getFen()!==analysedFen||member()?.id!==reviewMemberId)return;
+   if(id!==serial||!engine||scenarioPositionKey(getPosition())!==analysedKey||member()?.id!==reviewMemberId)return;
    if(typeof event.data!=='string')return;
    for(const line of event.data.split('\n')){
     if(line.startsWith('jiho-engine-error')){closeEngine();runButton.disabled=false;status('⚠️ Stockfish 엔진 파일 다운로드 실패.',true);return;}
@@ -177,6 +181,10 @@ function analyze(){
      const move=findMove(currentChess,match?.[1]||bestPv)||findMove(currentChess,bestPv);
      closeEngine();runButton.disabled=false;
      if(move){
+      // Recheck the shared outcome immediately before spending a trial.
+      const latest=getPosition(),problem=validScenario(latest);
+      if(scenarioPositionKey(latest)!==analysedKey||member()?.id!==reviewMemberId)return;
+      if(problem){status('⚠️ '+problem,true);return;}
       const access=useScenarioReview();if(!access.ok){status('🔒 '+access.message,true);return;}
       reviewCharged=true;displayBest(move);
      }else status('⚠️ 엔진이 합법적인 최선 수를 반환하지 않았어.',true);
@@ -195,7 +203,7 @@ stopButton.onclick=()=>{
  resetAnalysis();
  status('분석을 중단했어.');
 };
-applyButton.onclick=()=>{if(!chosenMove||!reviewCharged||getFen()!==analysedFen||member()?.id!==reviewMemberId)return;const u=chosenMove.from+chosenMove.to+(chosenMove.promotion||'');if(!window.scenarioApplyLegalMove?.(u,analysedFen))status('⚠️ 추천 수를 적용할 수 없어.',true);};
-window.addEventListener('jiho-scenario-position-changed',()=>{const fen=getFen();if(fen!==observedFen){observedFen=fen;resetAnalysis();}else if(chosenMove)drawArrow(chosenMove);});
+applyButton.onclick=()=>{if(!chosenMove||!reviewCharged||scenarioPositionKey(getPosition())!==analysedKey||member()?.id!==reviewMemberId)return;const u=chosenMove.from+chosenMove.to+(chosenMove.promotion||'');if(!window.scenarioApplyLegalMove?.(u,analysedFen))status('⚠️ 추천 수를 적용할 수 없어.',true);};
+window.addEventListener('jiho-scenario-position-changed',()=>{const key=scenarioPositionKey(getPosition());if(key!==observedKey){observedKey=key;resetAnalysis();}else if(chosenMove)drawArrow(chosenMove);});
 window.addEventListener('jiho-account-change',()=>{if(reviewMemberId&&member()?.id!==reviewMemberId)resetAnalysis();});
 window.addEventListener('pagehide',()=>{serial++;closeEngine();});
