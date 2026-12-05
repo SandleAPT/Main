@@ -22,9 +22,19 @@ export const PRESETS=Object.freeze([
  {id:'scandi',group:'오프닝',name:'스칸디나비안',moves:['e4','d5','exd5','Qxd5','Nc3']},
  {id:'sicilian',group:'오프닝',name:'시실리안 나이도프',moves:['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','a6']},
  {id:'london',group:'오프닝',name:'런던 시스템',moves:['d4','d5','Bf4','Nf6','e3','e6']},
- {id:'clear',group:'오프닝',name:'Clear Defense',moves:['d4','d5','e3','c5','Bb5+']},
- {id:'feno',group:'오프닝',name:'Feno Gambit',moves:['d4','d5','e3','c5','Bb5+','Nd7','e4']}
+ {id:'clear',season:'december2026',group:'오프닝',name:'Clear Defense',moves:['d4','d5','e3','c5','Bb5+']},
+ {id:'feno',season:'december2026',group:'오프닝',name:'Feno Gambit',moves:['d4','d5','e3','c5','Bb5+','Nd7','e4']}
 ]);
+export function availablePresets(date=new Date()){
+ const parts=new Intl.DateTimeFormat('en',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit'}).formatToParts(date);
+ const dec=parts.find(x=>x.type==='year')?.value==='2026'&&parts.find(x=>x.type==='month')?.value==='12';
+ return PRESETS.filter(p=>!p.season||dec);
+}
+export function repetitionKey(fen,Chess){
+ const g=new Chess(fen),fields=g.fen().split(' ');
+ if(fields[3]!=='-'&&!g.moves({verbose:true}).some(m=>m.flags.includes('e')))fields[3]='-';
+ return fields.slice(0,4).join(' ');
+}
 export function presetFen(p,Chess){if(p.fen)return p.fen;const g=new Chess();for(const m of p.moves)g.move(m);return g.fen();}
 export function parseStudioFen(value){
  const fields=String(value||'').trim().split(/\s+/);
@@ -47,6 +57,14 @@ export function legalPosition(fen,Chess,validateFen){
    if(list.length>16||list.filter(x=>x.toLowerCase()==='p').length>8)return '기물 수가 일반 체스 규칙을 초과했어.';
   }
   if(Object.entries(p.board).some(([sq,x])=>/[18]$/.test(sq)&&x.toLowerCase()==='p'))return '폰이 첫째 또는 마지막 줄에 있어.';
+  const [,active,rights,ep]=p.fen.split(' ');
+  for(const [right,kingSq,king,rookSq,rook] of [['K','e1','K','h1','R'],['Q','e1','K','a1','R'],['k','e8','k','h8','r'],['q','e8','k','a8','r']]){
+   if(rights.includes(right)&&(p.board[kingSq]!==king||p.board[rookSq]!==rook))return '캐슬링 권리와 킹·룩의 위치가 일치하지 않아.';
+  }
+  if(ep!=='-'){
+   const file=ep[0],rank=active==='w'?6:3,pawn=active==='w'?'p':'P';
+   if(Number(ep[1])!==rank||p.board[ep]||p.board[file+(active==='w'?5:4)]!==pawn||p.board[file+(active==='w'?7:2)])return '앙파상 권리와 폰의 위치가 일치하지 않아.';
+  }
   const result=validateFen(fen);if(!result.ok)return result.error;
   const g=new Chess(fen),opponent=new Chess(fen.replace(/ (w|b) [KQkq-]+ [a-h36-]+ /,(all,c)=>all.replace(' '+c+' ',' '+(c==='w'?'b':'w')+' ').replace(/ [a-h][36] /,' - ')));
   if(opponent.isCheck())return '마지막으로 둔 쪽의 킹이 체크 상태야.';
