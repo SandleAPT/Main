@@ -1,0 +1,2 @@
+import {chooseAlienMove} from './alien-rules.js?v=20261205-1';
+self.onmessage=({data})=>{try{self.postMessage({id:data.id,result:chooseAlienMove(data.state)});}catch{self.postMessage({id:data.id,error:true});}};
