@@ -141,6 +141,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
 <div class="battle-quick-area" style="display:grid;gap:8px">
   <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
+  <button type="button" id="aliensOpen" class="battle-quick-open" disabled style="background:linear-gradient(110deg,#16434a,#2e386f);border-color:#93dcea">🛸 Aliens · 에일리언스 <span id="aliensSeasonStatus">2027년 2월 1일 등장 예정</span></button>
   <a id="alienJuniorLink" class="battle-quick-open" href="./alien-junior.html" style="background:linear-gradient(110deg,#44316a,#3c4372);border-color:#bba5ff;text-decoration:none">👽 Alien Junior <span>2027년 한정 봇 · 킹 포획 모드</span></a>
 </div>
 <dialog id="onlineRoomDialog" style="width:min(96vw,880px);max-width:none;height:90dvh;max-height:90dvh;padding:12px;border:1px solid #81a9c8;border-radius:16px;background:#142333;color:#f5fbff">
@@ -172,6 +173,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
       <button type="button" id="battleCoach" aria-pressed="false">🎓 Coach · Elo 평가</button>
       <button type="button" id="battleBots" aria-pressed="false">🧑‍🚀 체스봇 9명</button>
       <button type="button" id="battleWinter" aria-pressed="false">❄️ 12월 한정 봇</button>
+      <button type="button" id="battleAliens" aria-pressed="false" disabled>🛸 Aliens · 2027.02</button>
       <a href="./alien-junior.html" class="control" style="text-align:center;text-decoration:none">👽 2027 Alien Junior</a>
     </div>
     <p id="battleModeLabel" class="coach-mode-label">일반 Stockfish 대국</p>
@@ -264,7 +266,7 @@ try {
   }
 }
 import { initSettings } from './settings.js?v=board-save-20261203-1';
-import { initBattle } from './battle.js';
+import { initBattle } from './battle.js?v=aliens-20261205-1';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
 import { initRvcSheet } from './rvc-review.js?v=rvc-fixes-20261203-2';
@@ -277,7 +279,7 @@ import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=avatar-packs-20261204-1';
 import { initPresence } from './presence.js?v=online-20261204-1';
-import { installLanguageUI } from './user-language.js?v=language-alien-20261205-1';
+import { installLanguageUI } from './user-language.js?v=language-aliens-20261205-1';
 import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
