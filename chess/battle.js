@@ -354,6 +354,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
             requestedFen = null;
             const engineMove = line.match(/^bestmove ([a-h][1-8][a-h][1-8][qrbn]?)/)?.[1];
             if(original !== getFen() || getTurn() === player) return;
+            if(!engineMove&&!isAliens(activeBot))return;
             const chosen = getChosenMove(engineMove);
             if(!chosen){if(isAliens(activeBot))fallbackToPracticeBot('Invalid bestmove');return;}
             const success = makeMove(chosen);
