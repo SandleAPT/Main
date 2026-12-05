@@ -510,7 +510,7 @@ function challengeWarning(){
   const lastMove=cursor?moves[cursor-1]:null;
   if(!lastMove||cursor>6)return '';
   // These are legal moves in official chess, but unconventional early opening choices.
-  if(['Nh3','Na3','a4','h4'].includes(lastMove.san))return lastMove.san;
+  if(['Nh3','Na3','a4','h4','h3','g4','f3'].includes(lastMove.san))return lastMove.san;
   return '';
 }
 function renderBestMoveArrow(board,game){
@@ -559,7 +559,7 @@ function draw(){
  }
  const unusual=challengeWarning(),warning=$('moveWarning');
  warning.classList.toggle('visible',!!unusual);
- if(unusual)warning.innerHTML='⚠️ ILLEGAL MOVE? — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
+ if(unusual)warning.innerHTML='🌀 UNUSUAL OPENING — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
  else warning.textContent='';
  const g=current(), repeated=isThreefoldDraw(),squares=[];
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));
