@@ -125,7 +125,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
 <section class="winter-event" aria-label="12월 겨울간식 모먼트">
   <h2>❄️ 2026년 12월 한정 · 겨울간식 모먼트</h2>
   <p id="winterCountdown">2026년 12월 동안만 신규 대국과 제작이 가능해.</p>
-  <div id="decemberOpeningNotice" hidden style="border:1px solid #91cfe9;border-radius:10px;padding:10px;margin:10px 0"><strong>🎄 December Exclusive · Clear Defense</strong><p class="winter-items">1. d4 d5 2. e3 c5 3. Bb5+</p><p class="winter-items">Main Line: 3...Bd7 · Zett Variation: 3...Nc6</p></div>
+  <div id="decemberOpeningNotice" hidden style="border:1px solid #91cfe9;border-radius:10px;padding:10px;margin:10px 0"><strong>🎄 December Exclusive · Clear Defense</strong><p class="winter-items">1. d4 d5 2. e3 c5 3. Bb5+</p><p class="winter-items">Main Line: 3...Bd7 · Zett Variation: 3...Nc6 · Feno Gambit: 3...Nd7 4.e4</p></div>
   <p id="winterProgress" class="winter-items">로그인 후 이벤트 진행 상황을 확인해 봐.</p>
   <div class="buttons">
     <button id="winterOpenBots" type="button">♟️ 한정 체스봇 도전</button>
@@ -287,7 +287,8 @@ const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'
 const decemberOpeningLines = [
  ["Clear Defense",["d4","d5","e3","c5","Bb5+"]],
  ["Clear Defense - Main Line",["d4","d5","e3","c5","Bb5+","Bd7"]],
- ["Clear Defense - Zett Variation",["d4","d5","e3","c5","Bb5+","Nc6"]]
+ ["Clear Defense - Zett Variation",["d4","d5","e3","c5","Bb5+","Nc6"]],
+ ["Feno Gambit",["d4","d5","e3","c5","Bb5+","Nd7","e4"]]
 ];
 const activeOpeningLines=()=>winterEventOpen()?[...decemberOpeningLines,...openingLines]:openingLines;
 const openingLines = [
