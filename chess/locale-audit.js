@@ -1865,5 +1865,8 @@ export const AUDIT_LOCALE_ROWS=[
 ["프로필 사진 세트 구매 완료","Profile picture pack purchased","Paquete de fotos comprado","プロフィール画像セット購入済み","Profilbildpaket gekauft"],
 ["프로필 사진 세트 무료 모의 구매","Free simulated profile picture pack purchase","Compra simulada gratuita del paquete de fotos","プロフィール画像セットの無料模擬購入","Kostenloser simulierter Profilbildpaket-Kauf"],
 ["기본 사진","Default pictures","Imágenes incluidas","標準画像","Standardbilder"],
-["사진 등록","Photo uploads","Subida de fotos","画像登録","Bild-Uploads"]
+["사진 등록","Photo uploads","Subida de fotos","画像登録","Bild-Uploads"],
+["온라인 대국실","Online chess room","Sala de ajedrez en línea","オンライン対局室","Online-Schachraum"],
+["접속 플레이어 · 대국 신청","Online players · Challenge","Jugadores conectados · Desafiar","接続中のプレイヤー・対局申請","Online-Spieler · Herausforderung"],
+["2027년 한정 봇 · 킹 포획 모드","2027 limited bot · King capture mode","Bot limitado 2027 · Captura del rey","2027年限定ボット・キング捕獲モード","Limitierter Bot 2027 · Königfang-Modus"]
 ];
