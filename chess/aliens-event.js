@@ -12,3 +12,9 @@ export function chooseAliensMove(bestmove,legalMoves){
  // Never weaken the engine's move, and never substitute a random move.
  return typeof bestmove==='string'&&Array.isArray(legalMoves)&&legalMoves.includes(bestmove)?bestmove:null;
 }
+
+// Preview is available only to the existing local administrator role, before the event.
+export function aliensAccess(date=new Date(),admin=false){
+ const season=aliensSeason(date);
+ return season==='active'?'active':season==='upcoming'&&admin===true?'preview':'locked';
+}
