@@ -266,7 +266,7 @@ try {
   }
 }
 import { initSettings } from './settings.js?v=board-save-20261203-1';
-import { initBattle } from './battle.js?v=aliens-20261205-1';
+import { initBattle } from './battle.js?v=aliens-preview-20261205-2';
 import { CHESS_BOTS } from './chess-bots.js';
 import { WINTER_EVENT, winterEventOpen, getWinterProgress, recordWinterBotWin, awardWinterReviewBonus, winterCraft } from './winter-event.js?v=rvc-event-x2-1';
 import { initRvcSheet } from './rvc-review.js?v=rvc-fixes-20261203-2';
@@ -279,7 +279,7 @@ import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=avatar-packs-20261204-1';
 import { initPresence } from './presence.js?v=online-20261204-1';
-import { installLanguageUI } from './user-language.js?v=language-aliens-20261205-1';
+import { installLanguageUI } from './user-language.js?v=language-aliens-20261205-2';
 import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
@@ -973,6 +973,7 @@ battle=initBattle({
  isEventOpen:winterEventOpen,
  canChallengeEventBot:botId=>botId==='winter-coach'?!!getWinterProgress(member()?.id).coachUnlocked:botId==='electro'?!getWinterProgress(member()?.id).electroPlayed:true,
  hasPremium:hasJerry,
+ isAdmin:accountIsAdmin,
  canUseStockfish:hasStockfish,
  onNeedPurchase:()=>openAccount(member()?'purchases':'login'),
  hasPlayerAccount:()=>!!member(),

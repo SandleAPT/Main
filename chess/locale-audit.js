@@ -1876,5 +1876,6 @@ export const AUDIT_LOCALE_ROWS=[
 ["Aliens · 최선수 전용","Aliens · Best moves only","Aliens · Solo mejores jugadas","エイリアンス・最善手のみ","Aliens · Nur beste Züge"],
 ["Aliens 대국 진행 중","Aliens match in progress","Partida contra Aliens en curso","エイリアンス対局中","Partie gegen Aliens läuft"],
 ["Aliens 엔진 연결 실패 · 대국 종료 후 다시 도전해 줘.","Aliens engine unavailable · End the match and try again.","Motor de Aliens no disponible · Termina la partida e inténtalo de nuevo.","エイリアンスのエンジン接続失敗・対局を終了して再挑戦してください。","Aliens-Engine nicht verfügbar · Beende die Partie und versuche es erneut."],
-["Aliens는 2027년 2월에만 도전할 수 있어.","Aliens is available only in February 2027.","Aliens solo está disponible en febrero de 2027.","エイリアンスには2027年2月のみ挑戦できます。","Aliens ist nur im Februar 2027 verfügbar."]
+["Aliens는 2027년 2월에만 도전할 수 있어.","Aliens is available only in February 2027.","Aliens solo está disponible en febrero de 2027.","エイリアンスには2027年2月のみ挑戦できます。","Aliens ist nur im Februar 2027 verfügbar."],
+["관리자 전용 미리보기","Administrator-only preview","Vista previa solo para administradores","管理者限定プレビュー","Vorschau nur für Admins"]
 ];

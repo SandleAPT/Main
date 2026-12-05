@@ -1,7 +1,7 @@
-import {ALIENS,aliensSeason,isAliens,aliensSearchCommand,chooseAliensMove} from './aliens-event.js?v=20261205-1';
+import {ALIENS,aliensSeason,aliensAccess,isAliens,aliensSearchCommand,chooseAliensMove} from './aliens-event.js?v=20261205-2';
 // Dedicated Stockfish opponent. Elo below 1320 is simulated by mixing legal
 // random moves with an engine configured to its lowest supported UCI_Elo.
-export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, showMessage }) {
+export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutcome, getAssessmentElo, getPlyCount, getCoachCheckpoint, hasPlayerAccount, canUseStockfish, bots = [], eventBots = [], isEventOpen, canChallengeEventBot, hasPremium, isAdmin=()=>false, onNeedAccount, onNeedPurchase, makeMove, onStart, onStop, onBossCheckmate, isCheckmate, onEventGameFinished, onFinished, onAssessmentFinished, onRegularDefeat, onReviewReady, showMessage }) {
   const panel = document.getElementById('battleControls');
   const dialog = document.getElementById('battleDialog');
   const status = document.getElementById('battleStatus');
@@ -51,6 +51,8 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   let activeBot = null;
   let searchTimer=null;
   let aliensMode=false;
+  let aliensPreviewMatch=false;
+  const currentAliensAccess=()=>aliensAccess(new Date(),isAdmin()===true);
   const selectedAliens=()=>aliensMode&&botMode;
   let electroMoveCount=0;
   let assessmentOpponent = null;
@@ -93,11 +95,11 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function currentBot(){return selectedAliens()?ALIENS:eventMode?selectedEventBot:botMode?selectedBot:null;}
   function updateAliensSeason(){
-    const season=aliensSeason();
-    if(aliensStatus)aliensStatus.textContent=season==='active'?'2월 한정 이벤트 진행 중':season==='upcoming'?'2027년 2월 1일 등장 예정':'2월 한정 이벤트 종료';
-    if(aliensOpen)aliensOpen.disabled=season!=='active';
-    if(aliensBtn){aliensBtn.disabled=season!=='active'||active;aliensBtn.setAttribute('aria-pressed',String(selectedAliens()));}
-    return season;
+    const season=aliensSeason(),access=currentAliensAccess();
+    if(aliensStatus)aliensStatus.textContent=access==='preview'?'관리자 전용 미리보기':season==='active'?'2월 한정 이벤트 진행 중':season==='upcoming'?'2027년 2월 1일 등장 예정':'2월 한정 이벤트 종료';
+    if(aliensOpen)aliensOpen.disabled=access==='locked';
+    if(aliensBtn){aliensBtn.disabled=access==='locked'||active;aliensBtn.setAttribute('aria-pressed',String(selectedAliens()));}
+    return access;
   }
   function updateBotInfo(){
     if(!botInfo||!selectedBot)return;
@@ -221,7 +223,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     // Hand the finished match to the dedicated review UI, including immutable
     // event metadata. Training fallback results never receive event rewards.
     onReviewReady?.({gameId,botId:activeBot?.id||null,elo:isAliens(activeBot)?null:rating(),player,result,
-      event:eventMode,practice:wasPractice,resigned:false,official:!wasPractice});
+      event:eventMode,practice:wasPractice||aliensPreviewMatch,resigned:false,official:!wasPractice&&!aliensPreviewMatch});
     return true;
   }
   function fallbackToPracticeBot(reason) {
@@ -273,6 +275,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     label(activeBot?.id==='electro'?'⚡ 일렉트로 '+rating()+' Elo · '+electroMoveCount+'번째 수 생각 중…':activeBot?'🤖 '+activeBot.name+' 생각 중…':'🤖 Stockfish가 생각 중… (' + rating() + ' Elo 목표)');
     worker.postMessage('position fen ' + fen);
     if(isAliens(activeBot)){
+      if(aliensPreviewMatch&&!isAdmin()){stop();return;}
       worker.postMessage(aliensSearchCommand);
       const id=generation;
       searchTimer=setTimeout(()=>{if(id===generation&&thinking)fallbackToPracticeBot('엔진 응답 시간 초과');},45000);
@@ -282,7 +285,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   }
   function start() {
     if(active)return;
-    if(selectedAliens()&&updateAliensSeason()!=='active'){label('🛸 Aliens는 2027년 2월에만 도전할 수 있어.');return;}
+    if(selectedAliens()&&updateAliensSeason()==='locked'){label('🛸 Aliens는 2027년 2월에만 도전할 수 있어.');return;}
     if(eventMode&&!isEventOpen?.()){label('❄️ 이 이벤트는 2026년 12월에만 참여할 수 있어.');showDialog(false);return;}
     if(eventMode&&selectedEventBot&&!canChallengeEventBot?.(selectedEventBot.id)){
       label('🔒 쿠폰 Event.com12_2026으로 12월의 Coach를 먼저 등장시켜 줘.');
@@ -294,7 +297,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
       onNeedPurchase?.();
       return;
     }
-    if(!canUseStockfish()){
+    if(!(selectedAliens()&&currentAliensAccess()==='preview')&&!canUseStockfish()){
       label('🔒 구매목록에서 Stockfish를 먼저 해금해야 해.');
       showDialog(false);
       onNeedPurchase?.();
@@ -314,6 +317,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     if(assessmentMode)ratingSet(getAssessmentElo());
     lastCoachCheckpoint=0;coachCheckpointText='';
     activeBot=currentBot();
+    aliensPreviewMatch=isAliens(activeBot)&&currentAliensAccess()==='preview';
     electroMoveCount=0;
     if(activeBot&&!isAliens(activeBot))ratingSet(activeBot.elo);
     const elo = rating();
@@ -387,7 +391,7 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
     refresh();
     onStop?.();
     if(played)onReviewReady?.({gameId,botId:activeBot?.id||null,elo:isAliens(activeBot)?null:rating(),player,result,
-      event:eventMode,practice:practiceFallback,resigned:true,official});
+      event:eventMode,practice:practiceFallback||aliensPreviewMatch,resigned:true,official:official&&!aliensPreviewMatch});
     label(official?'🏳️ 기권 · 패배로 기록됐어.':'🏳️ 기권 · 대국을 종료했어. (평가 기록 없음)');
     assessmentOpponent=null;
     lastCoachCheckpoint=0;coachCheckpointText='';
@@ -431,8 +435,13 @@ export function initBattle({ getFen, getTurn, getLegalMoves, isGameOver, getOutc
   if(regularBtn)regularBtn.onclick=()=>chooseMode(false);
   if(botsBtn)botsBtn.onclick=()=>chooseMode(false,true);
   if(eventBtn)eventBtn.onclick=()=>chooseMode(false,false,true);
-  if(aliensBtn)aliensBtn.onclick=()=>chooseMode(false,true,false,true);
-  if(aliensOpen)aliensOpen.onclick=()=>showDialog(true,'aliens');
+  if(aliensBtn)aliensBtn.onclick=()=>{if(updateAliensSeason()!=='locked')chooseMode(false,true,false,true);};
+  if(aliensOpen)aliensOpen.onclick=()=>{if(updateAliensSeason()!=='locked')showDialog(true,'aliens');};
+  window.addEventListener('jiho-account-change',()=>{
+    if(active&&aliensPreviewMatch&&!isAdmin()){stop();}
+    if(!active&&selectedAliens()&&currentAliensAccess()==='locked')chooseMode(false);
+    updateAliensSeason();
+  });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateAliensSeason();});
   window.addEventListener('jiho-winter-event-updated',()=>{if(!active)refreshEventChoices();});
   if(eventInput)eventInput.onchange=()=>{
