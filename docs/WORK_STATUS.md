@@ -2,7 +2,7 @@
 
 ### ELEMENT-20261205-06 — 다중 탭 저장 및 설정 포커스 수정
 
-- GPT, `in_progress`, 2026-12-05 12:49:18 KST. elements/ 저장 병합 및 설정 키보드 포커스 보완. 기존 도감/스토리 유지.
+- GPT, 2026-12-05 12:50:39 KST. v0.9.7. 저장 델타 병합(도감/기록/시도/AI/설정), Web Locks 지원 시 직렬화, 미지원 시 read-before-write, storage/focus 동기화, 초기화 epoch. 설정 Tab/Shift+Tab 순환 및 포커스 복귀. 모의 stale-tab 및 focus 검증 통과, 실제 두 Chrome 탭 테스트/Pages 미확인. 별도 스토리 동시 진행은 동기화하지 않음. 재현 node elements/multitab.test.cjs.
 
 ### ELEMENT-20261205-05 — 6장 공유 문구
 

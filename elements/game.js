@@ -1,4 +1,15 @@
-/* CREL v0.9.2 */
+/* CREL v0.9.7 */
+function installSettingsFocus(root){
+ const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
+ if(!dialog||!opener)return null;
+ const tabbables=()=>[...dialog.querySelectorAll('button,input,select,textarea,a[href],[tabindex]')].filter(e=>!e.disabled&&e.tabIndex>=0&&!e.hidden&&!e.closest?.('[hidden],[inert]')&&(typeof e.getClientRects!=="function"||e.getClientRects().length>0));
+ function focusFirst(){(tabbables()[0]||dialog).focus?.();}
+ function onKey(e){if(!dialog.open||e.key!=="Tab")return;const items=tabbables(),i=items.indexOf(doc.activeElement);if(!items.length){e.preventDefault();dialog.focus?.();return;}if(i<0||e.shiftKey&&i===0||!e.shiftKey&&i===items.length-1){e.preventDefault();(e.shiftKey?items.at(-1):items[0]).focus();}}
+ dialog.addEventListener("keydown",onKey);
+ doc.addEventListener?.("focusin",e=>{if(dialog.open&&!dialog.contains(e.target))focusFirst();});
+ dialog.addEventListener("close",()=>{if(!dialog.open&&!doc.querySelector?.("dialog[open]"))opener.focus?.();});
+ return {open(){if(!dialog.open){dialog.showModal();focusFirst();}},close(){if(dialog.open)dialog.close();}};
+}
 function installShortcuts(root){
  const doc=root.document;
  if(!doc||typeof doc.addEventListener!=="function")return;
@@ -41,16 +52,43 @@ function installShortcuts(root){
 function boot(root){
  "use strict";
  const {data,makeEngine}=root.ElementAtlas,engine=makeEngine(data),prefsApi=root.ElementAtlasPreferences.makePreferences(data),doc=root.document,$=id=>doc.getElementById(id),key="element-atlas:save:v1",total=Object.keys(data.elements).length;
- let raw=null;
- try{raw=JSON.parse(root.localStorage.getItem(key)||"null");}catch{}
+ const syncFactory=root.CrelSaveSync?.saveSync||(typeof module==="object"&&module.exports?require("./save-sync.js").saveSync:null);
+ const sync=syncFactory(root,key);let raw=null;
+ try{raw=sync.read();}catch{}
  const synth=root.ElementAtlasSynthesis?.synthesis(data);if(synth)synth.restore(raw?.generatedRecipes);
  let settings={theme:raw?.theme==="light"?"light":"dark",purchased:raw?.purchased===true,infinite:raw?.purchased===true&&raw?.infinite===true};
  let state=engine.normalize(raw),prefs=prefsApi.normalize(raw,state),slots=[null,null],last=null,filter="전체",book=false;
+ let saveEpoch=sync.epoch(raw),lastSnapshot=null,saveSerial=0,failedPatches=[];
+ const capture=()=>({ ...state,...prefs,...settings,saveEpoch,generatedRecipes:synth?synth.records.map(r=>({...r})):[] });
+ lastSnapshot=capture();
  const story=root.CrelStoryUI&&$("storyDialog")?root.CrelStoryUI(root,ids=>{const next=ids.filter(id=>Object.hasOwn(data.elements,id)&&!state.discovered.includes(id));if(next.length){state={...state,discovered:[...state.discovered,...next]};save();renderAll();}}):null;
- function save(){
-   try{root.localStorage.setItem(key,JSON.stringify({...state,...prefs,...settings,generatedRecipes:synth?synth.records:[]}));$("saveStatus").textContent="이 기기에 자동 저장 · 계정 불필요";}
-   catch{$("saveStatus").textContent="저장 공간을 사용할 수 없어. 이 탭을 닫으면 기록이 사라질 수 있어.";}
+ function adopt(saved){
+   if(!saved)return;
+   const old=capture(),changedEpoch=sync.epoch(saved)!==saveEpoch;
+   if(changedEpoch&&synth)synth.clear();
+   if(synth)synth.restore(saved.generatedRecipes);
+   saveEpoch=sync.epoch(saved);state=engine.normalize(saved);prefs=prefsApi.normalize(saved,state);
+   settings={theme:saved.theme==="light"?"light":"dark",purchased:saved.purchased===true,infinite:saved.purchased===true&&saved.infinite===true};
+   if(changedEpoch){slots=[null,null];last=null;}
+   else{slots=slots.map(id=>state.discovered.includes(id)?id:null);if(last&&!state.discovered.includes(last))last=null;}
+   lastSnapshot=capture();
+   if(JSON.stringify(old)!==JSON.stringify(lastSnapshot)){renderSettings();renderAll(false);}
  }
+ function save(reset=false){
+   const serial=++saveSerial;
+   if(reset){saveEpoch=root.crypto?.randomUUID?.()||Date.now()+"-"+Math.random().toString(36).slice(2);failedPatches=[];}
+   const next=capture(),patch=sync.delta(lastSnapshot,next,reset);lastSnapshot=next;
+   // Retries preserve unsaved deltas when local storage temporarily fails.
+   const batch=[...failedPatches,patch];failedPatches=[];
+   function run(i){const p=batch[i];sync.write(p,(stored,pending)=>{
+     if(i+1<batch.length){run(i+1);return;}
+     if(serial===saveSerial&&pending===0){adopt(stored);$("saveStatus").textContent="이 기기에 자동 저장 · 탭 간 동기화";}
+   },()=>{failedPatches.push(...batch.slice(i));$("saveStatus").textContent="저장 공간을 사용할 수 없어. 이 탭을 닫으면 기록이 사라질 수 있어.";});}
+   run(0);
+ }
+ function refreshShared(){if(sync.pending||failedPatches.length)return;try{adopt(sync.read());}catch{}}
+ root.addEventListener?.("storage",ev=>{if(ev.key===key||ev.key===null)refreshShared();});
+ root.addEventListener?.("focus",refreshShared);
  function renderSettings(){
    if(!$("theme"))return;
    doc.documentElement.dataset.theme=settings.theme;$("theme").value=settings.theme;
@@ -115,12 +153,12 @@ function boot(root){
    while(wrap.children.length>cards.length)wrap.lastElementChild.remove();
    for(const b of $("filters").children)b.setAttribute("aria-pressed",String(b.textContent===filter));
  }
- function renderAll(){
+ function renderAll(updateStory=true){
    const n=synth?state.discovered.filter(id=>synth.baseIds.has(id)).length:state.discovered.length;$("count").textContent=n+" / "+total;$("progress").value=n;$("progress").max=total;if($("aiCount"))$("aiCount").textContent="AI 원소 "+(state.discovered.length-n)+"종"+(settings.infinite?" · 무한 모드 ON":"");$("rank").textContent=n===total?"✦ 세계의 창조자":n>=300?"세계 설계자":n>=200?"우주 탐험가":n>=100?"문명 설계자":n>=30?"원소 연구자":n>=15?"견습 연구자":"초보 탐험가";$("attempts").textContent=state.attempts+"회 시도";$("book").setAttribute("aria-pressed",String(book));$("book").textContent=book?"발견 원소만":"전체 도감";
    $("sort").value=prefs.sort;renderFavorites();renderCollection();renderSlots();const history=$("history");history.replaceChildren();
    if(!state.history.length)history.append(node("p","muted","아직 발견 기록이 없어. 첫 원소를 만들어 봐!"));
    for(const h of state.history.slice(0,12)){const line=node("div","historyrow");line.append(node("span","",label(h.a)+" + "+label(h.b)),node("strong","","→ "+label(h.result)));history.append(line);}
-   if(story)story.update(state.discovered);
+   if(story&&updateStory)story.update(state.discovered);
  }
  function combine(){
    if(!slots.every(Boolean))return;
@@ -139,10 +177,11 @@ function boot(root){
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
- $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();if(story)story.reset();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save();message("새로운 세계가 열렸어!");renderAll();});
+ $("reset").addEventListener("click",()=>{if(!root.confirm("이 게임의 발견 기록과 즐겨찾기를 초기화할까?"))return;if(synth)synth.clear();if(story)story.reset();state=engine.normalize(null);prefs=prefsApi.normalize(null,state);slots=[null,null];last=null;book=false;filter="전체";$("search").value="";save(true);message("새로운 세계가 열렸어!");renderAll();});
  if($("settingsOpen")){
-   $("settingsOpen").addEventListener("click",()=>{$("settingsDialog").showModal();});
-   $("settingsClose").addEventListener("click",()=>{$("settingsDialog").close();});
+   const focus=installSettingsFocus(root);
+   $("settingsOpen").addEventListener("click",()=>focus?focus.open():$("settingsDialog").showModal());
+   $("settingsClose").addEventListener("click",()=>focus?focus.close():$("settingsDialog").close());
    $("theme").addEventListener("change",()=>{settings.theme=$("theme").value==="light"?"light":"dark";renderSettings();save();});
    $("mockBuy").addEventListener("click",()=>{if(settings.purchased)return;if(!root.confirm("무료 모의 구매를 진행할까? 실제 결제는 발생하지 않아."))return;settings.purchased=true;settings.infinite=true;renderSettings();renderAll();save();});
    $("infinite").addEventListener("change",()=>{settings.infinite=settings.purchased&&$("infinite").checked;renderSettings();renderAll();save();});
@@ -150,4 +189,4 @@ function boot(root){
  installShortcuts(root);
  renderSettings();renderAll();save();
 }
-if(typeof module==='object'&&module.exports)module.exports={boot,installShortcuts};else boot(globalThis);
+if(typeof module==='object'&&module.exports)module.exports={boot,installShortcuts,installSettingsFocus};else boot(globalThis);

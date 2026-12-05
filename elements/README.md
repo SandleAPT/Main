@@ -1,4 +1,4 @@
-# CREL (크렐) — Craft Elementals World v0.9.6
+# CREL (크렐) — Craft Elementals World v0.9.7
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -57,3 +57,6 @@ v0.9.5: unify chapters 4–6 with the original chibi wizard style. Six new chapt
 
 
 v0.9.6: Chapter 6 last panel requests sharing, followed by an optional share dialog with native share/clipboard/link fallback and a persistent dismiss flag. Chapter 7 remains unimplemented. Test `node elements/chapter6-share.test.cjs`.
+
+
+v0.9.7: save deltas merge discoveries, discovery history, generated recipe records, attempt increments and preference edits instead of overwriting with stale snapshots. Web Locks serialize saves when supported; read-before-write fallback on older browsers. Storage/focus events refresh the inventory, and a reset epoch rejects stale writes. Story progress is still separately saved; simultaneous story playback is not synchronized. Settings dialog wraps Tab/Shift+Tab and restores focus. Test `node elements/multitab.test.cjs`.
