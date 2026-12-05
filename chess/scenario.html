@@ -23,17 +23,18 @@
 .download-words small{font-size:11px;font-weight:500;color:#d3f5e6}.filebtn{display:inline-block;cursor:pointer}.filebtn input{display:none}.notice{font-size:12px;color:#f1cf98;background:#382b20;border:1px solid #6f573c;border-radius:10px;padding:12px;line-height:1.7;margin:12px 0}.status{font-size:12px;color:#9fe6bf;min-height:21px;margin:12px 0}.field{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.field input{width:100%;padding:10px;border:1px solid #47586d;background:#0f1825;border-radius:8px;color:#e8f0f8}.filecode{word-break:break-all;font-size:11px;background:#0e1724;border:1px solid #344155;padding:12px;border-radius:8px;min-height:40px;color:#b5c7da}.tag{font-size:11px;color:#a9e5c1;border:1px solid #426a58;padding:5px 8px;border-radius:25px}.tabs{display:flex;gap:7px;margin-bottom:12px}.tabs button{flex:1;padding:10px;border:1px solid #3d5065;background:#25384b;color:#dcebf1;border-radius:8px;font-weight:750}.tabs button.active{background:#2f765d;border-color:#5ab78f}.counts{display:flex;gap:13px;flex-wrap:wrap;font-size:12px;color:#c1d0da}.move-state{font-size:13px;color:#a7f4c3}details{font-size:12px;color:#b8c6d2;line-height:1.7}summary{cursor:pointer}.error{color:#ffc0b0}
 @media(max-width:780px){.layout{grid-template-columns:1fr}.wrap{padding:12px 9px 30px}h1{font-size:19px}.piece{font-size:clamp(28px,9vw,55px)}.palette button{font-size:25px}.panel{padding:13px}}
 </style>
+<link rel="stylesheet" href="./scenario-studio.css?v=20261205-1">
 </head>
 <body>
 <div class="wrap">
-<div class="header"><div><div class="tag">CUSTOM POSITION SANDBOX</div><h1>♟️ 시나리오 에디터</h1><p class="muted">킹이 0개여도 OK! 퀸 20개, 호드, 사기 포지션까지 자유롭게 만들어 봐.</p></div><a href="./">← 원래 체스 게임으로 돌아가기</a></div>
+<div class="header"><div><div class="tag">SCENARIO STUDIO 2.0 · MAJOR UPDATE</div><h1>♟️ 시나리오 에디터</h1><p class="muted">킹이 0개여도 OK! 퀸 20개, 호드, 사기 포지션까지 자유롭게 만들어 봐.</p></div><div class="studio-account"><span id="studioAccountStatus" class="muted">계정 확인 중…</span><div class="buttons"><button id="studioAccount">👤 내 계정</button><button id="studioSignup">회원 가입</button><button id="studioLogin">로그인</button><button id="studioShop">🛒 구매목록</button><button id="studioSettings">⚙️ 설정</button></div><a href="./">← 원래 체스 게임으로 돌아가기</a></div></div>
 <div class="layout">
 <section>
-<div class="tabs"><button id="editMode" class="active">✏️ 배치 편집</button><button id="playMode">▶️ 자유 플레이</button></div>
+<div class="tabs"><button id="editMode" class="active">✏️ 배치 편집</button><button id="playMode">▶️ 자유 플레이</button><button id="legalMode">♟️ 정식 규칙</button></div>
 <div id="board" class="board" aria-label="64칸 체스 시나리오 편집판"></div>
 <p id="hint" class="muted">원하는 기물을 고른 뒤 체스판의 칸을 눌러 배치해!</p>
-<div class="buttons"><button id="undo">↶ 되돌리기</button><button id="flip">⇅ 판 뒤집기</button><button id="clear">🗑 모두 지우기</button><button id="goGame" class="accent">♟️ 기존 게임에 가</button></div>
-<p id="status" class="status" role="status"></p>
+<div class="buttons"><button id="undo">↶ 되돌리기</button><button id="redo">↷ 다시 실행</button><button id="flip">⇅ 판 뒤집기</button><button id="clear">🗑 모두 지우기</button><button id="goGame" class="accent">♟️ 기존 게임에 가</button></div>
+<p id="status" class="status" role="status"></p><div id="studioPromotion" class="buttons" hidden aria-label="승격 기물 선택"></div><div id="studioMoveLog" class="filecode" aria-live="polite">기보: 아직 이동하지 않았어.</div>
 </section>
 <aside>
 <div class="panel"><h2>🧩 기물 고르기</h2><p class="muted">기물을 골라 빈칸에 놓거나, 기존 기물을 터치해 집어 들어 봐. 개수 제한도 없어!</p><div id="palette" class="palette"></div><p class="muted">🧽 지우개로 칸을 비울 수 있어. 선택한 기물을 다시 누르면 그대로 유지돼.</p><div id="counts" class="counts"></div></div>
@@ -43,27 +44,28 @@
 <select id="scenarioAnalyzeTime" aria-label="분석 시간">
 <option value="650">⚡ 빠르게</option>
 <option value="1200" selected>🔍 보통</option>
-<option value="2200">🧠 정밀</option>
+<option value="2200">🧠 정밀</option><option value="5000">💎 심층</option>
 </select>
-<button type="button" id="scenarioAnalyze" class="accent">🏹 시나리오 RVC 분석</button>
+<select id="scenarioMultiPV" aria-label="추천 수 개수"><option value="1">최선수 1개</option><option value="3" selected>추천 수 3개</option><option value="5">추천 수 5개</option></select><button type="button" id="scenarioAnalyze" class="accent">🏹 시나리오 RVC 분석</button>
 <button type="button" id="scenarioAnalyzeStop" disabled>■ 중단</button>
 </div>
 <p id="scenarioAnalysisStatus" class="status" role="status">아직 분석하지 않았어.</p>
 <div id="scenarioAnalysisResult" class="scenario-analysis-info">배치를 완료한 뒤 분석 버튼을 눌러 줘.</div>
-<p class="muted">일반 체스 규칙으로 가능한 배치만 지원해. 킹이 없거나, 호드처럼 폰이 너무 많으면 분석할 수 없어. 에디터는 기물 이동 이력을 알 수 없으므로 캐슬링과 앙파상 권리는 없는 것으로 계산해.</p>
+<div class="buttons"><button id="scenarioApplyBest" disabled>▶ 추천 수 적용</button></div><p class="muted">일반 체스 규칙으로 가능한 배치만 지원해. FEN이나 프리셋에서 캐슬링·앙파상 권리를 가져올 수 있어. 직접 편집하면 해당 권리는 초기화돼.</p>
 </div>
-<div class="panel"><h2>⚡ 시나리오 프리셋</h2><div class="buttons"><button id="standard">기본 배치</button><button id="empty">빈 체스판</button><button id="horde" class="accent">♟️ 호드 모드</button><button id="chaos">👑 사기 포지션</button></div><p class="muted">호드: 백 폰 36개 vs 정상 흑 진영. 사기 포지션: 백 퀸 대량 배치 예시. 모두 수정할 수 있어!</p></div>
-<div class="panel"><h2>💾 시나리오 다운로드</h2>
+<div class="panel"><h2>⚡ 시나리오 프리셋 · 24종</h2><div class="field"><label for="studioPresetGroup">분류</label><select id="studioPresetGroup"><option value="all">전체</option></select><label for="studioPreset">프리셋</label><select id="studioPreset"></select></div><div class="buttons" style="margin-top:10px"><button id="studioLoadPreset" class="accent">프리셋 적용</button></div><p id="studioPresetHint" class="muted"></p><div class="buttons"><button id="standard">기본 배치</button><button id="empty">빈 체스판</button><button id="horde" class="accent">♟️ 호드 모드</button><button id="chaos">👑 사기 포지션</button></div><p class="muted">호드: 백 폰 36개 vs 정상 흑 진영. 사기 포지션: 백 퀸 대량 배치 예시. 모두 수정할 수 있어!</p></div>
+<div class="panel"><h2>🗂️ 내 시나리오 보관함</h2><p class="muted">기기 안에 8개 슬롯을 저장해. 다운로드와 별개야.</p><div class="field"><label for="studioSlot">저장 슬롯</label><select id="studioSlot"></select></div><div class="buttons" style="margin-top:10px"><button id="studioSlotSave" class="accent">슬롯 저장</button><button id="studioSlotLoad">슬롯 불러오기</button><button id="studioSlotDelete">슬롯 삭제</button></div></div><div class="panel"><h2>💾 시나리오 다운로드</h2>
 <p class="muted">파일을 저장해 두면 아이폰에서도 나중에 다시 불러올 수 있어.</p>
 <div class="field"><label for="title">시나리오 이름</label><input id="title" value="지호의 커스텀 체스" maxlength="80"></div>
 <div class="field" style="margin:12px 0"><label for="turn">다음 차례</label><select id="turn"><option value="w">백</option><option value="b">흑</option></select></div>
 <div class="buttons"><button id="save" class="accent download-cta" aria-label="시나리오 JSON 파일 다운로드"><span class="download-symbol" aria-hidden="true">⬇</span><span class="download-words"><strong>시나리오 다운로드</strong><small>JSON 파일 · 아이폰 파일 앱에 저장</small></span></button><button id="fenDownload">⬇ FEN 다운로드</button><label class="filebtn">⬆ JSON 불러오기<input type="file" id="load" accept=".json,application/json"></label><button id="copy">📋 FEN 복사</button></div>
-<p class="muted">현재 FEN</p><div class="filecode" id="fen"></div>
+<div class="field" style="margin-top:12px"><label for="studioFenInput">FEN 직접 입력</label><input id="studioFenInput" placeholder="FEN을 붙여 넣어 줘" maxlength="200"></div><div class="buttons" style="margin-top:8px"><button id="studioFenLoad">FEN 적용</button></div><p class="muted">현재 FEN</p><div class="filecode" id="fen"></div>
 <div class="notice">⚠️ 자유로운 시나리오에서는 킹이 없거나 폰이 비정상적인 곳에 있을 수 있어. 이런 배치는 일반 체스 규칙과 Stockfish 엔진에서 처리하지 못할 수도 있어. 여기서 제공하는 '자유 플레이'는 체스 규칙 검사 없이 기물을 옮기는 샌드박스 모드야.</div>
 </div>
 <details><summary>파일 형식과 자유 플레이 설명</summary><p>JSON은 배치, 이름, 차례를 모두 저장해. FEN은 배치 중심의 표준 텍스트 표현이지만, 왕이 없는 등 비정상 배치는 정식 체스 게임으로 불러올 수 없어. 자유 플레이에서는 첫 칸의 기물을 누르고 다음 칸을 누르면 이동해. 어떤 방향으로든 이동할 수 있고 상대 말을 잡을 수도 있어.</p></details>
 </aside>
 </div></div>
+<dialog id="studioSettingsDialog"><div class="studio-dialog-head"><h2>⚙️ 시나리오 설정</h2><button id="studioSettingsClose" type="button">닫기 ✕</button></div><div class="field"><label for="studioPageTheme">화면 테마</label><select id="studioPageTheme"><option value="dark">Dark</option><option value="light">Light</option><option value="space">Space</option><option value="forest">Forest</option></select></div><div class="studio-toggles"><label><input type="checkbox" id="studioCoordinates" checked> 좌표 표시</label><label><input type="checkbox" id="studioTargets" checked> 합법 이동 칸 표시</label><label><input type="checkbox" id="studioAutosave" checked> 자동 저장</label></div><div class="buttons"><button id="studioResetPrefs">설정 초기화</button></div><div id="studioAppearance"></div></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -97,7 +99,8 @@ function placementFen(board){
  }).join('/');
 }
 function clone(board){return {...board};}
-let board= parsePlacement(back),tool='P',heldPiece=null,flipped=false,mode='edit',selection=null,turn='w',history=[],title='지호의 커스텀 체스';
+let board= parsePlacement(back),tool='P',heldPiece=null,flipped=false,mode='edit',selection=null,turn='w',history=[],redoHistory=[],title='지호의 커스텀 체스',fullFen='',moveLog=[];
+let studioHooks={};
 try{
  const saved=JSON.parse(localStorage.getItem('jiho-chess-scenario-v1')||'null');
  if(saved&&saved.board&&typeof saved.board==='object'){
@@ -106,16 +109,19 @@ try{
    if(/^[a-h][1-8]$/.test(sq)&&typeof p==='string'&&VALID.test(p))restored[sq]=p;
   }
   board=restored;turn=saved.turn==='b'?'b':'w';title=String(saved.title||title).slice(0,80);
+  if(typeof saved.fen==='string'&&saved.fen.split(' ')[0]===placementFen(board)&&saved.fen.split(' ')[1]===turn)fullFen=saved.fen;
  }
 }catch{}
 $('title').value=title;$('turn').value=turn;
 function notify(message){$('status').textContent=message;}
-function remember(){
- history.push({board:clone(board),turn,mode,selection,tool,heldPiece});
- if(history.length>100)history.shift();
-}
+function snapshot(){return {board:clone(board),turn,mode,selection,tool,heldPiece,fullFen,moveLog:moveLog.slice(),title:$('title').value};}
+function restoreSnapshot(old){board=old.board;turn=old.turn;mode=old.mode;selection=old.selection;tool=old.tool;heldPiece=old.heldPiece;fullFen=old.fullFen;moveLog=old.moveLog.slice();$('title').value=old.title;render();}
+function remember(){history.push(snapshot());if(history.length>100)history.shift();redoHistory=[];}
+function invalidatePosition(){fullFen='';moveLog=[];}
+function fenNow(){return fullFen||placementFen(board)+' '+turn+' - - 0 1';}
 function persist(){
- try{localStorage.setItem('jiho-chess-scenario-v1',JSON.stringify({board,turn,title:$('title').value||title}));}catch{}
+ if(studioHooks.autosave?.()===false)return;
+ try{localStorage.setItem('jiho-chess-scenario-v1',JSON.stringify({board,turn,title:$('title').value||title,fen:fenNow()}));}catch{}
 }
 function render(){
  const stage=$('board');stage.replaceChildren();
@@ -126,7 +132,8 @@ function render(){
   cell.setAttribute('aria-label',sq+(p?' '+p:' 빈 칸'));
   if(c===0){const x=document.createElement('span');x.className='coord rank';x.textContent=rank;cell.append(x);}
   if(r===7){const x=document.createElement('span');x.className='coord file';x.textContent=files[f];cell.append(x);}
-  if(p){const x=document.createElement('span');x.className='piece '+(p===p.toUpperCase()?'white':'black');x.textContent=glyph[p];cell.append(x);}
+  if(p){const x=studioHooks.piece?.(p)||document.createElement('span');if(!studioHooks.piece){x.className='piece '+(p===p.toUpperCase()?'white':'black');x.textContent=glyph[p];}cell.append(x);}
+  if(studioHooks.targets?.(sq))cell.classList.add('studio-target');
   cell.onclick=()=>tap(sq);stage.append(cell);
  }
  const palette=$('palette');palette.replaceChildren();
@@ -137,18 +144,22 @@ function render(){
  }
  const cnt=Object.values(board);
  $('counts').textContent='백 '+cnt.filter(p=>p===p.toUpperCase()).length+'개 · 흑 '+cnt.filter(p=>p===p.toLowerCase()).length+'개 · 총 '+cnt.length+'개';
- $('fen').textContent=placementFen(board)+' '+turn+' - - 0 1';
- $('editMode').classList.toggle('active',mode==='edit');$('playMode').classList.toggle('active',mode==='play');
+ $('fen').textContent=fenNow();
+ $('studioMoveLog').textContent=moveLog.length?moveLog.join('  '):'기보: 아직 이동하지 않았어.';
+ $('undo').disabled=!history.length;$('redo').disabled=!redoHistory.length;
+ $('editMode').classList.toggle('active',mode==='edit');$('playMode').classList.toggle('active',mode==='play');$('legalMode').classList.toggle('active',mode==='legal');
  $('hint').textContent=mode==='edit'?(heldPiece?'집어 든 기물: '+glyph[heldPiece]+' · 빈칸을 누르면 기물 하나만 놓아져.':'편집 모드: 놓인 기물을 눌러 집어 들고 빈칸을 눌러 배치해.'):'자유 플레이: 말을 선택하고 도착 칸을 눌러 이동해. 정상 체스 이동 규칙을 적용하지 않아.';
+ if(mode==='legal')$('hint').textContent='정식 규칙: 합법적인 이동만 가능해. '+(studioHooks.legalStatus?.()||'');
  $('turn').value=turn;
  persist();
  window.dispatchEvent(new Event('jiho-scenario-position-changed'));
 }
 function tap(sq){
+ if(mode==='legal'){studioHooks.legalTap?.(sq);return;}
  if(mode==='edit'){
   const existing=board[sq];
   if(existing){
-    remember();
+    remember();invalidatePosition();
     delete board[sq];
     if(tool==='.') {
       heldPiece=null;
@@ -162,7 +173,7 @@ function tap(sq){
   }
   const piece=heldPiece||tool;
   if(piece==='.') {notify('지우개가 선택돼 있어. 기물을 골라 줘.');return;}
-  remember();
+  remember();invalidatePosition();
   board[sq]=piece;
   if(heldPiece)heldPiece=null;
   selection=null;render();
@@ -171,10 +182,10 @@ function tap(sq){
  }
  if(!selection){if(board[sq])selection=sq;else notify('이동할 기물을 먼저 선택해!');render();return;}
  if(selection===sq){selection=null;render();return;}
- remember();board[sq]=board[selection];delete board[selection];selection=null;turn=turn==='w'?'b':'w';render();
+ remember();invalidatePosition();board[sq]=board[selection];delete board[selection];selection=null;turn=turn==='w'?'b':'w';render();
  notify('샌드박스 이동 완료! 여기서는 일반 체스 규칙을 검사하지 않아.');
 }
-function resetTo(b,msg){remember();board=clone(b);selection=null;heldPiece=null;mode='edit';render();notify(msg);}
+function resetTo(b,msg){remember();invalidatePosition();board=clone(b);turn='w';selection=null;heldPiece=null;mode='edit';render();notify(msg);}
 $('standard').onclick=()=>resetTo(parsePlacement(back),'기본 체스 배치로 변경했어.');
 $('empty').onclick=()=>resetTo({},'빈 체스판으로 바꿨어.');
 $('horde').onclick=()=>{
@@ -191,13 +202,14 @@ $('chaos').onclick=()=>{
 $('clear').onclick=()=>resetTo({},'모든 기물을 지웠어.');
 $('undo').onclick=()=>{
  const old=history.pop();if(!old){notify('되돌릴 내용이 없어.');return;}
- board=old.board;turn=old.turn;mode=old.mode;selection=old.selection;tool=old.tool??tool;heldPiece=old.heldPiece??null;render();notify('이전 배치로 돌아왔어.');
+ redoHistory.push(snapshot());restoreSnapshot(old);notify('이전 배치로 돌아왔어.');
 };
-$('flip').onclick=()=>{flipped=!flipped;render();};
+$('redo').onclick=()=>{const next=redoHistory.pop();if(!next)return;history.push(snapshot());restoreSnapshot(next);notify('다시 실행했어.');};
+$('flip').onclick=()=>{flipped=!flipped;studioHooks.flip?.(flipped);render();};
 $('goGame').onclick=()=>{window.location.href='./';};
 $('editMode').onclick=()=>{mode='edit';selection=null;render();};
 $('playMode').onclick=()=>{mode='play';selection=null;heldPiece=null;render();notify('자유 플레이에서는 말이 어느 칸으로든 이동할 수 있어.');};
-$('turn').onchange=e=>{turn=e.target.value==='b'?'b':'w';render();};
+$('turn').onchange=e=>{const next=e.target.value==='b'?'b':'w';if(next!==turn){remember();invalidatePosition();turn=next;mode='edit';render();}};
 $('title').oninput=()=>persist();
 function download(content,name,mime){
  const blob=new Blob([content],{type:mime}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -205,12 +217,12 @@ function download(content,name,mime){
 }
 function safeName(){return ($('title').value||'jiho-scenario').replace(/[\\/:*?"<>|]+/g,'-').slice(0,60);}
 $('save').onclick=()=>{
- const payload={format:'jiho-chess-scenario',version:1,title:$('title').value||title,board,turn,fen:placementFen(board)+' '+turn+' - - 0 1'};
+ const payload={format:'jiho-chess-scenario',version:1,title:$('title').value||title,board,turn,fen:fenNow()};
  download(JSON.stringify(payload,null,2),safeName()+'.json','application/json');notify('시나리오 JSON 다운로드를 시작했어.');
 };
-$('fenDownload').onclick=()=>{download(placementFen(board)+' '+turn+' - - 0 1\n',safeName()+'.fen','text/plain');notify('FEN 파일 다운로드를 시작했어.');};
+$('fenDownload').onclick=()=>{download(fenNow()+'\n',safeName()+'.fen','text/plain');notify('FEN 파일 다운로드를 시작했어.');};
 $('copy').onclick=async()=>{
- const str=placementFen(board)+' '+turn+' - - 0 1';
+ const str=fenNow();
  try{await navigator.clipboard.writeText(str);notify('FEN을 복사했어!');}catch{notify('복사할 수 없어. 아래 FEN 텍스트를 길게 눌러 복사해 줘.');}
 };
 $('load').onchange=async e=>{
@@ -224,9 +236,17 @@ $('load').onchange=async e=>{
    if(!/^[a-h][1-8]$/.test(sq)||typeof p!=='string'||!VALID.test(p))throw Error('잘못된 기물 데이터가 있어.');
    b[sq]=p;
   }
-  remember();board=b;turn=data.turn==='b'?'b':'w';$('title').value=String(data.title||'불러온 시나리오').slice(0,80);selection=null;heldPiece=null;mode='edit';render();notify('시나리오를 성공적으로 불러왔어!');
+  remember();invalidatePosition();board=b;turn=data.turn==='b'?'b':'w';if(typeof data.fen==='string'&&studioHooks.validateFen?.(data.fen)&&data.fen.split(' ')[0]===placementFen(board)&&data.fen.split(' ')[1]===turn)fullFen=data.fen;$('title').value=String(data.title||'불러온 시나리오').slice(0,80);selection=null;heldPiece=null;mode='edit';render();notify('시나리오를 성공적으로 불러왔어!');
  }catch(err){notify('불러오기 실패: '+err.message);}
  e.target.value='';
+};
+window.scenarioStudio={get:()=>({board:clone(board),turn,mode,selection,fen:fenNow(),title:$('title').value,flipped}),
+ hooks(h){studioHooks=h;},render,notify,
+ select(sq){selection=sq;render();},
+ orient(value){flipped=!!value;render();},
+ setMode(next){mode=next;selection=null;heldPiece=null;render();},
+ load(p,name){remember();board=clone(p.board);turn=p.turn;fullFen=p.fen;moveLog=[];selection=null;heldPiece=null;mode='edit';if(name)$('title').value=name.slice(0,80);render();},
+ play(p,san){remember();board=clone(p.board);turn=p.turn;fullFen=p.fen;moveLog.push(san);mode='legal';selection=null;heldPiece=null;render();}
 };
 render();notify('시나리오 편집 준비 완료! 킹 없이도 자유롭게 만들어 봐.');
 </script>
@@ -273,5 +293,6 @@ for (const id of ['save','fenDownload']) {
  },true);
 }
 </script>
-<script type="module" src="./scenario-analysis.js?v=1"></script>
+<script type="module" src="./scenario-studio.js?v=20261205-1"></script>
+<script type="module" src="./scenario-analysis.js?v=studio-20261205-1"></script>
 </body></html>
