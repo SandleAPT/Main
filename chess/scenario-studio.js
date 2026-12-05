@@ -1,7 +1,7 @@
 import {Chess,validateFen} from './chess-lib.js';
 import {member,openAccount,premiumTierName} from './account.js?v=account-full-language-20261203-6';
 import {mountAppearanceSettings,makePiece,applyAppearance,glitchAllowed} from './appearance.js';
-import {PRESETS,availablePresets,repetitionKey,presetFen,parseStudioFen,legalPosition,normalizePrefs,DEFAULT_PREFS,SLOT_COUNT,validSlot} from './scenario-studio-core.js?v=20261205-1';
+import {PRESETS,availablePresets,scenarioOutcome,scenarioPositionKey,presetFen,parseStudioFen,legalPosition,normalizePrefs,DEFAULT_PREFS,SLOT_COUNT,validSlot} from './scenario-studio-core.js?v=terminal-fix-20261205';
 const $=id=>document.getElementById(id),studio=window.scenarioStudio;
 const PREF='jiho-scenario-studio-prefs-v2',SLOTS='jiho-scenario-studio-slots-v2';
 const glyph={K:'♔',Q:'♕',R:'♖',B:'♗',N:'♘',P:'♙',k:'♚',q:'♛',r:'♜',b:'♝',n:'♞',p:'♟︎'};
@@ -18,15 +18,11 @@ function legalGame(){
  if(reason)return null;
  return new Chess(fen);
 }
-function repeated(g){const trail=studio.get().positionTrail;const key=repetitionKey(g.fen(),Chess);return trail.filter(f=>repetitionKey(f,Chess)===key).length>=3;}
-function ended(g){return g.isGameOver()||repeated(g);}
+function outcome(g){return scenarioOutcome(g,studio.get().positionTrail,Chess);}
+function ended(g){return outcome(g).ended;}
 function legalStatus(){
  const g=legalGame();if(!g)return '정식 규칙으로 플레이할 수 없는 배치야.';
- if(g.isCheckmate())return '체크메이트!';
- if(g.isStalemate())return '스테일메이트 · 무승부';
- if(repeated(g))return '삼중 반복 · 무승부';
- if(g.isDraw())return '무승부';
- return (g.turn()==='w'?'백 차례':'흑 차례')+(g.isCheck()?' · 체크!':'');
+ return outcome(g).text;
 }
 function closePromotion(){$('studioPromotion').hidden=true;$('studioPromotion').replaceChildren();promotionFen='';}
 function applyLegal(uci,expected){
@@ -54,7 +50,7 @@ let targetCache={key:'',squares:new Set()};
 function target(sq){
  const st=studio.get();
  if(!prefs.targets||st.mode!=='legal'||!st.selection)return false;
- const key=st.fen+':'+st.selection;
+ const key=scenarioPositionKey(st)+':'+st.selection;
  if(key!==targetCache.key){const g=legalGame();targetCache={key,squares:new Set(g&&!ended(g)?g.moves({verbose:true}).filter(m=>m.from===st.selection).map(m=>m.to):[])};}
  return targetCache.squares.has(sq);
 }
