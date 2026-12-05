@@ -1,4 +1,4 @@
-/* CREL v0.9.1 */
+/* CREL v0.9.2 */
 function installShortcuts(root){
  const doc=root.document;
  if(!doc||typeof doc.addEventListener!=="function")return;
@@ -147,7 +147,6 @@ function boot(root){
    $("mockBuy").addEventListener("click",()=>{if(settings.purchased)return;if(!root.confirm("무료 모의 구매를 진행할까? 실제 결제는 발생하지 않아."))return;settings.purchased=true;settings.infinite=true;renderSettings();renderAll();save();});
    $("infinite").addEventListener("change",()=>{settings.infinite=settings.purchased&&$("infinite").checked;renderSettings();renderAll();save();});
  }
- if(root.CrelGuide)root.CrelGuide.installGuide(root,data,()=>state.discovered);
  installShortcuts(root);
  renderSettings();renderAll();save();
 }
