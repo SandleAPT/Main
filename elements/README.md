@@ -1,4 +1,4 @@
-# CREL (크렐) — Craft Elementals World v0.9.2
+# CREL (크렐) — Craft Elementals World v0.9.3
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -45,3 +45,6 @@ v0.9.1: in-game essential recipe guide: 87 verified fixed recipes, 86 unique dis
 
 
 v0.9.2: removed the in-game essential recipe button, dialog, initialization and guide styles at the user's request. Recipe handbook data retained as inactive source; all actual combinations, saved data and story flow unchanged.
+
+
+v0.9.3: story audio expanded to 50/52 panels, 29 scene-specific cue types. Environmental sounds and event foley instead of generic transition music, separate rune tap feedback. Credits/teaser silent, volume attenuated, pending sounds cancelled by pause/skip/hidden/mute. Test `node elements/story-sound.test.cjs`.

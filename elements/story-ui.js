@@ -1,36 +1,59 @@
 /* CREL illustrated autoplay and procedural sound effects */
 function sceneCue(scene,index){
- const cues={"intro:1":"raid","intro:3":"greyders","human:1":"greyders","wizard:0":"barrier","idea:2":"greyders","module:1":"plasma","c4intro:0":"greyders","c4activate:0":"barrier","c4ending:0":"raid","c6reveal:1":"greyders","c6reveal:2":"barrier"};
- return cues[scene+":"+index]||null;
+ const cues={
+  intro:["kingdom","raid","barrier","greyders","book","alchemy"],
+  human:["crowd","greyders","armor"],
+  wizard:["barrier","alchemy","thinking"],
+  idea:["insight","march","greyders","workshop"],
+  electricity:["electric","tools"],
+  module:["tools","plasma"],
+  laser:["charge","march"],
+  counter:["echo","workshop","insight"],
+  ending:["bells","shadow"],
+  c4intro:["greyders","book","alarm"],
+  c4seal:["electric","runes"],
+  c4activate:["barrier","charge"],
+  c4ending:["storm","ruins",null],
+  c5intro:["kingdom","wind","shadow","throne","healing"],
+  c6intro:["footsteps","gate","network"],
+  c6connect:["network"],
+  c6reveal:["wind","greyders","shadow","armor"],
+  c6end:["march",null]
+ };
+ return cues[scene]?.[index]??null;
 }
 function comicSound(root){
- let audio=null,enabled=true,epoch=0,voices=new Set(),noise=null;
+ let audio=null,enabled=true,epoch=0,voices=new Set(),noise=null,brightNoise=null,master=null;
  function unlock(){
   if(!enabled)return;
-  try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return;if(!audio)audio=new C();if(audio.state==="suspended")Promise.resolve(audio.resume()).catch(()=>{});}catch{}
+  try{const C=root.AudioContext||root.webkitAudioContext;if(!C)return;if(!audio){audio=new C();master=audio.createGain();master.gain.value=.65;master.connect(audio.destination);}if(audio.state==="suspended")Promise.resolve(audio.resume()).catch(()=>{});}catch{}
  }
- function stop(){
-  epoch++;
-  for(const n of voices){try{n.stop();}catch{}}
-  voices.clear();
- }
- function track(n){voices.add(n);n.onended=()=>voices.delete(n);}
- function oscillator(at,length,from,to,volume,type="sine"){
+ function stop(){epoch++;for(const n of voices){try{n.stop();}catch{}}voices.clear();}
+ function track(n,...nodes){voices.add(n);n.onended=()=>{voices.delete(n);for(const a of [n,...nodes])try{a.disconnect();}catch{}};}
+ function oscillator(at,length,from,to,volume,type="sine",attack=.018){
   const o=audio.createOscillator(),g=audio.createGain();
   o.type=type;o.frequency.setValueAtTime(from,at);o.frequency.exponentialRampToValueAtTime(to,at+length);
-  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(volume,at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+length);
-  o.connect(g);g.connect(audio.destination);track(o);o.start(at);o.stop(at+length+.01);
+  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(volume,at+Math.min(attack,length*.4));g.gain.exponentialRampToValueAtTime(.0001,at+length);
+  o.connect(g);g.connect(master);track(o,g);o.start(at);o.stop(at+length+.01);
  }
- function rumble(at,length,cutoff,volume){
-  if(!noise){noise=audio.createBuffer(1,Math.floor(audio.sampleRate*.8),audio.sampleRate);const a=noise.getChannelData(0);let v=0;for(let i=0;i<a.length;i++){v=.82*v+.18*(Math.random()*2-1);a[i]=v;}}
+ function texture(at,length,cutoff,volume,kind="lowpass",attack=.018){
+  const bright=kind!=="lowpass";
+  let buffer=bright?brightNoise:noise;
+  if(!buffer){buffer=audio.createBuffer(1,Math.ceil(audio.sampleRate*3),audio.sampleRate);const a=buffer.getChannelData(0);let v=0;for(let i=0;i<a.length;i++){const r=Math.random()*2-1;v=.82*v+.18*r;a[i]=bright?r:v;}if(bright)brightNoise=buffer;else noise=buffer;}
   const n=audio.createBufferSource(),f=audio.createBiquadFilter(),g=audio.createGain();
-  n.buffer=noise;f.type="lowpass";f.frequency.value=cutoff;
-  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(volume,at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+length);
-  n.connect(f);f.connect(g);g.connect(audio.destination);track(n);n.start(at);n.stop(at+length);
+  n.buffer=buffer;f.type=kind;f.frequency.value=cutoff;if(f.Q)f.Q.value=.7;
+  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(volume,at+Math.min(attack,length*.4));g.gain.exponentialRampToValueAtTime(.0001,at+length);
+  n.connect(f);f.connect(g);g.connect(master);track(n,f,g);n.start(at);n.stop(at+length);
  }
- function impact(at,volume){
-  oscillator(at,.44,112,38,volume);oscillator(at,.24,230,70,volume*.22,"triangle");rumble(at,.52,320,volume*.65);
- }
+ function impact(at,volume){oscillator(at,.44,112,38,volume);oscillator(at,.24,230,70,volume*.22,"triangle");texture(at,.52,320,volume*.65);}
+ function step(at,vol=.08){texture(at,.19,620,vol,"bandpass");oscillator(at,.15,115,64,vol*.55);}
+ function metal(at,vol=.055){oscillator(at,.38,580,510,vol,"triangle");oscillator(at,.23,1390,1350,vol*.36);texture(at,.08,2800,vol*.4,"highpass");}
+ function bird(at,f=1500){oscillator(at,.13,f,f*1.34,.019,"sine",.035);oscillator(at+.17,.1,f*1.2,f*.87,.017,"sine",.025);}
+ function air(at,len=1.8,vol=.055){texture(at,len,900,vol,"bandpass",.34);texture(at+.18,Math.max(.3,len-.24),420,vol*.6,"lowpass",.32);}
+ function paper(at){texture(at,.19,2100,.065,"bandpass",.035);texture(at+.13,.28,1250,.04,"highpass",.065);}
+ function sparks(at){for(let i=0;i<5;i++){texture(at+i*.115,.07,2700+i*140,.028,"highpass");oscillator(at+i*.115,.11,690+i*140,410+i*70,.023,"triangle");}}
+ function shimmer(at){for(const [i,f] of [740,988,1319,1760].entries())oscillator(at+i*.13,.64,f,f*.98,.031/(1+i*.18),"sine",.045);}
+ function bell(at,f=440){oscillator(at,1.3,f,f*.999,.048,"sine",.025);oscillator(at,.85,f*2.73,f*2.72,.018,"sine");}
  function play(cue){
   if(!cue||!enabled||!audio||audio.state==="closed")return;
   const token=epoch;
@@ -38,13 +61,39 @@ function comicSound(root){
    if(token!==epoch||!enabled||audio.state!=="running")return;
    try{
     const t=audio.currentTime+.025;
-    // These are diegetic event effects, never page-turn chimes.
     switch(cue){
-     case "greyders":impact(t+.25,.22);impact(t+.8,.25);impact(t+1.42,.29);rumble(t+1.4,.72,115,.11);break;
-     case "raid":impact(t+.2,.18);impact(t+.62,.22);break;
-     case "barrier":rumble(t+.28,.32,570,.13);oscillator(t+.29,.35,380,120,.055,"triangle");break;
-     case "plasma":oscillator(t+.35,.42,95,240,.055,"triangle");rumble(t+.38,.4,650,.055);break;
-     case "laser":oscillator(t,.24,1050,145,.11,"triangle");rumble(t,.18,1250,.06);break;
+     case "greyders":impact(t+.25,.22);impact(t+.8,.25);impact(t+1.42,.29);texture(t+1.4,.72,115,.11);break;
+     case "raid":impact(t+.2,.18);impact(t+.62,.22);metal(t+1.05);break;
+     case "barrier":texture(t+.28,.32,570,.13);oscillator(t+.29,.35,380,120,.055,"triangle");break;
+     case "plasma":oscillator(t+.35,.42,95,240,.055,"triangle");texture(t+.38,.4,650,.055);sparks(t+.78);break;
+     case "laser":oscillator(t,.24,1050,145,.11,"triangle");texture(t,.18,1250,.06);break;
+     case "kingdom":air(t,2.4,.036);bird(t+.48);bird(t+1.23,1830);break;
+     case "book":paper(t+.25);paper(t+1.15);texture(t+1.8,.14,800,.025,"bandpass");break;
+     case "alchemy":texture(t+.23,.7,850,.035,"bandpass",.15);shimmer(t+.42);sparks(t+1.05);break;
+     case "crowd":texture(t+.2,2,450,.037,"bandpass",.3);bell(t+.62,330);bell(t+1.35,440);break;
+     case "armor":metal(t+.22);step(t+.57);metal(t+.83);step(t+1.16);break;
+     case "thinking":paper(t+.45);texture(t+1,.15,1100,.032,"bandpass");break;
+     case "insight":shimmer(t+.48);break;
+     case "march":for(let i=0;i<4;i++){step(t+.2+i*.39,.075);if(i%2===0)metal(t+.3+i*.39,.027);}break;
+     case "workshop":paper(t+.18);metal(t+.65,.036);metal(t+1.13,.03);texture(t+1.6,.3,1200,.026,"bandpass");break;
+     case "electric":sparks(t+.24);oscillator(t+.55,.9,110,118,.036,"triangle",.12);sparks(t+1.3);break;
+     case "tools":metal(t+.22,.044);metal(t+.58,.058);metal(t+1.03,.039);break;
+     case "charge":oscillator(t+.25,1.55,140,580,.048,"triangle",.2);sparks(t+1.1);break;
+     case "echo":texture(t+.15,1.4,360,.042,"lowpass",.15);air(t+.45,1.2,.026);break;
+     case "bells":bell(t+.3,440);bell(t+1,554);bird(t+1.6);break;
+     case "shadow":air(t+.2,2,.046);oscillator(t+.45,1.6,75,55,.06,"sine",.27);break;
+     case "alarm":for(let i=0;i<3;i++)oscillator(t+.25+i*.54,.31,470,420,.05,"triangle",.05);break;
+     case "runes":oscillator(t+.3,1.25,165,220,.041,"sine",.14);shimmer(t+.65);break;
+     case "storm":air(t,2.4,.12);impact(t+.3,.2);texture(t+.75,1.6,190,.09,"lowpass",.15);break;
+     case "ruins":air(t+.2,2.3,.04);texture(t+.8,.45,400,.026,"bandpass");break;
+     case "wind":air(t+.12,2.5,.045);break;
+     case "throne":step(t+.28,.095);impact(t+.72,.115);texture(t+1.05,.32,580,.045);break;
+     case "healing":shimmer(t+.38);texture(t+.2,1.6,920,.024,"bandpass",.3);break;
+     case "footsteps":for(let i=0;i<3;i++)step(t+.24+i*.45,.063);break;
+     case "gate":texture(t+.25,1.45,270,.075,"bandpass",.16);oscillator(t+.45,1.1,92,65,.055,"triangle",.12);impact(t+1.62,.075);break;
+     case "network":oscillator(t+.2,.18,520,720,.035,"sine");oscillator(t+.6,.18,660,880,.035,"sine");oscillator(t+1,.27,880,1150,.04,"sine");break;
+     case "connect":oscillator(t,.16,630,950,.035);break;
+     case "retry":oscillator(t,.24,260,145,.025,"triangle");break;
     }
    }catch{}
   };
@@ -106,9 +155,9 @@ function storyUI(root,onReward=()=>{}){
  }
  function networkTap(id){
   if(!api.connectNode||s.stage!=="networkPuzzle"||s.scene)return;
-  const before=s.networkProgress||0;s=api.connectNode(s,id);save();
+  sound.unlock();const before=s.networkProgress||0;s=api.connectNode(s,id);save();
   $("networkStatus").textContent=(s.networkProgress||0)>before?"연결 성공!":"순서가 달라. 처음부터 다시 연결하자.";
-  if(s.scene){close(networkDialog);evaluate();}else renderNetwork();
+  if(s.scene){close(networkDialog);evaluate();}else{sound.play((s.networkProgress||0)>before?"connect":"retry");renderNetwork();}
  }
  function render(){
   const active=replay||s;
@@ -117,7 +166,7 @@ function storyUI(root,onReward=()=>{}){
   if(active.scene){
    close(targetDialog);close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);stopChallengeTimer();const scene=scenes[active.scene],i=Math.min(active.index,scene.panels.length-1),[visual,caption,art]=scene.panels[i];const k=(replay?"replay:":"story:")+active.scene+":"+i;
    $("storyTitle").textContent=scene.title;$("storyNumber").textContent=(i+1)+" / "+scene.panels.length;$("storyCaption").textContent=caption;$("storyNext").textContent=i+1===scene.panels.length?"계속":"다음 ▶";$("storyCredits").hidden=true;$("storyComic").hidden=false;show(dialog);
-   if(k!==activeKey){sound.stop();activeKey=k;const img=doc.createElement("img");img.alt=caption;img.src="story-art/"+art+(/^c[456]-/.test(art)?".svg?v=080":".webp?v=061");img.decoding="async";pic.dataset.scene=visual;pic.replaceChildren(img);if(!muted&&!doc.hidden&&auto)sound.play(sceneCue(active.scene,i));schedule(caption);}
+   if(k!==activeKey){sound.stop();activeKey=k;const img=doc.createElement("img");img.alt=caption;img.src="story-art/"+art+(/^c[456]-/.test(art)?".svg?v=080":".webp?v=061");img.decoding="async";pic.dataset.scene=visual;pic.replaceChildren(img);if(!muted&&!doc.hidden)sound.play(sceneCue(active.scene,i));schedule(caption);}
   }else if(s.stage==="credits"&&!replay){stopTimer();sound.stop();activeKey="";$("storyTitle").textContent="CREL · 크렐";$("storyNumber").textContent="";$("storyCredits").hidden=false;$("storyComic").hidden=true;show(dialog);}
   else {stopTimer();if(activeKey)sound.stop();activeKey="";close(dialog);if(s.stage==="counter"){show(targetDialog);renderTarget();}else close(targetDialog);if(challengeSpec?.(s.stage)&&challengeDialog){close(activationDialog);close(finalDialog);renderChallenge();}else{stopChallengeTimer();close(challengeDialog);if(s.stage==="activate"&&activationDialog)show(activationDialog);else close(activationDialog);if(s.stage==="chapter4Done"&&finalDialog&&!s.finalDismissed)show(finalDialog);else close(finalDialog);if(s.stage==="networkPuzzle"&&networkDialog){show(networkDialog);renderNetwork();}else close(networkDialog);}}
  }
