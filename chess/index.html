@@ -138,6 +138,22 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
   <p class="winter-items">🧑‍🏫 12월의 Coach는 쿠폰 <code>Event.com12_2026</code>을 사용하면 등장해. 실제 체스 대국에서 이겨야 구운 고기를 전달할 수 있어!</p>
 </section>
 <div class="battle-quick-area"><button type="button" id="battleQuickOpen" class="battle-quick-open">🤖 Stockfish 대국 시작 <span>♟️ 250~2950 Elo · 백/흑 선택</span></button></div>
+<div class="battle-quick-area" style="display:grid;gap:8px">
+  <button type="button" id="onlineRoomOpen" class="battle-quick-open" style="background:linear-gradient(110deg,#1b4563,#285772);border-color:#91cfe9">🌐 온라인 대국실 <span>접속 플레이어 · 대국 신청</span></button>
+  <a id="alienJuniorLink" class="battle-quick-open" href="./alien-junior.html" style="background:linear-gradient(110deg,#44316a,#3c4372);border-color:#bba5ff;text-decoration:none">👽 Alien Junior <span>2027년 한정 봇 · 킹 포획 모드</span></a>
+</div>
+<dialog id="onlineRoomDialog" style="width:min(96vw,880px);max-width:none;height:90dvh;max-height:90dvh;padding:12px;border:1px solid #81a9c8;border-radius:16px;background:#142333;color:#f5fbff">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><strong>🌐 온라인 대국실</strong><button id="onlineRoomClose" type="button" class="control">닫기 ✕</button></div>
+ <iframe id="onlineRoomFrame" title="온라인 대국실" style="display:block;width:100%;height:calc(100% - 52px);border:0;border-radius:8px" src="about:blank"></iframe>
+</dialog>
+<script>
+(function(){
+ const dlg=document.getElementById('onlineRoomDialog'),frame=document.getElementById('onlineRoomFrame'),open=document.getElementById('onlineRoomOpen');
+ open.onclick=()=>{if(typeof dlg.showModal!=='function'){location.href='./online.html';return;}frame.src='./online.html?v=embedded-20261205-1';dlg.showModal();document.getElementById('onlineRoomClose').focus();};
+ document.getElementById('onlineRoomClose').onclick=()=>dlg.close();
+ dlg.addEventListener('close',()=>{frame.src='about:blank';open.focus();});
+})();
+</script>
 <main><section><div class="line"><b>♚ 흑</b><span id="turn">백 차례</span></div><div class="chess-outer"><div class="bar"><div id="blackBar" style="height:50%"></div><div id="whiteBar" style="height:50%"></div></div><div id="board" class="board" aria-label="체스판"></div></div><div class="line"><b>♔ 백</b><span id="depthInfo" class="muted">분석 대기</span></div>
 <div id="adminCoachAdvice" class="admin-coach-advice" hidden></div>
 <div id="jihoGlitcherResult" class="jiho-glitch-info" role="status" aria-live="polite"></div>
@@ -155,6 +171,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,0.85fr);gap:2
       <button type="button" id="battleCoach" aria-pressed="false">🎓 Coach · Elo 평가</button>
       <button type="button" id="battleBots" aria-pressed="false">🧑‍🚀 체스봇 9명</button>
       <button type="button" id="battleWinter" aria-pressed="false">❄️ 12월 한정 봇</button>
+      <a href="./alien-junior.html" class="control" style="text-align:center;text-decoration:none">👽 2027 Alien Junior</a>
     </div>
     <p id="battleModeLabel" class="coach-mode-label">일반 Stockfish 대국</p>
     <p id="coachOpponentNotice" class="coach-mode-label" hidden>Coach 대국에서 내 수를 3번 둘 때마다 기물 손익을 참고한 잠정 Elo를 표시해. 실제 Elo 기록은 대국 종료 후 결과로 갱신돼. 시작 Elo는 1250이야.</p>
@@ -259,13 +276,29 @@ import { moveReport, accuracyFor, bestMoveSan } from './analysis.js';
 import { initAccount, member, hasScenario, hasPremium, hasJerry, hasStockfish, maxAnalysisDepth, availableAnalysisDepths, premiumTierName, startPostgameRvc, restoreChessBackupProfile, openAccount, isAdmin as accountIsAdmin } from './account.js?v=account-full-language-20261203-6';
 import { createChessBackup, downloadChessBackup, shareChessBackup, importChessBackup, shareChessLink } from './cloud-save.js?v=avatar-packs-20261204-1';
 import { initPresence } from './presence.js?v=online-20261204-1';
-import { installLanguageUI } from './user-language.js?v=language-avatar-pack-20261204-1';
+import { installLanguageUI } from './user-language.js?v=language-alien-20261205-1';
 import { installCouponControls } from './coupon-ui.js';
 const $=id=>document.getElementById(id),files='abcdefgh';
 const glyph={wk:'♔',wq:'♕',wr:'♖',wb:'♗',wn:'♘',wp:'♙',bk:'♚',bq:'♛',br:'♜',bb:'♝',bn:'♞',bp:'♟︎'};
 // Only identify a named variation after its defining moves have actually been played.
 // '*' accepts any legal White reply between 3...Nbd7 and 4...e5 in the Risky Lion.
 const openingLines = [
+  ["Clemenz Opening (클레멘즈 오프닝)",["h3"]],
+  ["Grob Attack (그롭 어택)",["g4"]],
+  ["Grob Gambit Accepted (그롭 갬빗 수락)",["g4","d5","Bg2","Bxg4"]],
+  ["Anderssen Opening (안데르센 오프닝)",["a3"]],
+  ["Ware Opening (웨어 오프닝)",["a4"]],
+  ["Saragossa Opening (사라고사 오프닝)",["c3"]],
+  ["Mieses Opening (미제스 오프닝)",["d3"]],
+  ["Van 't Kruijs Opening (반트 크라이스 오프닝)",["e3"]],
+  ["Barnes Opening (반스 오프닝)",["f3"]],
+  ["Desprez Opening (데프레 오프닝)",["h4"]],
+  ["Durkin Opening (더킨 오프닝)",["Na3"]],
+  ["Dunst Opening (던스트 오프닝)",["Nc3"]],
+  ["Amar Opening (아마르 오프닝)",["Nh3"]],
+  ["Double Bongcloud Attack (더블 봉클라우드)",["e4","e5","Ke2","Ke7"]],
+  ["Hillbilly Attack (힐빌리 어택)",["e4","c6","Bc4"]],
+  ["Borg Defense (보그 디펜스)",["e4","g5"]],
   ["Bongcloud Attack (봉클라우드 · Ke2)",["e4","e5","Ke2"]],
   ["Ruy Lopez: Morphy Defense (루이 로페즈 · 모피 디펜스)",["e4","e5","Nf3","Nc6","Bb5","a6"]],
   // Validated, named gambit and variation sequences added December 2026.
@@ -477,7 +510,7 @@ function challengeWarning(){
   const lastMove=cursor?moves[cursor-1]:null;
   if(!lastMove||cursor>6)return '';
   // These are legal moves in official chess, but unconventional early opening choices.
-  if(['Nh3','Na3','a4','h4'].includes(lastMove.san))return lastMove.san;
+  if(['Nh3','Na3','a4','h4','h3','g4','f3'].includes(lastMove.san))return lastMove.san;
   return '';
 }
 function renderBestMoveArrow(board,game){
@@ -526,7 +559,7 @@ function draw(){
  }
  const unusual=challengeWarning(),warning=$('moveWarning');
  warning.classList.toggle('visible',!!unusual);
- if(unusual)warning.innerHTML='⚠️ ILLEGAL MOVE? — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
+ if(unusual)warning.innerHTML='🌀 UNUSUAL OPENING — '+unusual+'<small>챌린지 경고: 특이한 초반 수야. 공식 체스에서는 합법적인 수이므로 진행할 수 있어!</small>';
  else warning.textContent='';
  const g=current(), repeated=isThreefoldDraw(),squares=[];
  for(let r=0;r<8;r++)for(let f=0;f<8;f++)squares.push(files[flipped?7-f:f]+(flipped?r+1:8-r));

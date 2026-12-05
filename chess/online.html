@@ -10,7 +10,7 @@
 </head>
 <body>
 <main>
-<header><h1>♞ JIHO CHESS LAB · 온라인 대국실</h1><a href="./">← 체스랩으로 돌아가기</a></header>
+<header><h1>♞ JIHO CHESS LAB · 온라인 대국실</h1><a href="./" target="_top" id="onlineReturn">← 체스랩으로 돌아가기</a></header>
 <section class="panel">
 <p class="muted">실제로 다른 기기와 대국하는 시험용 온라인 모드야. 참여하면 임의의 게임용 별칭만 공개돼. 채팅, 사진 전송, 실제 이름 공개는 없어. 기존 Elo와 구매 기록에는 반영되지 않아.</p>
 <p id="connection" role="status">서버 연결 확인 중…</p>
@@ -30,5 +30,6 @@
 <div class="actions"><button id="resign" type="button">기권</button><button id="dismiss" type="button" hidden>대국 종료 · 대기실로</button></div>
 </section>
 </main>
+<script>if(window.self!==window.top)document.getElementById("onlineReturn").hidden=true;</script>
 <script type="module" src="./online.js?v=20261204-1"></script>
 </body></html>
