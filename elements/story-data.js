@@ -363,7 +363,7 @@
       ],
       [
         "idea",
-        "다음 장에서 계속…",
+        "여러분의 공유가 필요합니다!",
         "c6-reveal"
       ]
     ]
@@ -384,7 +384,7 @@ function challengeCore(){
 function storyCore(scenes,goals){
  const allowed=["credits","human","wizard","idea","electricity","circuitModule","laser","counter","both","done","chapter4Intro","challengePower","challengeSeal","activate","chapter4Done","chapter5Intro","medicalTech","network","networkPuzzle","defenseBoth","chapter6Done"];
  const transitions={human:"human",wizard:"wizard",idea:"idea",electricity:"electricity",circuitModule:"module",laser:"laser",both:"ending",chapter4Intro:"c4intro",chapter5Intro:"c5intro",medicalTech:"c6intro",network:"c6connect",defenseBoth:"c6end"};
- function normalize(raw){const v=raw&&typeof raw==="object"?raw:{};let stage=allowed.includes(v.stage)?v.stage:"credits";if(stage==="done")stage="chapter4Intro";if(stage==="chapter4Done"&&v.finalDismissed===true)stage="chapter5Intro";return {stage,scene:Object.hasOwn(scenes,v.scene||"")?v.scene:null,index:Number.isInteger(v.index)&&v.index>=0?v.index:0,hits:Math.max(0,Math.min(3,Number.isInteger(v.hits)?v.hits:0)),challenge:challengeCore().normalize(v.challenge,stage),finalDismissed:v.finalDismissed===true,networkProgress:Math.max(0,Math.min(5,Number.isInteger(v.networkProgress)?v.networkProgress:0))};}
+ function normalize(raw){const v=raw&&typeof raw==="object"?raw:{};let stage=allowed.includes(v.stage)?v.stage:"credits";if(stage==="done")stage="chapter4Intro";if(stage==="chapter4Done"&&v.finalDismissed===true)stage="chapter5Intro";return {stage,scene:Object.hasOwn(scenes,v.scene||"")?v.scene:null,index:Number.isInteger(v.index)&&v.index>=0?v.index:0,hits:Math.max(0,Math.min(3,Number.isInteger(v.hits)?v.hits:0)),challenge:challengeCore().normalize(v.challenge,stage),finalDismissed:v.finalDismissed===true,chapter6ShareDismissed:v.chapter6ShareDismissed===true,networkProgress:Math.max(0,Math.min(5,Number.isInteger(v.networkProgress)?v.networkProgress:0))};}
  function advance(s,discovered){if(s.scene||!transitions[s.stage])return s;const ready=s.stage==="chapter4Intro"||s.stage==="chapter5Intro"|| (s.stage==="defenseBoth"?["magicGuard","titanium"].every(x=>discovered.includes(x)):false)|| (s.stage==="both"?["revolution","civilization"].every(x=>discovered.includes(x)):discovered.includes(s.stage));return ready?{...s,scene:transitions[s.stage],index:0}:s;}
  function start(s){return {...s,scene:"intro",index:0};}
  function next(s){if(!s.scene)return s;const scene=scenes[s.scene];if(s.index+1<scene.panels.length)return {...s,index:s.index+1};return {...s,stage:scene.next,scene:null,index:0,challenge:null};}

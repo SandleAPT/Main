@@ -102,6 +102,14 @@ function comicSound(root){
  return {unlock,play,stop,setEnabled(v){enabled=!!v;if(!enabled)stop();}};
 }
 function storyArtPath(art){return "story-art/"+art+(/^c[456]-/.test(art)?".webp?v=095":".webp?v=061");}
+function shareChapter6(root,status){
+ const url="https://sandleapt.github.io/elements/";
+ return (async()=>{try{
+ if(root.navigator?.share){await root.navigator.share({title:"CREL · 크렐",text:"여러분의 공유가 필요합니다!",url});status.textContent="공유 고마워!";}
+ else if(root.navigator?.clipboard){await root.navigator.clipboard.writeText(url);status.textContent="링크를 복사했어!";}
+ else status.textContent=url;
+ }catch(e){if(e?.name!=="AbortError")status.textContent=url;}})();
+}
 function storyUI(root,onReward=()=>{}){
  const {scenes,goals,storyCore,challengeSpec,challengeCore}=root.CrelStoryData,api=storyCore(scenes,goals),ch=challengeCore?.(),doc=root.document,$=id=>doc.getElementById(id);
  const store="crel:story:v1",soundStore="crel:story:sound:v1";let s=api.normalize(null),discovered=[],replay=null;
@@ -109,7 +117,7 @@ function storyUI(root,onReward=()=>{}){
  let muted=false;try{muted=root.localStorage.getItem(soundStore)==="off";}catch{}
  let auto=true,timer=null,ticket=0,activeKey="",pausedByVisibility=false;
  const sound=comicSound(root);sound.setEnabled(!muted);
- const dialog=$("storyDialog"),targetDialog=$("counterDialog"),pic=$("storyPicture"),progress=$("storyProgress"),challengeDialog=$("challengeDialog"),activationDialog=$("activationDialog"),finalDialog=$("finalDialog"),networkDialog=$("networkDialog");
+ const dialog=$("storyDialog"),targetDialog=$("counterDialog"),pic=$("storyPicture"),progress=$("storyProgress"),challengeDialog=$("challengeDialog"),activationDialog=$("activationDialog"),finalDialog=$("finalDialog"),networkDialog=$("networkDialog"),chapter6ShareDialog=$("chapter6ShareDialog");
  let challengeTimer=null,selection=[],challengeMessage="";
  function save(){try{root.localStorage.setItem(store,JSON.stringify(s));}catch{}}
  function show(d){if(!d.open)d.showModal();}
@@ -162,14 +170,14 @@ function storyUI(root,onReward=()=>{}){
  }
  function render(){
   const active=replay||s;
-  $("storyGoal").textContent=s.stage==="credits"?"프롤로그 시작":s.stage==="both"?"목표: "+goals.both.map((v,i)=>(discovered.includes(["revolution","civilization"][i])?"✓ ":"○ ")+v).join(" & "):s.stage==="defenseBoth"?"목표: "+["magicGuard","titanium"].map((id,i)=>(discovered.includes(id)?"✓ ":"○ ")+goals.defenseBoth[i]).join(" & "):s.stage==="chapter6Done"?"6장 완료 · 다음 장에서 계속":s.stage==="chapter4Done"?"4장 완료 · 5장: 그레이더스의 그림자":"목표: "+(goals[s.stage]||[]).join(" & ");
+  $("storyGoal").textContent=s.stage==="credits"?"프롤로그 시작":s.stage==="both"?"목표: "+goals.both.map((v,i)=>(discovered.includes(["revolution","civilization"][i])?"✓ ":"○ ")+v).join(" & "):s.stage==="defenseBoth"?"목표: "+["magicGuard","titanium"].map((id,i)=>(discovered.includes(id)?"✓ ":"○ ")+goals.defenseBoth[i]).join(" & "):s.stage==="chapter6Done"?"6장 완료 · 여러분의 공유가 필요합니다!":s.stage==="chapter4Done"?"4장 완료 · 5장: 그레이더스의 그림자":"목표: "+(goals[s.stage]||[]).join(" & ");
   renderAuto();renderSound();
   if(active.scene){
-   close(targetDialog);close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);stopChallengeTimer();const scene=scenes[active.scene],i=Math.min(active.index,scene.panels.length-1),[visual,caption,art]=scene.panels[i];const k=(replay?"replay:":"story:")+active.scene+":"+i;
+   close(targetDialog);close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);close(chapter6ShareDialog);stopChallengeTimer();const scene=scenes[active.scene],i=Math.min(active.index,scene.panels.length-1),[visual,caption,art]=scene.panels[i];const k=(replay?"replay:":"story:")+active.scene+":"+i;
    $("storyTitle").textContent=scene.title;$("storyNumber").textContent=(i+1)+" / "+scene.panels.length;$("storyCaption").textContent=caption;$("storyNext").textContent=i+1===scene.panels.length?"계속":"다음 ▶";$("storyCredits").hidden=true;$("storyComic").hidden=false;show(dialog);
    if(k!==activeKey){sound.stop();activeKey=k;const img=doc.createElement("img");img.alt=caption;img.src=storyArtPath(art);img.decoding="async";pic.dataset.scene=visual;pic.replaceChildren(img);if(!muted&&!doc.hidden)sound.play(sceneCue(active.scene,i));schedule(caption);}
   }else if(s.stage==="credits"&&!replay){stopTimer();sound.stop();activeKey="";$("storyTitle").textContent="CREL · 크렐";$("storyNumber").textContent="";$("storyCredits").hidden=false;$("storyComic").hidden=true;show(dialog);}
-  else {stopTimer();if(activeKey)sound.stop();activeKey="";close(dialog);if(s.stage==="counter"){show(targetDialog);renderTarget();}else close(targetDialog);if(challengeSpec?.(s.stage)&&challengeDialog){close(activationDialog);close(finalDialog);renderChallenge();}else{stopChallengeTimer();close(challengeDialog);if(s.stage==="activate"&&activationDialog)show(activationDialog);else close(activationDialog);if(s.stage==="chapter4Done"&&finalDialog&&!s.finalDismissed)show(finalDialog);else close(finalDialog);if(s.stage==="networkPuzzle"&&networkDialog){show(networkDialog);renderNetwork();}else close(networkDialog);}}
+  else {stopTimer();if(activeKey)sound.stop();activeKey="";close(dialog);if(s.stage==="counter"){show(targetDialog);renderTarget();}else close(targetDialog);if(challengeSpec?.(s.stage)&&challengeDialog){close(activationDialog);close(finalDialog);renderChallenge();}else{stopChallengeTimer();close(challengeDialog);if(s.stage==="activate"&&activationDialog)show(activationDialog);else close(activationDialog);if(s.stage==="chapter4Done"&&finalDialog&&!s.finalDismissed)show(finalDialog);else close(finalDialog);if(s.stage==="networkPuzzle"&&networkDialog){show(networkDialog);renderNetwork();}else close(networkDialog);if(s.stage==="chapter6Done"&&chapter6ShareDialog&&!s.chapter6ShareDismissed)show(chapter6ShareDialog);else close(chapter6ShareDialog);}}
  }
  function evaluate(){if(replay){render();return;}if(s.challenge?.status==="won"&&api.completeChallenge){const power=s.stage==="challengePower";s=api.completeChallenge(s);save();if(power)onReward(["science","nuclearPower"]);}s=api.advance(s,discovered);save();render();}
  function step(gesture){if(gesture)sound.unlock();sound.stop();stopTimer();if(replay){replay=api.next(replay);if(!replay.scene)replay=null;}else{s=api.next(s);save();}activeKey="";evaluate();}
@@ -188,8 +196,9 @@ function storyUI(root,onReward=()=>{}){
  if(challengeDialog){$("challengeStart").addEventListener("click",handleChallengeStart);$("challengeCombine").addEventListener("click",handleChallengeCombine);$("challengeClear").addEventListener("click",()=>{selection=[];renderChallenge();});}
  if(activationDialog)$("activationButton").addEventListener("click",()=>{sound.unlock();s=api.activate(s);save();close(activationDialog);evaluate();});
  if(finalDialog){$("finalContinue").addEventListener("click",()=>{s=api.continueChapter?api.continueChapter(s):{...s,finalDismissed:true};save();close(finalDialog);evaluate();});$("finalShare").addEventListener("click",async()=>{const url="https://sandleapt.github.io/elements/";try{if(root.navigator?.share)await root.navigator.share({title:"CREL · 크렐",text:"여러분의 공유로 뒷이야기가 나옵니다!",url});else if(root.navigator?.clipboard)await root.navigator.clipboard.writeText(url);else throw Error("unavailable");$("finalShareStatus").textContent="공유 고마워!";}catch(e){if(e.name!=="AbortError")$("finalShareStatus").textContent=url;}});}
+ if(chapter6ShareDialog){$("chapter6Share").addEventListener("click",()=>shareChapter6(root,$("chapter6ShareStatus")));$("chapter6Continue").addEventListener("click",()=>{s={...s,chapter6ShareDismissed:true};save();close(chapter6ShareDialog);});}
  if(networkDialog)for(const b of $("networkTiles").children)b.addEventListener("click",()=>networkTap(b.dataset.node));
- for(const d of [dialog,targetDialog,challengeDialog,activationDialog,finalDialog,networkDialog].filter(Boolean))d.addEventListener("cancel",ev=>ev.preventDefault());
- return {update(ids){discovered=[...ids];evaluate();},reset(){stopTimer();stopChallengeTimer();close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);selection=[];challengeMessage="";sound.stop();replay=null;s=api.normalize(null);activeKey="";auto=true;save();render();}};
+ for(const d of [dialog,targetDialog,challengeDialog,activationDialog,finalDialog,networkDialog,chapter6ShareDialog].filter(Boolean))d.addEventListener("cancel",ev=>ev.preventDefault());
+ return {update(ids){discovered=[...ids];evaluate();},reset(){stopTimer();stopChallengeTimer();close(challengeDialog);close(activationDialog);close(finalDialog);close(networkDialog);close(chapter6ShareDialog);selection=[];challengeMessage="";sound.stop();replay=null;s=api.normalize(null);activeKey="";auto=true;save();render();}};
 }
-if(typeof module==='object'&&module.exports)module.exports={storyUI,comicSound,sceneCue,storyArtPath};else window.CrelStoryUI=storyUI;
+if(typeof module==='object'&&module.exports)module.exports={storyUI,comicSound,sceneCue,storyArtPath,shareChapter6};else window.CrelStoryUI=storyUI;
