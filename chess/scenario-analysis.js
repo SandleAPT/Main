@@ -1,6 +1,7 @@
 // Stockfish best-move inspector for custom scenario positions.
 // This never alters the sandbox placement or awards rated-match achievements.
 import { Chess, validateFen } from './chess-lib.js';
+import {legalPosition} from './scenario-studio-core.js?v=20261205-1';
 import { useScenarioReview, hasScenarioReviewUnlimited, openAccount, member } from './account.js?v=account-full-language-20261203-6';
 
 const $=id=>document.getElementById(id);
@@ -49,26 +50,9 @@ function resetAnalysis(){
 }
 function getFen(){return $('fen').textContent.trim();}
 function validScenario(fen){
- const placement=fen.split(' ')[0];
- const pieces=placement.replace(/[1-8/]/g,'');
- const counts={};
- for(const p of pieces)counts[p]=(counts[p]||0)+1;
- if(counts.K!==1||counts.k!==1)return '백과 흑에 킹이 정확히 하나씩 있어야 분석할 수 있어.';
- if((counts.P||0)>8||(counts.p||0)>8)return '일반 체스 엔진은 한쪽 폰이 8개보다 많은 호드 배치를 지원하지 않아.';
- if([...pieces].filter(p=>p===p.toUpperCase()).length>16||
-    [...pieces].filter(p=>p===p.toLowerCase()).length>16)
-    return '일반 체스 엔진은 한쪽에 기물이 16개를 초과하는 특수 배치를 지원하지 않아.';
- const checked=validateFen(fen);
- if(!checked.ok)return '정식 체스 배치가 아니야: '+checked.error;
- try{
-  const chess=new Chess(fen);
-  if(chess.isGameOver())return '현재 위치는 이미 종료된 대국이야. 추천할 다음 수가 없어.';
-  if(!chess.moves().length)return '이 위치에서는 합법적인 수가 없어.';
-  // Ensure the side that just moved is not illegally still in check.
-  const opponent=new Chess(fen.replace(/ (w|b) /,(whole,color)=>color==='w'?' b ':' w ').replace(/ [a-h][36] /,' - '));
-  if(opponent.isCheck())return '마지막으로 둔 쪽의 킹이 체크 상태라 정식 분석을 할 수 없어.';
-  return null;
- }catch(error){return '정식 분석이 불가능한 배치야: '+error.message;}
+ const problem=legalPosition(fen,Chess,validateFen);if(problem)return problem;
+ try{const g=new Chess(fen);if(g.isGameOver())return '현재 위치는 이미 종료된 대국이야. 추천할 다음 수가 없어.';return null;}
+ catch(error){return '정식 분석이 불가능한 배치야: '+error.message;}
 }
 function findMove(chess,uci){
  if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci||''))return null;
