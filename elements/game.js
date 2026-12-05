@@ -1,4 +1,4 @@
-/* CREL v0.9.7 */
+/* CREL v0.9.9 */
 function installSettingsFocus(root){
  const doc=root.document,dialog=doc.getElementById("settingsDialog"),opener=doc.getElementById("settingsOpen");
  if(!dialog||!opener)return null;
@@ -173,7 +173,26 @@ function boot(root){
  $("clear").addEventListener("click",()=>{slots=[null,null];last=null;message("원소를 선택해서 새 조합을 시작해!");renderSlots();});
  $("combine").addEventListener("click",combine);
  $("reuse").addEventListener("click",()=>{if(last){slots=[last,null];last=null;message("새로운 재료를 하나 더 선택해 봐.");renderSlots();}});
- $("hint").addEventListener("click",()=>{const h=engine.hint(state);message(h?"💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해!":settings.infinite?"기본 도감 완성! 새로운 조합으로 AI 원소를 만들어 봐.":"모든 기본 원소를 발견했어!",true);});
+ const hintBank=root.CrelHintBank?.createHintBank(root);
+ let hintBusy=false;
+ function renderHints(){if(!hintBank)return;const n=hintBank.read().count;const badge=$("hintCount");if(badge)badge.textContent=n+"/5";$("hint").setAttribute("aria-label","힌트 "+n+"개 남음");$("hint").title="힌트 "+n+"/5 · 매일 자정 2개 충전 · Shift";$("hint").disabled=hintBusy;}
+ $("hint").addEventListener("click",async()=>{
+   if(hintBusy)return;
+   const h=engine.hint(state);
+   if(!h){message(settings.infinite?"기본 도감 완성! 새로운 조합으로 AI 원소를 만들어 봐.":"모든 기본 원소를 발견했어!",true);return;}
+   if(!hintBank){message("💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해!",true);return;}
+   hintBusy=true;renderHints();
+   try{const result=await hintBank.spend();if(result.ok)message("💡 "+label(h.a)+" + "+label(h.b)+" 조합에서 아직 새로운 발견이 가능해! · 남은 힌트 "+result.count+"개",true);else message("힌트를 모두 사용했어. 매일 자정에 2개씩 충전돼!");}
+   catch{message("힌트를 저장하지 못했어. 다시 시도해 줘.");}
+   finally{hintBusy=false;renderHints();}
+ });
+ if(hintBank){
+   root.addEventListener?.("storage",ev=>{if(ev.key===hintBank.key||ev.key===null)renderHints();});
+   root.addEventListener?.("focus",renderHints);
+   doc.addEventListener?.("visibilitychange",()=>{if(!doc.hidden)renderHints();});
+   root.setInterval?.(renderHints,30000);
+   renderHints();
+ }
  $("book").addEventListener("click",()=>{book=!book;renderAll();});
  $("search").addEventListener("input",renderCollection);
  $("sort").addEventListener("change",()=>{if(prefsApi.sorts.includes($("sort").value)){prefs={...prefs,sort:$("sort").value};save();renderCollection();}});
