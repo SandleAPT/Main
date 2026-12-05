@@ -1,4 +1,4 @@
-# CREL (크렐) — Craft Elementals World v0.9.7
+# CREL (크렐) — Craft Elementals World v0.9.8
 
 487 elements (4 initial), 504 unique unordered recipes, 9 groups. All 8 user-specified swamp-to-black recipes are included. Cloud + water now yields rain; ice is made with cold + water. All v0.1.0 IDs are preserved; prior discovery of ice and prior journal entries remain valid. Isolated browser localStorage key unchanged: `element-atlas:save:v1`; journal retains up to 500 discoveries. Fictional recipes are game rules, not scientific experiments.
 
@@ -60,3 +60,6 @@ v0.9.6: Chapter 6 last panel requests sharing, followed by an optional share dia
 
 
 v0.9.7: save deltas merge discoveries, discovery history, generated recipe records, attempt increments and preference edits instead of overwriting with stale snapshots. Web Locks serialize saves when supported; read-before-write fallback on older browsers. Storage/focus events refresh the inventory, and a reset epoch rejects stale writes. Story progress is still separately saved; simultaneous story playback is not synchronized. Settings dialog wraps Tab/Shift+Tab and restores focus. Test `node elements/multitab.test.cjs`.
+
+
+v0.9.8: apply the previously reviewed challenge-timer patch. Countdown ticks update only the clock; existing ingredient buttons are reused, expiry/retry and stale callback cancellation are guarded. Original story data, recipes and save format unchanged. The exact patch was tested in the local isolated Node mock fixture (12/12); real mobile/Chromium playback remains unverified.

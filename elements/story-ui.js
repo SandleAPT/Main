@@ -127,30 +127,96 @@ function storyUI(root,onReward=()=>{}){
  function schedule(caption){stopTimer();if(!auto||doc.hidden)return;const ms=cutDelay(caption),token=ticket;progress.style.transition="none";progress.style.width="0%";void progress.offsetWidth;progress.style.transition="width "+ms+"ms linear";progress.style.width="100%";timer=root.setTimeout(()=>{if(token===ticket&&auto&&!doc.hidden){timer=null;step(false);}},ms);}
  function renderSound(){const b=$("storySound");b.textContent=muted?"🔇 소리 끔":"🔊 소리 켬";b.setAttribute("aria-pressed",String(!muted));}
  function renderAuto(){$("storyAuto").textContent=auto?"⏸ 일시정지":"▶ 자동재생";$("storyAuto").setAttribute("aria-pressed",String(auto));}
- function stopChallengeTimer(){if(challengeTimer!==null){root.clearTimeout(challengeTimer);challengeTimer=null;}}
+ // Only the countdown is refreshed periodically; keep live button nodes stable.
+ let challengeTimerEpoch=0;
+ function stopChallengeTimer(){
+  challengeTimerEpoch++;
+  if(challengeTimer!==null){root.clearTimeout(challengeTimer);challengeTimer=null;}
+ }
  function currentTime(){return Date.now();}
- function renderChallenge(){
-  if(!challengeDialog||!ch)return;
-  const spec=challengeSpec(s.stage);if(!spec)return;
-  show(challengeDialog);stopChallengeTimer();
-  if(s.challenge){const next=ch.tick(s.challenge,currentTime());if(next!==s.challenge){s={...s,challenge:next};selection=[];save();}}
-  const c=s.challenge,remaining=c?Math.max(0,Math.ceil((c.deadline-currentTime())/1000)):null;
+ function activeChallengeSpec(){
+  return challengeDialog?.open&&!replay&&!s.scene&&ch?challengeSpec(s.stage):null;
+ }
+ function renderChallengeClock(now){
+  const c=s.challenge,remaining=c?Math.max(0,Math.ceil((c.deadline-now)/1000)):null;
+  const clock=$("challengeClock"),text=c?Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0"):s.stage==="challengePower"?"5:00~6:00":"0:30";
+  if(clock.textContent!==text)clock.textContent=text;
+  const urgent=String(remaining!==null&&remaining<=30);
+  if(clock.dataset.urgent!==urgent)clock.dataset.urgent=urgent;
+ }
+ function renderChallengeTiles(spec){
+  const wrap=$("challengeTiles"),c=s.challenge,running=c?.status==="running";
+  const ids=c?.known||spec.initial,wanted=new Set(ids);
+  const existing=new Map();
+  for(const b of [...wrap.children]){
+   const id=b.dataset.challengeId;
+   if(b.dataset.challengeStage!==s.stage||!wanted.has(id)||existing.has(id))b.remove();
+   else existing.set(id,b);
+  }
+  for(const [i,id] of ids.entries()){
+   let b=existing.get(id);
+   if(!b){
+    b=doc.createElement("button");b.type="button";b.className="secondary";
+    b.dataset.challengeId=id;b.dataset.challengeStage=s.stage;
+    b.textContent=spec.elements[id].join(" ");
+    b.addEventListener("click",()=>selectChallengeElement(id,b.dataset.challengeStage));
+   }
+   if(b.disabled===running)b.disabled=!running;
+   if(wrap.children[i]!==b)wrap.insertBefore(b,wrap.children[i]||null);
+  }
+ }
+ function renderChallengeControls(spec){
+  const c=s.challenge,running=c?.status==="running";
   $("challengeTitle").textContent=spec.title;
-  $("challengeClock").textContent=c?Math.floor(remaining/60)+":"+String(remaining%60).padStart(2,"0"):s.stage==="challengePower"?"5:00~6:00":"0:30";
-  $("challengeClock").dataset.urgent=String(remaining!==null&&remaining<=30);
   $("challengeTarget").textContent="목표: "+spec.elements[spec.target].join(" ");
-  $("challengeStart").hidden=!!c&&c.status==="running";
+  $("challengeStart").hidden=running;
   $("challengeStart").textContent=c?.status==="failed"?"다시 도전":"도전 시작";
   $("challengeStatus").textContent=c?.status==="failed"?"시간 초과! 다시 도전할 수 있어.":challengeMessage||(c?"두 원소를 골라 조합해 봐.":"도전을 시작하면 시간이 흐르기 시작해.");
   $("challengeSlots").textContent=selection.map(x=>spec.elements[x].join(" ")).join(" + ")||"원소 두 개를 선택해";
-  $("challengeCombine").disabled=!c||c.status!=="running"||selection.length!==2;
-  $("challengeTiles").replaceChildren(...(c?.known||spec.initial).map(id=>{const b=doc.createElement("button");b.type="button";b.className="secondary";b.textContent=spec.elements[id].join(" ");b.disabled=!c||c.status!=="running";b.addEventListener("click",()=>{if(selection.length===2)selection=[];selection.push(id);renderChallenge();});return b;}));
-  if(c?.status==="running"){challengeTimer=root.setTimeout(()=>renderChallenge(),250);}
+  $("challengeCombine").disabled=!running||selection.length!==2;
+  renderChallengeTiles(spec);
  }
- function handleChallengeStart(){if(!ch||s.scene)return;const c=ch.start(s.stage,currentTime(),Math.random());if(!c)return;s={...s,challenge:c};selection=[];challengeMessage="";save();renderChallenge();}
+ // Expiry is a state transition, not an ordinary clock repaint.
+ function expireChallenge(now){
+  if(s.challenge?.status!=="running")return false;
+  const next=ch.tick(s.challenge,now);
+  if(next===s.challenge)return false;
+  s={...s,challenge:next};selection=[];save();return true;
+ }
+ function scheduleChallengeTick(){
+  if(challengeTimer!==null||!activeChallengeSpec()||s.challenge?.status!=="running")return;
+  const token=challengeTimerEpoch;
+  challengeTimer=root.setTimeout(()=>{
+   if(token!==challengeTimerEpoch)return;
+   challengeTimer=null;
+   const spec=activeChallengeSpec();if(!spec)return;
+   const now=currentTime(),expired=expireChallenge(now);
+   renderChallengeClock(now);
+   if(expired){renderChallengeControls(spec);return;}
+   scheduleChallengeTick();
+  },250);
+ }
+ function renderChallenge(){
+  if(!challengeDialog||!ch||replay||s.scene)return;
+  const spec=challengeSpec(s.stage);if(!spec)return;
+  show(challengeDialog);
+  const now=currentTime();expireChallenge(now);renderChallengeClock(now);renderChallengeControls(spec);
+  if(s.challenge?.status==="running")scheduleChallengeTick();else stopChallengeTimer();
+ }
+ function selectChallengeElement(id,stage){
+  if(!activeChallengeSpec()||stage!==s.stage)return;
+  if(expireChallenge(currentTime())){renderChallenge();return;}
+  if(s.challenge?.status!=="running"||!s.challenge.known.includes(id))return;
+  if(selection.length===2)selection=[];selection.push(id);renderChallenge();
+ }
+ function handleChallengeStart(){
+  if(!activeChallengeSpec()||s.challenge?.status==="running"||s.challenge?.status==="won")return;
+  const c=ch.start(s.stage,currentTime(),Math.random());if(!c)return;
+  stopChallengeTimer();s={...s,challenge:c};selection=[];challengeMessage="";save();renderChallenge();
+ }
  function handleChallengeCombine(){
-  if(!ch||selection.length!==2||!s.challenge)return;
-  const spec=challengeSpec(s.stage),out=ch.combine(s.challenge,selection[0],selection[1],currentTime());
+  const spec=activeChallengeSpec();if(!spec||selection.length!==2||s.challenge?.status!=="running")return;
+  const out=ch.combine(s.challenge,selection[0],selection[1],currentTime());
   s={...s,challenge:out.state};selection=[];challengeMessage=out.result?"발견! "+spec.elements[out.result].join(" "):"다른 조합을 시도해 봐.";save();
   if(s.challenge?.status==="won"){const power=s.stage==="challengePower";s=api.completeChallenge(s);save();stopChallengeTimer();close(challengeDialog);challengeMessage="";if(power)onReward(["science","nuclearPower"]);evaluate();}
   else renderChallenge();
