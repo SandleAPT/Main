@@ -1868,5 +1868,13 @@ export const AUDIT_LOCALE_ROWS=[
 ["사진 등록","Photo uploads","Subida de fotos","画像登録","Bild-Uploads"],
 ["온라인 대국실","Online chess room","Sala de ajedrez en línea","オンライン対局室","Online-Schachraum"],
 ["접속 플레이어 · 대국 신청","Online players · Challenge","Jugadores conectados · Desafiar","接続中のプレイヤー・対局申請","Online-Spieler · Herausforderung"],
-["2027년 한정 봇 · 킹 포획 모드","2027 limited bot · King capture mode","Bot limitado 2027 · Captura del rey","2027年限定ボット・キング捕獲モード","Limitierter Bot 2027 · Königfang-Modus"]
+["2027년 한정 봇 · 킹 포획 모드","2027 limited bot · King capture mode","Bot limitado 2027 · Captura del rey","2027年限定ボット・キング捕獲モード","Limitierter Bot 2027 · Königfang-Modus"],
+["Aliens · 에일리언스","Aliens","Aliens","エイリアンス","Aliens"],
+["2027년 2월 1일 등장 예정","Arrives February 1, 2027","Llega el 1 de febrero de 2027","2027年2月1日登場予定","Ab 1. Februar 2027"],
+["2월 한정 이벤트 진행 중","February event active","Evento de febrero activo","2月限定イベント開催中","Februar-Event aktiv"],
+["2월 한정 이벤트 종료","February event ended","Evento de febrero terminado","2月限定イベント終了","Februar-Event beendet"],
+["Aliens · 최선수 전용","Aliens · Best moves only","Aliens · Solo mejores jugadas","エイリアンス・最善手のみ","Aliens · Nur beste Züge"],
+["Aliens 대국 진행 중","Aliens match in progress","Partida contra Aliens en curso","エイリアンス対局中","Partie gegen Aliens läuft"],
+["Aliens 엔진 연결 실패 · 대국 종료 후 다시 도전해 줘.","Aliens engine unavailable · End the match and try again.","Motor de Aliens no disponible · Termina la partida e inténtalo de nuevo.","エイリアンスのエンジン接続失敗・対局を終了して再挑戦してください。","Aliens-Engine nicht verfügbar · Beende die Partie und versuche es erneut."],
+["Aliens는 2027년 2월에만 도전할 수 있어.","Aliens is available only in February 2027.","Aliens solo está disponible en febrero de 2027.","エイリアンスには2027年2月のみ挑戦できます。","Aliens ist nur im Februar 2027 verfügbar."]
 ];
