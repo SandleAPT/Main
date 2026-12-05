@@ -1,0 +1,42 @@
+/* Scenario Studio layout and independent page color schemes. */
+:root{--studio-bg:#101722;--studio-ink:#ecf3f7;--studio-panel:#182434;--studio-border:#344253;--studio-muted:#a9b7c7}
+:root[data-studio-theme=light]{color-scheme:light;--studio-bg:#f0f4f7;--studio-ink:#1d2d3a;--studio-panel:#fff;--studio-border:#c8d6df;--studio-muted:#536779}
+:root[data-studio-theme=space]{--studio-bg:#17142d;--studio-ink:#f1ecff;--studio-panel:#24203e;--studio-border:#534771;--studio-muted:#c7bce1}
+:root[data-studio-theme=forest]{--studio-bg:#10251f;--studio-ink:#eef8f0;--studio-panel:#1b382f;--studio-border:#426958;--studio-muted:#b3ccbf}
+:root{background:var(--studio-bg);color:var(--studio-ink)}
+.panel{background:var(--studio-panel);border-color:var(--studio-border)}
+.muted{color:var(--studio-muted)}
+.header a{color:var(--studio-ink);text-decoration:underline;text-underline-offset:3px}
+.tag{display:inline-block;letter-spacing:.07em;font-weight:750}
+:root[data-studio-theme=light] .tag{color:#215c42}
+:root[data-studio-theme=light] .counts,:root[data-studio-theme=light] details{color:#526475}
+:root[data-studio-theme=light] .status{color:#176747}
+.studio-account{display:grid;gap:7px;max-width:100%}
+.studio-account .buttons button{padding:8px 11px}
+.tabs{flex-wrap:wrap}.tabs button{flex:1 1 110px;font-size:13px}
+#board .cell.light{background:var(--chess-light,#eddfc3)}
+#board .cell.dark{background:var(--chess-dark,#87a89a)}
+#board .cell .piece-image{display:block;width:88%;height:88%;object-fit:contain;pointer-events:none}
+#board .cell .piece-fallback:not(.is-visible){display:none}
+#board .cell .piece-fallback.is-visible{display:block}
+#board .cell .pw{color:#fffefa;text-shadow:0 1px 2px #17202b,1px 0 #17202b,-1px 0 #17202b}
+#board .cell .pb{color:#1a242a;text-shadow:0 1px 1px #f5f5ea}
+#board .cell.studio-target::after{content:'';position:absolute;width:23%;height:23%;border-radius:50%;background:#1c6556ad;pointer-events:none;z-index:3}
+:root[data-studio-coordinates=off] .cell .coord{display:none}
+:root[data-studio-targets=off] .cell.studio-target::after{display:none}
+#studioSettingsDialog{max-height:88dvh;width:min(92vw,620px);border:1px solid var(--studio-border);border-radius:16px;background:var(--studio-panel);color:var(--studio-ink);padding:20px;overflow:auto}
+#studioSettingsDialog::backdrop{background:#050b14c9}
+.studio-dialog-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.studio-dialog-head button,.scenario-analyze-row button{border:1px solid #557087;background:#285640;color:#eefbf6;border-radius:9px;padding:10px}
+.studio-toggles{display:grid;gap:12px;margin:16px 0}
+.studio-toggles label{display:flex;align-items:center;gap:8px}
+.studio-toggles input{accent-color:#2b8a65}
+#studioMoveLog{margin-top:10px;max-height:100px;overflow:auto;white-space:pre-wrap}
+#studioPromotion[hidden]{display:none!important}
+#studioPromotion button{font-size:25px;min-width:46px}
+#studioPresetGroup,#studioPreset,#studioSlot{width:100%}
+#scenarioAnalysisResult .pv-row{padding:8px 0;border-top:1px solid #3d6170;display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+#scenarioAnalysisResult .pv-row button{background:#294a55;border:1px solid #5d8c96;color:#fff;padding:6px 10px;border-radius:8px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ffc85d;outline-offset:2px}
+@media(max-width:780px){.studio-account{width:100%}.studio-account .buttons{gap:5px}.studio-account .buttons button{font-size:12px;padding:8px}.tabs{gap:4px}.tabs button{flex-basis:85px;padding:9px 5px}#studioSettingsDialog{padding:15px}}
